@@ -1,0 +1,39 @@
+*{
+    margin:0;
+    padding: 0;
+}
+@keyframes slid{
+    from{
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-100%);
+    }
+}
+.logo-slide{
+    animation : 40s slid infinite linear;
+    display: inline-block;
+}
+.logos{
+    overflow: hidden;
+    padding: 60px 0;
+    background: white;
+    white-space: nowrap;
+
+}
+.logo-slide:hover{
+    animation-play-state: paused;
+}
+.logo-slide img{
+    height: 80px;
+    margin: 0 50px;
+}
+
+.Sponsorss{
+    margin-top: 70px;
+    font-family: 'AmpleSoftBold',sans-serif;
+    font-size: 30px;
+    color: #39ab49;
+    text-align: center;
+    margin-bottom: 100px;
+}

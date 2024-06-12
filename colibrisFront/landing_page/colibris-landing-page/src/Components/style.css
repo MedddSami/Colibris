@@ -1,0 +1,108 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: white;
+    padding-left: 80px;
+    padding-top: 44px;
+    margin-bottom: 30px;
+}
+
+.logo img {
+    max-height: 50px;
+}
+
+.nav ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 20px;
+    font-family: 'Gotham', sans-serif;
+    text-decoration: none;
+}
+
+.nav li {
+    margin: 0 15px;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #39A848;
+
+}
+
+.nav a:hover{
+    font-size: 21px;
+}
+
+.login-button a {
+    display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  border-top-left-radius: 30px;
+    border-bottom-left-radius: 30px;
+    background-color: #39A848;
+    height: 50px;
+    font-family: 'Gotham', sans-serif;
+    width: 200px;
+    font-size: 20px;
+}
+
+
+.login-button a:hover {
+    background-color: darkgreen;
+}
+
+footer{
+    background-image: url(../assets/images/Vector\ Smart\ Object.png);
+    height: 1200px;
+    display: flex;
+    flex-direction: row;
+    gap: 60px;
+}
+footer .logoo{
+    height: 100px;
+    width: 120px;
+    margin-top: 800px;
+    margin-left: 100px;
+}
+.infos{
+    margin-top: 800px;
+}
+.infos p {
+    width: 500px;
+    margin-right: 269px;
+    font-size: 14px;
+line-height: 30px;
+color: #000000;
+font-weight: 500;
+font-family: "Gotham", sans-serif;
+margin-bottom: 40px;
+}
+.scoialMedia{
+    margin-top: 1000px;
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+}
+.contact {
+    font-size: 48px;
+line-height: 56px;
+color: #39ab49;
+font-weight: 500;
+font-family: "AmpleSoft", sans-serif;
+margin-bottom: 30px;
+}
+
+.number, .email{
+    font-size: 50px;
+line-height: 40px;
+color: #39ab49;
+font-weight: bold;
+font-family: "AmpleSoft", sans-serif;
+margin-bottom: 20px;
+}
+

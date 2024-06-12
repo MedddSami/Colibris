@@ -1,38 +1,231 @@
-.App {
-  text-align: center;
+body{
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.title {
+  font-size: 40px;
+  font-family: 'AmpleSoftThin', sans-serif;
+  max-width: 900px;
+  width: 90%;
+  text-align: center; 
+  margin: 45px auto 0; 
+}
+.sectionOne{
+    background-color: #b7def3a9;
+    padding-top: 20px;
+    width: 100%;
+    border-bottom-left-radius: 30%;
+    border-bottom-right-radius: 30%;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+.rezervez {
+  font-family: 'Gotham', sans-serif;
+  color: white;
+  font-size: 25px;
+  background-color: #39A848;
+  border-radius: 30px;
+  height: 60px;
+  width: 400px; 
+  border: none;
+margin-left: 37%;
+margin-top:  30px;
+margin-bottom: 60px;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+.sectionFour, .sectionFive, .sectionSix{
+  display: flex;
+  margin-top: 100px;
+}
+.sectionFour img{
+  width:700px;
+}
+.sectionFive img{
+  width:700px;
+}
+.sectionSix img{
+  width:700px;
+}
+.textQA {
+  margin-top: 120px;
+  margin-left: 120px;
+  
+}
+.textQA p{
+  margin-right: 10%;
+  height: 179px;
+  font-size: 20px;
+  line-height: 30px;
+  color: #000000;
+  font-family: 'GothamBook', sans-serif;
+}
+.sectionFour .textQA h2{
+  line-height: 56px;
+  text-transform: uppercase;
+  color: #a0cc98;
+  font-weight: bold;
+  font-family: "AmpleSoft", sans-serif;
+  font-size: 48px;
+  margin-bottom: 33px;
+}
+.sectionFour button{
+  font-size: 22px;
+text-transform: uppercase;
+color: #ffffff;
+font-weight: bold;
+font-family: "Gotham";
+width: 395px;
+height: 46px;
+border-radius: 20px;
+background-color: #7ac376;
+border: none;
+}
+.sectionFour button:hover{
+  background-color: #60965d;
+}
+
+.sectionFive {
+  text-align: right;
+}
+.sectionFive h2{
+  margin-right: 70px;
+  font-size: 48px;
+  line-height: 56px;
+  color: #4488c7;
+  font-weight: 500;
+  font-family: "AmpleSoft", sans-serif;
+}
+.sectionFive button{
+  margin-right: 70px;
+  font-size: 22px;
+text-transform: uppercase;
+color: #ffffff;
+font-weight: bold;
+font-family: "Gotham";
+width: 266px;
+height: 46px;
+border-radius: 20px;
+background-color: #4488c7;
+border: none;
+}
+.sectionFive button:hover{
+  background-color: #254e75;
+}
+
+.sectionSix h2{
+  font-size: 48px;
+line-height: 56px;
+color: #5f6f87;
+font-weight: 500;
+font-family: "AmpleSoft",sans-serif;
+}
+.sectionSix h3{
+  font-size: 48px;
+  line-height: 56px;
+  color: #5f6f87;
+  font-weight: 500;
+  font-family: "AmpleSoftBold",sans-serif;
+  text-transform: uppercase;
+  font-weight:900;
+
+}
+.sectionSix .textQA{
+  margin-top: 60px;
+}
+.sectionSix button{
+  width: 390px;
+height: 46px;
+border-radius: 20px;
+background-color: #e7f5fd;
+font-size: 22px;
+text-transform: uppercase;
+color: #4e5561;
+font-weight: bold;
+font-family: "Gotham";
+border:none;
+}
+
+.sectionSix button:hover{
+  background-color: #4e5561;
+  color: #e7f5fd;
+}
+
+.blogTitle{
+  font-size: 36px;
+line-height: 56px;
+color: #35a949;
+font-weight: 500;
+font-family: "AmpleSoft",sans-serif;
+margin-top: 40px;
+margin-right: 73%;
+margin-bottom: 20px;
+}
+.blogCard a{
+  text-align: right;
+  margin-left: 60%;
+}
+.blogContainer {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 10%;
+}
+.sectionSeven{
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  margin-bottom: 30px;
 }
 
-.App-link {
-  color: #61dafb;
+.blogCard:nth-child(1) img{
+  height: 150px;
+  width: 150px;
+}
+.blogCard:nth-child(2) img{
+  height: 200px;
+  width: 300px;
+
+}
+.blogCard:nth-child(3) img{
+  height: 200px;
+}
+.blogCard{
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+  margin-right: 130px;
+  
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.blogCard img{
+  margin-bottom: 60px;
+}
+.blogCard h3{
+  font-size: 26px;
+  line-height: 30px;
+  text-transform: uppercase;
+  color:#35a949;
+  font-weight: bold;
+  font-family: "Gotham",sans-serif;
+  margin-bottom: 20px;
+}
+.blogCard p{
+  font-family: "GothamBook", sans-serif;
+  color: #000000;
+  font-weight: 20px;
+  margin-bottom: 15px;
+}
+.blogCard:hover{
+  box-shadow: 5px 5xp 3px black;
+}
+.Decoration{
+  height: 40px;
+  width: 1346px;
+  border-radius:40px;
+  margin-left: 5%;
+  background: rgb(255,255,255);
+background: linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 67%, rgba(0,0,0,0.5187324929971988) 100%);
+
 }

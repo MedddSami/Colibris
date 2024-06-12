@@ -1,0 +1,172 @@
+
+* {
+    margin: 0;
+    padding: 0;
+}
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.slider {
+    width: 100vw;
+    height: 500px;
+    overflow: hidden;
+    position: relative;
+}
+
+.slides {
+    width: 500%;
+    height: 100%;
+    display: flex;
+}
+
+.slides input {
+    display: none;
+}
+
+.slide {
+    width: 20%;
+    transition: 2s;
+}
+
+.slide img {
+    width: 100%;
+    height: 100%;
+}
+
+.fixed-content {
+    position: absolute;
+    top: 50%;
+    left: 25%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: left;
+    width: 600px;
+    z-index: 10;
+    font-family: 'AmpleSoft', sans-serif;
+    text-shadow: 2px 2px 3px  #39A848;
+    margin-left: 0px !important;
+}
+
+.fixed-content h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    
+}
+
+.learn-more-btn {
+    background-color: white;
+    margin-top:71px;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 35px;
+    cursor: pointer;
+    color: #39A848;
+    font-size: 28px;
+    font-family: 'Gotham', sans-serif;
+    height: 60px;
+    width: 280px;
+    border:3px solid #39A848;
+}
+
+.learn-more-btn:hover {
+    background-color: #39A848;
+    color: white;
+}
+
+.navigation-manual {
+    position: absolute;
+    width: 100vw;
+    margin-top: -40px;
+    display: flex;
+    justify-content: center;
+}
+
+.manual-btn {
+    border: 2px solid #40d3dc;
+    padding: 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 1s;
+}
+
+.manual-btn:not(:last-child) {
+    margin-right: 40px;
+}
+
+.manual-btn:hover {
+    background: #40d3dc;
+}
+
+#radio1:checked ~ .first {
+    margin-left: 0;
+}
+
+#radio2:checked ~ .first {
+    margin-left: -20%;
+}
+
+#radio3:checked ~ .first {
+    margin-left: -40%;
+}
+
+#radio4:checked ~ .first {
+    margin-left: -60%;
+}
+
+.navigation-auto {
+    position: absolute;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    margin-top: 460px;
+}
+
+.navigation-auto div {
+    border: 2px solid #40d3dc;
+    padding: 5px;
+    border-radius: 10px;
+    transition: 1s;
+}
+
+.navigation-auto div:not(:last-child) {
+    margin-right: 40px;
+}
+
+.auto-btn1 {
+    animation: auto1 8s infinite;
+}
+
+.auto-btn2 {
+    animation: auto2 8s infinite;
+}
+
+.auto-btn3 {
+    animation: auto3 8s infinite;
+}
+
+.auto-btn4 {
+    animation: auto4 8s infinite;
+}
+
+@keyframes auto1 {
+    0%, 20% {background: #40d3dc;}
+    25%, 100% {background: none;}
+}
+
+@keyframes auto2 {
+    25%, 45% {background: #40d3dc;}
+    50%, 100% {background: none;}
+}
+
+@keyframes auto3 {
+    50%, 70% {background: #40d3dc;}
+    75%, 100% {background: none;}
+}
+
+@keyframes auto4 {
+    75%, 95% {background: #40d3dc;}
+    100% {background: none;}
+}
