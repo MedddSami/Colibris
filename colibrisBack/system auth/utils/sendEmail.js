@@ -4,16 +4,17 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const transporter = nodemailer.createTransport({
-    service: 'Gmail',
+    host: process.env.EMAIL_HOST,
+    port: process.env.EMAIL_PORT,
     auth: {
-        user: process.env.EMAIL,
-        pass: process.env.EMAIL_PASSWORD,
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
     },
 });
 
 const sendEmail = (to, subject, text) => {
     const mailOptions = {
-        from: process.env.EMAIL,
+        from: process.env.EMAIL_USER,
         to,
         subject,
         text,

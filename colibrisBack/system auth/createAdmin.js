@@ -8,7 +8,7 @@ dotenv.config();
 connectDB();
 
 const createAdmin = async () => {
-    const email = 'superadmin@gmail.com';
+    const email = 'amenbougalmi@gmail.com';
     const password = 'admin123';
     const name = 'admin';
     const number = '00000000';

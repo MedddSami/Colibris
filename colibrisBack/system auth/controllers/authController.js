@@ -56,7 +56,7 @@ exports.login = async (req, res) => {
             if (err) throw err;
 
             // Check if the user is the admin
-            if (email === 'superadmin@gmail.com') {
+            if (email === 'amenbougalmi@gmail.com') {
                 return res.json({ token, redirectUrl: '/users' });
             }
 

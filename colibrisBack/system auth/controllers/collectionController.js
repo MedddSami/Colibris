@@ -1,8 +1,13 @@
 const Collection = require('../models/collection');
 const JWTUser = require('../models/jwtUser');
 const sendEmail = require('../utils/sendEmail');
+const PendingRequest = require('../models/PendingRequest');
+const mongoose = require('mongoose');
+
+
 
 exports.setCollectionLimit = async (req, res) => {
+    
     const { date, maxCollections } = req.body;
     try {
         let collection = await Collection.findOne({ date });
@@ -18,6 +23,9 @@ exports.setCollectionLimit = async (req, res) => {
         res.status(500).send('Server error');
     }
 };
+
+
+
 
 exports.bookCollection = async (req, res) => {
     const { date } = req.body;
@@ -38,9 +46,8 @@ exports.bookCollection = async (req, res) => {
 
             res.json({ msg: 'Collection booked successfully' });
         } else {
-            const user = await JWTUser.findById(userId);
-            collection.pendingRequests.push({ userId, email: user.email, number: user.number });
-            await collection.save();
+            const pendingRequest = new PendingRequest({ userId, collectionId: collection._id, date });
+            await pendingRequest.save();
 
             res.status(400).json({ msg: 'Maximum collections reached, request sent to admin' });
         }
@@ -53,38 +60,74 @@ exports.bookCollection = async (req, res) => {
 exports.handleRequest = async (req, res) => {
     const { requestId, action, newDate } = req.body; // action can be 'accept', 'reschedule', or 'refuse'
     try {
-        const collection = await Collection.findOne({ 'pendingRequests._id': requestId });
-        if (!collection) {
+        // Find the pending request
+        const pendingRequest = await PendingRequest.findById(requestId);
+        if (!pendingRequest) {
             return res.status(400).json({ msg: 'Request not found' });
         }
 
-        const request = collection.pendingRequests.id(requestId);
-        const user = await JWTUser.findById(request.userId);
+        const { userId, collectionId } = pendingRequest;
 
+        // Find the user from JWTUser or OAuthUser model
+        let user = await JWTUser.findById(userId);
+        if (!user) {
+            user = await OAuthUser.findById(userId);
+        }
+
+        if (!user) {
+            return res.status(400).json({ msg: 'User not found' });
+        }
+
+        const email = user.email;
+
+        // Handle the action
         if (action === 'accept') {
+            const collection = await Collection.findById(collectionId);
+            if (!collection) {
+                return res.status(400).json({ msg: 'Collection not found' });
+            }
+
             collection.currentCollections += 1;
+            await collection.save();
+
+            // Add the collection to the user's collections
             user.collections.push({ date: collection.date });
+            await user.save();
+
+            sendEmail(email, 'Collection Request Update', `Your collection request has been accepted`);
         } else if (action === 'reschedule') {
             const newCollection = await Collection.findOne({ date: newDate });
+            if (!newCollection) {
+                return res.status(400).json({ msg: 'New collection date not found' });
+            }
+
             if (newCollection.currentCollections < newCollection.maxCollections) {
                 newCollection.currentCollections += 1;
+                await newCollection.save();
+
+                // Add the new collection date to the user's collections
                 user.collections.push({ date: newDate });
+                await user.save();
+
+                sendEmail(email, 'Collection Request Update', `Your collection request has been rescheduled to ${newDate}`);
             } else {
                 return res.status(400).json({ msg: 'New date also reached maximum collections' });
             }
+        } else if (action === 'refuse') {
+            sendEmail(email, 'Collection Request Update', `Your collection request has been refused`);
         }
 
-        collection.pendingRequests.id(requestId).remove();
-        await collection.save();
-        await user.save();
+        // Remove the pending request
+        await PendingRequest.findByIdAndDelete(requestId);
 
-        sendEmail(request.email, 'Collection Request Update', `Your collection request has been ${action}`);
         res.json({ msg: `Request ${action} successfully` });
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server error');
     }
 };
+
+
 
 exports.getCollectionsByDate = async (req, res) => {
     const { date } = req.body;
