@@ -12,6 +12,7 @@ router.post('/by-date', authMiddleware, collectionController.getCollectionsByDat
 router.post('/book', authMiddleware, collectionController.bookCollection);
 
 module.exports = router;*/
+
 const express = require('express');
 const router = express.Router();
 const collectionController = require('../controllers/collectionController');
@@ -22,7 +23,9 @@ router.post('/set-limit', authMiddleware, collectionController.setCollectionLimi
 router.post('/handle-request', authMiddleware, collectionController.handleRequest);
 router.post('/by-date', authMiddleware, collectionController.getCollectionsByDate);
 
-// User route
+// User routes
 router.post('/book', authMiddleware, collectionController.bookCollection);
+router.get('/available-dates', authMiddleware, collectionController.getAvailableDates); // New route
 
 module.exports = router;
+

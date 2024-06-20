@@ -5,8 +5,13 @@ import Slide2 from "../../assets/images/Slide2.png";
 import Slide3 from "../../assets/images/Slide3.png";
 import Slideentreprises from "../../assets/images/Slideentreprises.png";
 import "../../fonts.css";
+import { useNavigate } from "react-router-dom";
 
 const Slider = () => {
+  const navigate = useNavigate(); 
+  const handleClick = () => {
+    navigate('/404');
+  }
   useEffect(() => {
     let counter = 1;
     const interval = setInterval(() => {
@@ -51,11 +56,11 @@ const Slider = () => {
       <div className="fixed-content">
         <h2>
           Votre engagement change{" "}
-          <span style={{ color: "#A1CA98" }}>des vies</span> et sauve{" "}
-          <span style={{ color: "#A1CA98" }}>la planète</span>
+          <span style={{ color: "#39A848" }}>des vies</span> et sauve{" "}
+          <span style={{ color: "#39A848" }}>la planète</span>
         </h2>
 
-        <button className="learn-more-btn">Apprendre plus</button>
+        <button className="learn-more-btn" onClick={handleClick}>Apprendre plus</button>
       </div>
 
       <div className="navigation-manual">

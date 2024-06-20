@@ -2,6 +2,7 @@ import React from "react";
 import "./style.css";
 import logo from "../assets/images/logo1.png";
 import "../fonts.css";
+import error404 from "../404/404";
 
 const Header = () => {
   return (
@@ -15,27 +16,27 @@ const Header = () => {
             <a href="/">Accueil</a>
           </li>
           <li>
-            <a href="/about">Qui sommes-nous?</a>
+            <a href="./404">Qui sommes-nous?</a>
           </li>
           <li>
-            <a href="/services">Particuliers</a>
+            <a href="./404">Particuliers</a>
           </li>
           <li>
-            <a href="/companies">Entreprises</a>
+            <a href="./404">Entreprises</a>
           </li>
           <li>
-            <a href="/blog">Blog</a>
+            <a href="./404">Blog</a>
           </li>
           <li>
-            <a href="/shop">Shop</a>
+            <a href="./404">Shop</a>
           </li>
           <li>
-            <a href="/contact">Contact</a>
+            <a href="./404">Contact</a>
           </li>
         </ul>
       </nav>
       <div className="login-button">
-        <a href="/login">Se connecter </a>
+        <a href="./404">Se connecter </a>
       </div>
     </header>
   );

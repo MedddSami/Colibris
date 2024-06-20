@@ -32,7 +32,7 @@ const Footer = () => {
         <a href="#" alt="instagram">
           <img src={instagram} />
         </a>
-        <a href="#" alt="facebook">
+        <a href="https://www.facebook.com/colibristunisie?mibextid=ZbWKwL" alt="facebook">
           <img src={facebook} />
         </a>
       </div>
