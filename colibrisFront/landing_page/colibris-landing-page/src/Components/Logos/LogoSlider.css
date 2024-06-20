@@ -21,9 +21,7 @@
     white-space: nowrap;
 
 }
-.logo-slide:hover{
-    animation-play-state: paused;
-}
+
 .logo-slide img{
     height: 80px;
     margin: 0 50px;
