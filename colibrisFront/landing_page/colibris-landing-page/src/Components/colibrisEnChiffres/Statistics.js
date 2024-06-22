@@ -24,7 +24,7 @@ const Statistics = () => {
         <div className="stat-item">
           <h3>
             {hasStarted ? (
-              <CountUp start={200} end={21000} duration={2} />
+              <CountUp start={200} end={21000} duration={4} />
             ) : (
               "200"
             )}
@@ -36,7 +36,7 @@ const Statistics = () => {
         <div className="stat-item">
           <h3>
             {hasStarted ? (
-              <CountUp start={200} end={380} duration={2} />
+              <CountUp start={200} end={380} duration={4} />
             ) : (
               "200"
             )}{" "}
@@ -48,7 +48,7 @@ const Statistics = () => {
         <div className="stat-item">
           <h3>
             {hasStarted ? (
-              <CountUp start={200} end={3000} duration={2} />
+              <CountUp start={200} end={3000} duration={4} />
             ) : (
               "200"
             )}
@@ -58,14 +58,14 @@ const Statistics = () => {
         </div>
         <div className="stat-item">
           <h3>
-            {hasStarted ? <CountUp start={200} end={34} duration={2} /> : "200"}
+            {hasStarted ? <CountUp start={200} end={34} duration={4} /> : "200"}
           </h3>
           <img src={EnterpriseIcon} alt="Enterprise Icon" />
           <p>Entreprises engagées</p>
         </div>
         <div className="stat-item">
           <h3>
-            {hasStarted ? <CountUp start={200} end={70} duration={2} /> : "200"}
+            {hasStarted ? <CountUp start={200} end={70} duration={4} /> : "200"}
             %
           </h3>
           <img src={RecycleIcon} alt="Recycle Icon" />

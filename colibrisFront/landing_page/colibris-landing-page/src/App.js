@@ -93,14 +93,14 @@ function App() {
                 Articles<span style={{ fontWeight: "bold" }}>Blog</span>
               </h2>
               <div className="blogContainer">
-                <div className="blogCard">
+                <div id="c1" className="blogCard">
                   <img src={branding} alt="blog1" />
-                  <h3>Nouveau branding</h3>
-                  <p>
+                  <h3 id="t1">Nouveau branding</h3>
+                  <p id="p1">
                     Pour plus de visibilité, de notoriété et de présence en ligne et
                     afin de consolider son image, la marque à l’oiseau-mouche s’est
                     offerte un rebranding bien étudié et à l‘air du temps pour être
-                    toujours plus proche de ses clients engagés.
+                    toujours plus proche.
                   </p>
                   <a href="#">Lire la suite...</a>
                 </div>
@@ -110,9 +110,7 @@ function App() {
                   <p>
                     Soucieuse de la qualité de son service de collecte, colibris passe
                     au digital. Bientôt, la prise de rdv de collecte, l’achat à la
-                    boutique en ligne, le suivi en temps réel du camion et bien
-                    d’autres fonctionnalités se feront par le biais d’une application
-                    mobile.
+                    boutique en ligne, le suivi en temps réel du camion.
                   </p>
                   <a href="#">Lire la suite...</a>
                 </div>

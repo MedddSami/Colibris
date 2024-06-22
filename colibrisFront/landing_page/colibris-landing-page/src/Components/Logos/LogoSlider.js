@@ -50,94 +50,49 @@ function LogoSlider() {
         Nous partageons les mêmes valeurs et la même vision
       </h2>
       <div className="logo-slide">
-        <img src={a} alt="Logo A" />
-        <img src={b} alt="Logo B" />
-        <img src={c} alt="Logo C" />
-        <img src={d} alt="Logo D" />
-        <img src={e} alt="Logo E" />
-        <img src={f} alt="Logo F" />
-        <img src={g} alt="Logo G" />
-        <img src={h} alt="Logo H" />
-        <img src={i} alt="Logo I" />
-        <img src={j} alt="Logo J" />
-        <img src={k} alt="Logo K" />
-        <img src={l} alt="Logo L" />
-        <img src={m} alt="Logo M" />
-        <img src={n} alt="Logo N" />
-        <img src={o} alt="Logo O" />
-        <img src={p} alt="Logo P" />
-        <img src={q} alt="Logo Q" />
-        <img src={r} alt="Logo R" />
-        <img src={s} alt="Logo S" />
-        <img src={t} alt="Logo T" />
-        <img src={u} alt="Logo U" />
-        <img src={v} alt="Logo V" />
-        <img src={w} alt="Logo W" />
-        <img src={x} alt="Logo X" />
-        <img src={y} alt="Logo Y" />
-        <img src={z} alt="Logo Z" />
-        <img src={aa} alt="Logo AA" />
-        <img src={ab} alt="Logo AB" />
-        <img src={ac} alt="Logo AC" />
-        <img src={ad} alt="Logo AD" />
-        <img src={ae} alt="Logo AE" />
-        <img src={af} alt="Logo AF" />
-        <img src={ag} alt="Logo AG" />
-        <img src={ah} alt="Logo AH" />
-        <img src={ai} alt="Logo AI" />
-        <img src={aj} alt="Logo AJ" />
-        <img src={ak} alt="Logo AK" />
-        <img src={al} alt="Logo AL" />
-        <img src={am} alt="Logo AM" />
-        <img src={an} alt="Logo AN" />
-        <img src={ao} alt="Logo AO" />
-        <img src={ap} alt="Logo AP" />
-        <img src={aq} alt="Logo AQ" />
-      </div>
-      <div className="logo-slide">
-        <img src={a} alt="Logo A" />
-        <img src={b} alt="Logo B" />
-        <img src={c} alt="Logo C" />
-        <img src={d} alt="Logo D" />
-        <img src={e} alt="Logo E" />
-        <img src={f} alt="Logo F" />
-        <img src={g} alt="Logo G" />
-        <img src={h} alt="Logo H" />
-        <img src={i} alt="Logo I" />
-        <img src={j} alt="Logo J" />
-        <img src={k} alt="Logo K" />
-        <img src={l} alt="Logo L" />
-        <img src={m} alt="Logo M" />
-        <img src={n} alt="Logo N" />
-        <img src={o} alt="Logo O" />
-        <img src={p} alt="Logo P" />
-        <img src={q} alt="Logo Q" />
-        <img src={r} alt="Logo R" />
-        <img src={s} alt="Logo S" />
-        <img src={t} alt="Logo T" />
-        <img src={u} alt="Logo U" />
-        <img src={v} alt="Logo V" />
-        <img src={w} alt="Logo W" />
-        <img src={x} alt="Logo X" />
-        <img src={y} alt="Logo Y" />
-        <img src={z} alt="Logo Z" />
-        <img src={aa} alt="Logo AA" />
-        <img src={ab} alt="Logo AB" />
-        <img src={ac} alt="Logo AC" />
-        <img src={ad} alt="Logo AD" />
-        <img src={ae} alt="Logo AE" />
-        <img src={af} alt="Logo AF" />
-        <img src={ag} alt="Logo AG" />
-        <img src={ah} alt="Logo AH" />
-        <img src={ai} alt="Logo AI" />
-        <img src={aj} alt="Logo AJ" />
-        <img src={ak} alt="Logo AK" />
-        <img src={al} alt="Logo AL" />
-        <img src={am} alt="Logo AM" />
-        <img src={an} alt="Logo AN" />
-        <img src={ao} alt="Logo AO" />
-        <img src={ap} alt="Logo AP" />
-        <img src={aq} alt="Logo AQ" />
+        <img id="l1" src={a} alt="Logo A" />
+        <img id="l2" src={b} alt="Logo B" />
+        <img id="l3" src={c} alt="Logo C" />
+        <img id="l4" src={d} alt="Logo D" />
+        <img id="l5" src={e} alt="Logo E" />
+        <img id="l6" src={f} alt="Logo F" />
+        <img id="l7" src={g} alt="Logo G" />
+        <img id="l8" src={h} alt="Logo H" />
+        <img id="l9" src={i} alt="Logo I" />
+        <img id="l10" src={j} alt="Logo J" />
+        <img id="l11" src={k} alt="Logo K" />
+        <img id="l12" src={l} alt="Logo L" />
+        <img id="l13" src={m} alt="Logo M" />
+        <img id="l14" src={n} alt="Logo N" />
+        <img id="l15" src={o} alt="Logo O" />
+        <img id="l16" src={p} alt="Logo P" />
+        <img id="l17" src={q} alt="Logo Q" />
+        <img id="l18" src={r} alt="Logo R" />
+        <img id="l19" src={s} alt="Logo S" />
+        <img id="l20" src={t} alt="Logo T" />
+        <img id="l21" src={u} alt="Logo U" />
+        <img id="l22" src={v} alt="Logo V" />
+        <img id="l23" src={w} alt="Logo W" />
+        <img id="l24" src={x} alt="Logo X" />
+        <img id="l25" src={y} alt="Logo Y" />
+        <img id="l26" src={z} alt="Logo Z" />
+        <img id="l27" src={aa} alt="Logo AA" />
+        <img id="l28" src={ab} alt="Logo AB" />
+        <img id="l29" src={ac} alt="Logo AC" />
+        <img id="l30" src={ad} alt="Logo AD" />
+        <img id="l31" src={ae} alt="Logo AE" />
+        <img id="l32" src={af} alt="Logo AF" />
+        <img id="l33" src={ag} alt="Logo AG" />
+        <img id="l34" src={ah} alt="Logo AH" />
+        <img id="l35" src={ai} alt="Logo AI" />
+        <img id="l36" src={aj} alt="Logo AJ" />
+        <img id="l37" src={ak} alt="Logo AK" />
+        <img id="l38" src={al} alt="Logo AL" />
+        <img id="l39" src={am} alt="Logo AM" />
+        <img id="l40" src={an} alt="Logo AN" />
+        <img id="l41" src={ao} alt="Logo AO" />
+        <img id="l42" src={ap} alt="Logo AP" />
+        <img id="l43" src={aq} alt="Logo AQ" />
       </div>
     </div>
   );
