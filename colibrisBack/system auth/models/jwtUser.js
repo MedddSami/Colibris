@@ -36,12 +36,11 @@ const jwtUserSchema = new mongoose.Schema({
     resetCode: {
         type: String
     },
-    collections: [{
-        date: {
-            type: Date,
-            required: true,
-        },
-    }],
+    location: {
+        type: String,
+        required: true
+    },
+    collections: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Collection' }],
 });
 
 jwtUserSchema.pre('save', async function (next) {
@@ -54,5 +53,6 @@ jwtUserSchema.pre('save', async function (next) {
 });
 
 module.exports = mongoose.model('JWTUser', jwtUserSchema);
+
 
 

@@ -1,19 +1,9 @@
 const mongoose = require('mongoose');
 
 const collectionSchema = new mongoose.Schema({
-    date: {
-        type: Date,
-        required: true,
-        unique: true,
-    },
-    maxCollections: {
-        type: Number,
-        required: true,
-    },
-    currentCollections: {
-        type: Number,
-        default: 0,
-    }
+    location: { type: String, required: true },
+    date: { type: Date, required: true },
+    time: { type: String, required: true } // Added time field
 });
 
 module.exports = mongoose.model('Collection', collectionSchema);

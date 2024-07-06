@@ -10,7 +10,8 @@ body{
   max-width: 900px;
   width: 90%;
   text-align: center; 
-  margin: 45px auto 0; 
+  margin: 45px auto 0;
+  line-height: 60px;
 }
 .sectionOne{
     background-color: #b7def3a9;
@@ -67,6 +68,7 @@ margin-bottom: 60px;
   line-height: 30px;
   color: #000000;
   font-family: 'GothamBook', sans-serif;
+  margin-left: 0px;
 }
 .sectionFour .textQA h2{
   line-height: 56px;
@@ -136,6 +138,7 @@ font-family: "AmpleSoft",sans-serif;
   font-family: "AmpleSoftBold",sans-serif;
   text-transform: uppercase;
   font-weight:900;
+  margin-left: 0px;
 
 }
 .sectionSix .textQA{
@@ -174,11 +177,12 @@ margin-bottom: 20px;
   margin-left: 60%;
 }
 #t1{
-  margin-top: 52px;
+  margin-top: 55px;
+  max-width: 100%;
 }
 
 #p1{
-  margin-top: 27px;
+  margin-top: 20px;
 }
 .blogContainer {
   display: flex;
@@ -190,6 +194,7 @@ margin-bottom: 20px;
   flex-direction: column;
   align-items: center;
   margin-bottom: 30px;
+  margin-top: 80px;
 }
 
 .blogCard:nth-child(1) img{
@@ -225,6 +230,7 @@ margin-bottom: 20px;
   font-weight: bold;
   font-family: "Gotham",sans-serif;
   margin-bottom: 20px;
+  margin-left: 0px;
 }
 .blogCard p{
   font-family: "GothamBook", sans-serif;
@@ -232,15 +238,27 @@ margin-bottom: 20px;
   font-weight: 20px;
   margin-bottom: 15px;
 }
-.blogCard:hover{
-  box-shadow: 5px 5xp 3px black;
-}
-.Decoration{
-  height: 40px;
-  width: 1346px;
-  border-radius:40px;
-  margin-left: 5%;
-  background: rgb(255,255,255);
-background: linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 67%, rgba(0,0,0,0.5187324929971988) 100%);
 
+
+.fard{
+  margin-top: -120px !important;
+}
+
+#t1{
+  margin-top: 70px;
+}
+
+#p1{
+  margin-top: 30px;
+}
+
+
+#im{
+  width: 300px;
+}
+
+
+#a1,#a2,#a3,#a4,#a5,#p1{
+  text-align: justify;
+  text-justify: auto;
 }

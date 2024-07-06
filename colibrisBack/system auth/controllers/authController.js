@@ -8,10 +8,10 @@ const validator = require('validator');
 dotenv.config();
 
 exports.register = async (req, res) => {
-    const { name, email, number, password } = req.body;
+    const { name, email, number, password, location } = req.body;
 
     // Input validation
-    if (!name || !email || !number || !password) {
+    if (!name || !email || !number || !password || !location) {
         return res.status(400).json({ msg: 'Please enter all fields' });
     }
 
@@ -33,7 +33,7 @@ exports.register = async (req, res) => {
             return res.status(400).json({ msg: 'Email already exists' });
         }
 
-        user = new JWTUser({ name, email, number, password });
+        user = new JWTUser({ name, email, number, password, location });
         await user.save();
 
         const payload = { user: { id: user.id } };
@@ -47,10 +47,15 @@ exports.register = async (req, res) => {
     }
 };
 
-exports.login = async (req, res) => {
+/*exports.login = async (req, res) => {
     const { email, password } = req.body;
     try {
         const user = await JWTUser.findOne({ email });
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ msg: 'Invalid credentials' });
+        }
+
         const payload = { user: { id: user.id } };
         jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' }, (err, token) => {
             if (err) throw err;
@@ -60,15 +65,41 @@ exports.login = async (req, res) => {
                 return res.json({ token, redirectUrl: '/users' });
             }
 
-            res.json({ token });
+            res.json({ token, location: user.location });
+        });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server error');
+    }
+};*/
+
+const userController = require('./userController');
+
+exports.login = async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const user = await JWTUser.findOne({ email });
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ msg: 'Invalid credentials' });
+        }
+
+        const payload = { user: { id: user.id, location: user.location } }; // Include location in the payload
+        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' }, async (err, token) => {
+            if (err) throw err;
+
+            if (email === 'amenbougalmi@gmail.com') {
+                return res.json({ token, redirectUrl: '/users' });
+            }
+
+            const collections = await userController.getAvailableCollectionsByLocation(user.location);
+            res.json({ token, location: user.location, collections });
         });
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server error');
     }
 };
-
-
 
 
 exports.resetPassword = async (req, res) => {
@@ -110,3 +141,4 @@ exports.sendResetCode = async (req, res) => {
         res.status(500).send('Server error');
     }
 };
+

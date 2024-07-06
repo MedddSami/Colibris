@@ -6,9 +6,10 @@
 }
 .stat-item h3{
     font-family: 'AmpleSoftBold', sans-serif;
-    font-size: 60px;
+    font-size: 100px;
     margin-bottom: 45px;
     color: #3c8637;
+    margin-left: 0px;
 }
 .stat-item p{
     color: #3c8637;
@@ -41,12 +42,12 @@
   }
   
   .stat-item h3 {
-    font-size: 2rem;
-    color: #3c8637;
+    font-size: 3rem;
+    color: #18124c;
   }
   
   .stat-item p {
     font-size: 1rem;
     color: #3c8637;
   }
-  
+

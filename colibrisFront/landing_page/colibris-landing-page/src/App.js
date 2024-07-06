@@ -12,7 +12,7 @@ import dechets from "./assets/images/déchets recy.png";
 import enseignes from "./assets/images/enseignes.png";
 import branding from "./assets/images/logo2.svg";
 import mob from "./assets/images/new app soon.png";
-import collecte from "./assets/images/Seif et Ala.jpeg";
+import collecte from "./assets/images/imageC.jpg";
 import Error404 from "./404/404"; // Import the 404 component
 
 function App() {
@@ -42,10 +42,11 @@ function App() {
             <div className="sectionThree">
               <LogoSlider />
             </div>
+            <div className="fard">
             <div className="sectionFour">
               <div className="textQA">
                 <h2>Comment ça MARCHE ?</h2>
-                <p>
+                <p id="a1">
                   De la prise du RDV jusqu’à donner une nouvelle vie aux déchets
                   recyclables, tout le cycle est expliqué dans cette section.
                   Découvrez comment
@@ -63,7 +64,7 @@ function App() {
                 <h2 style={{ fontFamily: "AmpleSoftBold", marginBottom: "20px" }}>
                   LES DECHETS RECYCLABLES?
                 </h2>
-                <p>
+                <p id="a2">
                   <span style={{ fontWeight: "bold" }}> Colibris</span> vous offre la
                   possibilité de collecter vos déchets, mais pas tous les déchets sont
                   recyclables ! Découvrez dans cette section la liste des produits à
@@ -77,7 +78,7 @@ function App() {
               <div className="textQA">
                 <h2>S’engager en</h2>
                 <h3>se faisant plaisir !</h3>
-                <p>
+                <p id="a3">
                   Des enseignes engagées sont partenaires avec{" "}
                   <span style={{ fontWeight: "bold" }}> Colibris </span> pour vous
                   offrir des réductions à l’achat de leurs produits sur notre boutique
@@ -107,7 +108,7 @@ function App() {
                 <div className="blogCard">
                   <img src={mob} alt="blog2" />
                   <h3>Bientôt, l’app mobile !</h3>
-                  <p>
+                  <p id="a4">
                     Soucieuse de la qualité de son service de collecte, colibris passe
                     au digital. Bientôt, la prise de rdv de collecte, l’achat à la
                     boutique en ligne, le suivi en temps réel du camion.
@@ -115,9 +116,9 @@ function App() {
                   <a href="#">Lire la suite...</a>
                 </div>
                 <div className="blogCard">
-                  <img src={collecte} alt="blog3" />
+                  <img src={collecte} alt="blog3" id="im" />
                   <h3>un jour de collecte</h3>
-                  <p>
+                  <p id="a5">
                     Embarquez avec Ala et Seif dans leur journée et leur parcours de
                     collecte porte à porte. Des ménages comme des entreprises,
                     l’engagement et le professionalisme de nos collaborateurs sont
@@ -127,7 +128,7 @@ function App() {
                 </div>
               </div>
             </div>
-            <div className="Decoration"></div>
+            </div>
           </>
         } />
         <Route path="/404" element={<Error404 />} />

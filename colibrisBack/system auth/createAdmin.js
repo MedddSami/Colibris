@@ -12,6 +12,7 @@ const createAdmin = async () => {
     const password = 'admin123';
     const name = 'admin';
     const number = '00000000';
+    const location = 'xxxx';
 
     try {
         let user = await JWTUser.findOne({ email });
@@ -20,11 +21,8 @@ const createAdmin = async () => {
             return;
         }
 
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-        console.log('Hashed Password:', hashedPassword); // Log the hashed password
 
-        user = new JWTUser({ name, email, number, password: hashedPassword });
+        user = new JWTUser({ name, email, number, location, password });
         await user.save();
         console.log('Admin created');
     } catch (err) {

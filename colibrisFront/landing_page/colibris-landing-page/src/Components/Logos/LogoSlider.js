@@ -15,7 +15,6 @@ import l from "../../assets/images/12.png";
 import m from "../../assets/images/13.png";
 import n from "../../assets/images/14.png";
 import o from "../../assets/images/15.png";
-import p from "../../assets/images/16.png";
 import q from "../../assets/images/17.png";
 import r from "../../assets/images/18.png";
 import s from "../../assets/images/19.png";
@@ -65,7 +64,6 @@ function LogoSlider() {
         <img id="l13" src={m} alt="Logo M" />
         <img id="l14" src={n} alt="Logo N" />
         <img id="l15" src={o} alt="Logo O" />
-        <img id="l16" src={p} alt="Logo P" />
         <img id="l17" src={q} alt="Logo Q" />
         <img id="l18" src={r} alt="Logo R" />
         <img id="l19" src={s} alt="Logo S" />

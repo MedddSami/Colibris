@@ -9,3 +9,4 @@ router.post('/reset-password', authController.resetPassword);
 router.post('/send-reset-code', authController.sendResetCode);
 
 module.exports = router;
+

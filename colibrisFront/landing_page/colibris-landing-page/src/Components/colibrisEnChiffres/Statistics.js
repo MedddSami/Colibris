@@ -24,7 +24,7 @@ const Statistics = () => {
         <div className="stat-item">
           <h3>
             {hasStarted ? (
-              <CountUp start={200} end={21000} duration={4} />
+              <CountUp start={0} end={21000} duration={4} />
             ) : (
               "200"
             )}
@@ -34,38 +34,39 @@ const Statistics = () => {
           <p>Pickups</p>
         </div>
         <div className="stat-item">
-          <h3>
+          <h3 id="h1">
             {hasStarted ? (
-              <CountUp start={200} end={380} duration={4} />
+              <CountUp start={0} end={380} duration={4} />
             ) : (
               "200"
             )}{" "}
-            tonnes
+            T
           </h3>
-          <img src={QuantityIcon} alt="Quantity Icon" />
-          <p>Quantités</p>
+          <div className="center"><img id="i1" src={QuantityIcon} alt="Quantity Icon" />
+          <p id="q1">Quantités</p>
+        </div>
         </div>
         <div className="stat-item">
           <h3>
             {hasStarted ? (
-              <CountUp start={200} end={3000} duration={4} />
+              <CountUp start={0} end={3000} duration={4} />
             ) : (
               "200"
             )}
           </h3>
           <img src={HouseIcon} alt="House Icon" />
-          <p>Ménages engagés</p>
+          <p>Ménages </p>
         </div>
         <div className="stat-item">
           <h3>
-            {hasStarted ? <CountUp start={200} end={34} duration={4} /> : "200"}
+            {hasStarted ? <CountUp start={0} end={34} duration={4} /> : "200"}
           </h3>
           <img src={EnterpriseIcon} alt="Enterprise Icon" />
-          <p>Entreprises engagées</p>
+          <p>Entreprises </p>
         </div>
         <div className="stat-item">
           <h3>
-            {hasStarted ? <CountUp start={200} end={70} duration={4} /> : "200"}
+            {hasStarted ? <CountUp start={0} end={70} duration={4} /> : "200"}
             %
           </h3>
           <img src={RecycleIcon} alt="Recycle Icon" />
