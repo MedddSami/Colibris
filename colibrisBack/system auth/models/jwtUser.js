@@ -1,3 +1,5 @@
+// jwtUser.js
+
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const validator = require('validator');
@@ -41,6 +43,18 @@ const jwtUserSchema = new mongoose.Schema({
         required: true
     },
     collections: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Collection' }],
+    role: {
+        type: String,
+        required: true,
+        enum: ['particulier', 'entreprise']
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
+    },
+    verificationToken: {
+        type: String
+    }
 });
 
 jwtUserSchema.pre('save', async function (next) {
@@ -53,6 +67,3 @@ jwtUserSchema.pre('save', async function (next) {
 });
 
 module.exports = mongoose.model('JWTUser', jwtUserSchema);
-
-
-
