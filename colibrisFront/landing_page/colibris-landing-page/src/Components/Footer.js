@@ -1,8 +1,8 @@
 import React from "react";
 import "./style.css";
 import logo from "../assets/images/logo2.png";
-import facebook from "../assets/images/Facebook.png";
-import linkedin from "../assets/images/LinkedIn.png";
+import facebook from "../assets/images/facebook.png";
+import linkedin from "../assets/images/linkedin.png";
 import instagram from "../assets/images/instagram.png";
 import whatsapp from "../assets/images/whatsapp.png";
 const Footer = () => {

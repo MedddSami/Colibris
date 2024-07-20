@@ -8,12 +8,13 @@ const adminRoutes = require('./routes/adminRoutes');
 const passport = require('passport');
 const session = require('express-session');
 const dotenv = require('dotenv');
+const cors = require('cors')
 require('./cron/sendReminderEmails');
 
 dotenv.config();
 
 const app = express();
-
+app.use(cors())
 connectDB();
 connectOauthDB();
 
