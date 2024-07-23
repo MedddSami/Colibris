@@ -5,6 +5,8 @@ const authRoutes = require('./routes/authRoutes');
 const oauthRoutes = require('./routes/oauthRoutes');
 const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const articleRoutes = require('./routes/articleRoutes')
+const blogRoutes = require('./routes/blogRoutes')
 const passport = require('passport');
 const session = require('express-session');
 const dotenv = require('dotenv');
@@ -31,6 +33,9 @@ app.use('/reg-auth', authRoutes);
 app.use('/auth', oauthRoutes);
 app.use('/', userRoutes);
 app.use('/admin', adminRoutes);
+app.use('/articles', articleRoutes)
+app.use('/blogs', blogRoutes)
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
