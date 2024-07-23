@@ -1,0 +1,53 @@
+.statisticsTitle{
+    font-family: 'AmpleSoftBold', sans-serif;
+    font-size: 50px;
+    color: #39A848;
+    margin-bottom: 30px;
+}
+.stat-item h3{
+    font-family: 'AmpleSoftBold', sans-serif;
+    font-size: 100px;
+    margin-bottom: 45px;
+    color: #3c8637;
+    margin-left: 0px;
+}
+.stat-item p{
+    color: #3c8637;
+    font-family: 'AmpleSoftMedium', sans-serif;
+    font-size: 27px !important;
+}
+.statistics {
+    text-align: center;
+    padding: 50px;
+  }
+  
+  .stats-container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+  
+  .stat-item {
+    flex: 1;
+   
+    margin: 20px;
+    padding: 10px;
+  
+  }
+  
+  .stat-item img {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 10px;
+  }
+  
+  .stat-item h3 {
+    font-size: 3rem;
+    color: #18124c;
+  }
+  
+  .stat-item p {
+    font-size: 1rem;
+    color: #3c8637;
+  }
+
