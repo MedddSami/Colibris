@@ -76,11 +76,12 @@ input:focus, textarea:focus, select:focus {
 }
 
 .submit-button {
-    background-color: #8a2d84; /* Couleur de fond du bouton */
+    background-color: #1a5723; /* Couleur de fond du bouton */
     color: white; /* Couleur du texte */
     border: none; /* Pas de bordure */
     padding: 10px 15px; /* Espace intérieur */
     cursor: pointer; /* Curseur en main */
+    margin-left:350px ;
 }
 
 .map {
