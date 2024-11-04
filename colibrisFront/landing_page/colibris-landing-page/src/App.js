@@ -159,6 +159,7 @@ import mob from "./assets/images/new app soon.png";
 import collecte from "./assets/images/imageC.jpg";
 import Error404 from "./404/404";
 import SignupPage from "./pages/SignupPage";
+import Contact from "./Components//contact/contact";
 
 function App() {
   const navigate = useNavigate();
@@ -278,6 +279,7 @@ function App() {
         } />
         <Route path="/404" element={<Error404 />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
       <Footer />
     </div>

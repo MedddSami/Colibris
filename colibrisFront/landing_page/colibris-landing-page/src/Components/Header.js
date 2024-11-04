@@ -92,7 +92,7 @@ const Header = () => {
             <Link to="/404">Shop</Link>
           </li>
           <li>
-            <Link to="/404">Contact</Link>
+            <Link to="/contact">Contact</Link>
           </li>
           <li id="co1">
             <Link to="/signup">Se connecter</Link>
