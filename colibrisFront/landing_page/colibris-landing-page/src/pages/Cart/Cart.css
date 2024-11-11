@@ -1,0 +1,124 @@
+/*Cart*/
+.cart-container {
+  padding: 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.cart-title {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #3c8637; /* Updated green */
+  margin-bottom: 0.5rem;
+}
+
+.back-to-shopping {
+  color: #3c8637; /* Updated green */
+  font-size: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cart-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 1rem 0;
+}
+
+.cart-table-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  color: #374151; /* gray-700 */
+}
+
+.cart-product-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cart-product {
+  display: flex;
+  align-items: center;
+}
+
+.cart-product img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  margin-right: 1rem;
+}
+
+.cart-product-name {
+  font-size: 1rem;
+  color: #374151; /* gray-700 */
+}
+
+.cart-product-remove {
+  color: #3c8637; /* Updated green */
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.cart-product-price,
+.cart-product-quantity,
+.cart-product-total {
+  font-size: 1rem;
+  color: #374151; /* gray-700 */
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d1d5db; /* gray-300 */
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+}
+
+.quantity-control button {
+  background: none;
+  border: none;
+  color: #3c8637; /* Updated green */
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0 0.5rem;
+}
+
+.cart-summary {
+  text-align: right;
+  margin-top: 1rem;
+}
+
+.checkout-button {
+  background-color: #3c8637; /* Updated green */
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+.cart-final-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-weight: bold;
+  border-top: 1px solid #ddd;
+  margin-top: 20px;
+}
+
+.cart-final-total span {
+  font-size: 1.2em;
+}
+
+/*Cart*/

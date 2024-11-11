@@ -2,11 +2,39 @@ import React from "react";
 import Card from "../Components/Card";
 import Filter from "../Components/Filter";
 import image from "../assets/images/Slide3.png";
+import article from "../assets/images/article.jpg";
 
 const Shop = () => {
+  // Example product data array
+  const products = [
+    {
+      id: 1,
+      name: "Product 1",
+      description: "Description of Product 1",
+      price: 9.99,
+      points: 50,
+      image: article, // Replace with actual image path
+    },
+    {
+      id: 2,
+      name: "Product 2",
+      description: "Description of Product 2",
+      price: 19.99,
+      points: 30,
+      image: article, // Replace with actual image path
+    },
+    // Add more products as needed
+  ];
+
   return (
     <>
-      <img src={image} className="" />
+      <img
+        src={image}
+        style={{
+          height: "500px",
+          width: "100vw",
+        }}
+      />
       <h1
         style={{
           textAlign: "center",
@@ -36,15 +64,17 @@ const Shop = () => {
             margin: "20px",
           }}
         >
-          {/* Your Cards */}
-          <Card />
-          <Card />
-          <Card />
-          <Card />
-          <Card />
-          <Card />
-          <Card />
-          <Card />
+          {/* Render Cards dynamically with product data */}
+          {products.map((product) => (
+            <Card
+              key={product.id}
+              name={product.name}
+              description={product.description}
+              price={product.price}
+              points={product.points}
+              image={product.image}
+            />
+          ))}
         </div>
       </div>
     </>
@@ -52,83 +82,3 @@ const Shop = () => {
 };
 
 export default Shop;
-
-{
-  /*
-  import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import CardFeature from "./CardFeature";
-import FilterProduct from "./FilterProduct";
-
-const AllProduct = ({ heading }) => {
-  const productData = useSelector((state) => state.product.productList);
-  const categoryList = [...new Set(productData.map((el) => el.category))];
-
-  //filter data display
-  const [filterby, setFilterBy] = useState("");
-  const [dataFilter, setDataFilter] = useState([]);
-
-  useEffect(() => {
-    setDataFilter(productData);
-  }, [productData]);
-
-  const handleFilterProduct = (category) => {
-    setFilterBy(category);
-    const filter = productData.filter(
-      (el) => el.category.toLowerCase() === category.toLowerCase()
-    );
-    setDataFilter(() => {
-      return [...filter];
-    });
-  };
-
-  const loadingArrayFeature = new Array(10).fill(null);
-
-  return (
-    <div className="my-5">
-      <h2 className="font-bold text-2xl text-slate-800 mb-4">{heading}</h2>
-
-      <div className="flex gap-4 justify-center overflow-scroll scrollbar-none">
-        {categoryList[0] ? (
-          categoryList.map((el) => {
-            return (
-              <FilterProduct
-                category={el}
-                key={el}
-                isActive={el.toLowerCase() === filterby.toLowerCase()}
-                onClick={() => handleFilterProduct(el)}
-              />
-            );
-          })
-        ) : (
-          <div className="min-h-[150px] flex justify-center items-center">
-            <p>Loading...</p>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap justify-center gap-4 my-4">
-        {dataFilter[0]
-          ? dataFilter.map((el) => {
-              return (
-                <CardFeature
-                  key={el._id}
-                  id={el._id}
-                  image={el.image}
-                  name={el.name}
-                  category={el.category}
-                  price={el.price}
-                />
-              );
-            })
-          : loadingArrayFeature.map((el, index) => (
-              <CardFeature loading="Loading..." key={index + "allProduct"} />
-            ))}
-      </div>
-    </div>
-  );
-};
-
-export default AllProduct;
-*/
-}

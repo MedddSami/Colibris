@@ -3,6 +3,8 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import "./App.css";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
+
+import FooterTest from "./Components/FooterTest";
 import "./fonts.css";
 import Slider from "./Components/slider/slider";
 import Statistics from "./Components/colibrisEnChiffres/Statistics";
@@ -19,6 +21,7 @@ import SignupPage from "./pages/SignupPage";
 import Contact from "./pages/contact/contact";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
+import Cart from "./pages/Cart/Cart";
 
 function App() {
   const navigate = useNavigate();
@@ -29,6 +32,7 @@ function App() {
   return (
     <div className="App">
       <Header />
+
       <Routes>
         <Route
           path="/"
@@ -158,8 +162,9 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product-details" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
       </Routes>
-      <Footer />
+      <FooterTest />
     </div>
   );
 }
