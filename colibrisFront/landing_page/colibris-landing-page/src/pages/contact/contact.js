@@ -1,4 +1,4 @@
-import './contact.css'; // Assurez-vous d'ajouter le fichier CSS correspondant
+import "./contact.css"; // Assurez-vous d'ajouter le fichier CSS correspondant
 
 const Contact = () => {
   return (
@@ -32,10 +32,18 @@ const Contact = () => {
             <a href="https://www.instagram.com/colibristunisie/">
               <i className="fab fa-instagram"></i>
             </a>
-            <a href="https://wa.me/21658330734" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://wa.me/21658330734"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <i className="fab fa-whatsapp"></i>
             </a>
-            <a href="https://www.linkedin.com/in/colibristunisie" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.linkedin.com/in/colibristunisie"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <i className="fab fa-linkedin"></i>
             </a>
           </div>
@@ -61,14 +69,16 @@ const Contact = () => {
             <div className="form-group">
               <textarea placeholder="Message" required></textarea>
             </div>
-            <button type="submit" className="submit-button">Envoyer un message</button>
+            <button type="submit" className="submit-button">
+              Envoyer un message
+            </button>
           </form>
         </div>
       </div>
       <div className="map">
         <iframe
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3168.3948489028266!2d10.165525315005236!3d36.80184697994743!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1302e8d9146ff3c1%3A0x8b0575b2c713b69e!2s123%20Rue%20de%20Colibris%2C%20Tunis%2C%20TN!5e0!3m2!1sen!2stn!4v1642204797361!5m2!1sen!2stn"
-          width="800" // Changer la largeur ici
+          width="950" // Changer la largeur ici
           height="450"
           style={{ border: 0 }}
           allowFullScreen=""
@@ -79,4 +89,4 @@ const Contact = () => {
   );
 };
 
-export default Contact
+export default Contact;

@@ -22,6 +22,8 @@ import Contact from "./pages/contact/contact";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Cart from "./pages/Cart/Cart";
+import BlogDetails from "./pages/BlogDetails/BlogDetails";
+import BlogSection from "./pages/BlogSection/BlogSection";
 
 function App() {
   const navigate = useNavigate();
@@ -162,6 +164,9 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product-details" element={<ProductDetails />} />
+        <Route path="/blog-details" element={<BlogDetails />} />
+        <Route path="/blog" element={<BlogSection />} />
+
         <Route path="/cart" element={<Cart />} />
       </Routes>
       <FooterTest />

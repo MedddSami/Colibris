@@ -1,0 +1,130 @@
+/* Première partie (inchangée) */
+.blog-details {
+  width: 100%;
+  max-width: 1000px; /* Ajustez cette largeur selon votre besoin */
+  margin: 10px auto;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column; /* Disposition en colonne */
+  align-items: flex-start; /* Aligner tous les éléments à gauche */
+}
+
+.blog-details h2 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  color: green;
+}
+
+.blog-details p {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.blog-description {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Aligner le texte à gauche */
+  margin-bottom: 20px;
+}
+
+.blog-details img {
+  width: 100%;
+  height: 20%; /* Hauteur fixe pour l'image */
+  object-fit: cover; /* Assurer que l'image couvre la zone sans distorsion */
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-bottom: 20px; /* Marge sous l'image */
+}
+
+.blog-content {
+  width: 100%;
+}
+
+.blog-content-text {
+  font-size: 1rem;
+  color: #333;
+  line-height: 1.5;
+}
+
+/* Contrôle du texte affiché */
+.blog-content.closed {
+  max-height: 100px; /* Limite la hauteur du contenu au début */
+  overflow: hidden;
+  transition: max-height 0.3s ease-out; /* Transition fluide */
+}
+
+.blog-content.open {
+  max-height: 1000px; /* Aucun contenu coupé quand "Voir plus" est activé */
+  transition: max-height 0.5s ease-in; /* Transition plus lente pour l'ouverture */
+}
+
+/* Style du bouton */
+.btn-view-more {
+  padding: 12px 24px;
+  font-size: 18px;
+  cursor: pointer;
+  background-color: green;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+  align-self: flex-end; /* Aligner le bouton à droite */
+  margin-top: 20px; /* Marge au-dessus du bouton */
+}
+
+.btn-view-more:hover {
+  background-color: darkgreen;
+}
+
+/* Styles additionnels pour la deuxième partie */
+.other-blogs {
+  margin-top: 40px;
+  width: 100%;
+}
+
+.other-blogs h3 {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.blog-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.blog-card {
+  flex: 1 1 calc(33.333% - 20px); /* Affiche 3 blogs par ligne */
+  background-color: #f9f9f9;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  transition: box-shadow 0.3s ease; /* Transition pour l'effet d'ombre */
+}
+
+.blog-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.blog-card h4 {
+  font-size: 1.2rem;
+  margin: 10px 0;
+  color: #333;
+}
+
+.blog-card p {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.blog-card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Ombre plus intense au survol */
+}

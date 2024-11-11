@@ -48,7 +48,7 @@ const Header = () => {
             )}
           </li>
           <li>
-            <Link to="/404">Blog</Link>
+            <Link to="/blog">Blog</Link>
           </li>
           <li>
             <Link to="/shop">Shop</Link>
@@ -56,7 +56,7 @@ const Header = () => {
           <li>
             <Link to="/contact">Contact</Link>
           </li>
-
+          {/* 
           <li>
             <Link to="/cart" className="cart-link">
               <BsCartFill size={26} />
@@ -73,6 +73,7 @@ const Header = () => {
               </div>
             )}
           </li>
+          */}
         </ul>
       </nav>
     </header>

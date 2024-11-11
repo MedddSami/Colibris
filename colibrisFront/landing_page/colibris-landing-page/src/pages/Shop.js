@@ -13,7 +13,7 @@ const Shop = () => {
       description: "Description of Product 1",
       price: 9.99,
       points: 50,
-      image: article, // Replace with actual image path
+      image: article,
     },
     {
       id: 2,
@@ -21,8 +21,25 @@ const Shop = () => {
       description: "Description of Product 2",
       price: 19.99,
       points: 30,
-      image: article, // Replace with actual image path
+      image: article,
     },
+    {
+      id: 3,
+      name: "Product 3",
+      description: "Description of Product 1",
+      price: 9.99,
+      points: 50,
+      image: article,
+    },
+    {
+      id: 4,
+      name: "Product 4",
+      description: "Description of Product 2",
+      price: 19.99,
+      points: 30,
+      image: article,
+    },
+
     // Add more products as needed
   ];
 

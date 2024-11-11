@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: space-between;
   background-color: white;
-  padding-left: 80px;
+  padding-right: 40px;
   padding-top: 44px;
   margin-bottom: 30px;
 }
@@ -158,9 +158,11 @@ footer {
   font-family: poppins;
   padding: 0 2rem;
 }
+
 .col .logo-footer {
   margin: 0px;
-  width: 100px;
+  width: 150px;
+  justify-content: center;
 }
 
 .col h4 {
@@ -184,6 +186,7 @@ footer {
 }
 .col .social {
   display: flex;
+  justify-content: center;
   gap: 20px;
 }
 

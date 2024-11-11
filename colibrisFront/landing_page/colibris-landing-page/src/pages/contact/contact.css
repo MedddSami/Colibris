@@ -1,115 +1,140 @@
-@import '@fortawesome/fontawesome-free/css/all.min.css';
+@import "@fortawesome/fontawesome-free/css/all.min.css";
 .contact-container {
-    max-width: 1000px; /* Largeur maximale du conteneur */
-    margin: 0 auto; /* Centrer le conteneur */
-    padding: 20px; /* Espacement interne */
+  max-width: 1000px; /* Largeur maximale du conteneur */
+  margin: 0 auto; /* Centrer le conteneur */
+  padding: 20px; /* Espacement interne */
 }
 
 .contact-header {
-    text-align: center; /* Centrer le texte */
-    margin-bottom: 20px; /* Espace en dessous du titre */
+  text-align: center; /* Centrer le texte */
+  margin-bottom: 20px; /* Espace en dessous du titre */
 }
 
 .contact-header h1 {
-    font-size: 2rem; /* Ajustez la taille selon vos besoins */
+  font-size: 2rem; /* Ajustez la taille selon vos besoins */
+  color: #367939;
 }
 
 .contact-header p {
-    font-size: 1rem; /* Ajustez la taille selon vos besoins */
-    color: #555; /* Couleur du texte, par exemple, gris */
+  font-size: 1rem; /* Ajustez la taille selon vos besoins */
+  color: #555; /* Couleur du texte, par exemple, gris */
 }
 
 .contact-section {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px;
+  display: flex;
+  padding: 20px;
 }
 
 .contact-info {
-    background-color: #245426; /* Couleur de fond verte */
-    color: white; /* Couleur du texte en blanc */
-    padding: 20px; /* Espacement interne */
-    width: 40%; /* Réduit la largeur de la section d'informations de contact à 40% */
-    border-top-left-radius: 8px; /* Arrondi des coins supérieurs gauche */
-    border-bottom-left-radius: 8px; /* Arrondi des coins inférieurs gauche */
+  background-color: #367939; /* Couleur de fond verte */
+  color: white; /* Couleur du texte en blanc */
+  padding: 20px; /* Espacement interne */
+  width: 40%; /* Réduit la largeur de la section d'informations de contact à 40% */
+  border-top-left-radius: 8px; /* Arrondi des coins supérieurs gauche */
+  border-bottom-left-radius: 8px; /* Arrondi des coins inférieurs gauche */
 }
-.contact-info h2{
-    color : white;
+.contact-info h2 {
+  color: white;
 }
 
 .contact-form {
-    padding: 20px; /* Espacement interne */
-    width: 60%; /* Augmente la largeur de la section de formulaire à 60% */
+  padding: 20px; /* Espacement interne */
+  width: 60%; /* Augmente la largeur de la section de formulaire à 60% */
 }
 
 .form-group {
-    display: flex; /* Disposition en ligne */
-    justify-content: space-between; /* Espacer les champs */
-    margin-bottom: 30px; /* Espace entre les groupes de formulaire */
+  display: flex; /* Disposition en ligne */
+  margin-bottom: 30px; /* Espace entre les groupes de formulaire */
+  align-items: center;
+  gap: 10px; /* Ajoute un petit espace entre le label et le champ */
 }
 
-.form-group input,
-.form-group textarea,
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  margin-right: 5px;
+}
+
+.form-group input {
+  width: 48%; /* Largeur des champs à côté */
+  border: none; /* Pas de bordure */
+  border-bottom: 1px solid #ccc; /* Ligne en dessous */
+  outline: none; /* Supprimer le contour */
+  padding: 8px; /* Espace intérieur */
+  background-color: white; /* Fond blanc */
+}
+
+.form-group textarea {
+  border: none; /* Pas de bordure */
+  border-bottom: 1px solid #ccc; /* Ligne en dessous */
+  outline: none; /* Supprimer le contour */
+  padding: 8px; /* Espace intérieur */
+  background-color: white; /* Fond blanc */
+}
 .form-group select {
-    width: 48%; /* Largeur des champs à côté */
-    border: none; /* Pas de bordure */
-    border-bottom: 1px solid #ccc; /* Ligne en dessous */
-    outline: none; /* Supprimer le contour */
-    padding: 8px; /* Espace intérieur */
-    background-color: white; /* Fond blanc */
+  width: 200px; /* Définissez une largeur fixe pour le champ de sélection */
+  border: none;
+  border-bottom: 1px solid #ccc;
+  outline: none;
+  padding: 8px;
+  background-color: white;
+  margin-left: 5px;
 }
 
 /* Ajout d'un espace entre le premier champ et le second */
 .form-group input:first-child {
-    margin-right: 4%; /* Espace à droite pour le premier champ de chaque groupe */
+  margin-right: 4%; /* Espace à droite pour le premier champ de chaque groupe */
 }
 
 .form-group textarea {
-    width: 100%; /* Largeur complète pour le textarea */
-    height: 20px; /* Hauteur personnalisée pour le textarea (ajusté) */
-    resize: none; /* Désactiver le redimensionnement */
+  width: 100%; /* Largeur complète pour le textarea */
+  height: 20px; /* Hauteur personnalisée pour le textarea (ajusté) */
+  resize: none; /* Désactiver le redimensionnement */
+  -webkit-appearance: none;
+  overflow: hidden;
 }
 
-input:focus, textarea:focus, select:focus {
-    outline: none; /* Retirer le contour par défaut */
-    border-bottom: 1px solid #4CAF50; /* Ligne en dessous verte au focus */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none; /* Retirer le contour par défaut */
+  border-bottom: 1px solid #367939; /* Ligne en dessous verte au focus */
 }
 
 .submit-button {
-    background-color: #1a5723; /* Couleur de fond du bouton */
-    color: white; /* Couleur du texte */
-    border: none; /* Pas de bordure */
-    padding: 10px 15px; /* Espace intérieur */
-    cursor: pointer; /* Curseur en main */
-    margin-left:350px ;
+  background-color: #367939; /* Couleur de fond du bouton */
+  color: white; /* Couleur du texte */
+  border: none; /* Pas de bordure */
+  padding: 10px 15px; /* Espace intérieur */
+  cursor: pointer; /* Curseur en main */
+  margin-left: 350px;
 }
 
 .map {
-    margin-top: 20px; /* Espacement au-dessus de la carte */
+  margin-top: 20px; /* Espacement au-dessus de la carte */
 }
 .contact-details {
-    margin-top: 30px; /* Optionnel : espace entre le titre et les détails de contact */
-  }
-  
-  .detail {
-    display: flex;
-    align-items: center; /* Aligner les éléments verticalement */
-    margin-bottom: 25px; /* Espacement entre les lignes */
-    margin-left : 75px;
-  }
-  
-  .contact-icon {
-    margin-right: 10px; /* Espace entre l'icône et le texte */
-    width: 24px; /* Ajustez la taille de l'icône selon vos besoins */
-    height: 24px; /* Ajustez la taille de l'icône selon vos besoins */
-  }
-  .social-media i {
-    color: white; /* Rend toutes les icônes blanches */
-    font-size: 24px; /* Ajustez la taille si nécessaire */
-    margin-top: 10px;
-  }
-  
-  .social-media a {
-    margin-right: 20px; /* Espace entre les icônes sociales */
-  }
-  
+  margin-top: 30px; /* Optionnel : espace entre le titre et les détails de contact */
+}
+
+.detail {
+  display: flex;
+  align-items: center; /* Aligner les éléments verticalement */
+  margin-bottom: 25px; /* Espacement entre les lignes */
+  margin-left: 75px;
+}
+
+.contact-icon {
+  margin-right: 10px; /* Espace entre l'icône et le texte */
+  width: 24px; /* Ajustez la taille de l'icône selon vos besoins */
+  height: 24px; /* Ajustez la taille de l'icône selon vos besoins */
+}
+.social-media i {
+  color: white; /* Rend toutes les icônes blanches */
+  font-size: 24px; /* Ajustez la taille si nécessaire */
+  margin-top: 10px;
+}
+
+.social-media a {
+  margin-right: 20px; /* Espace entre les icônes sociales */
+}
