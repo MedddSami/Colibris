@@ -12,7 +12,7 @@
 
 .contact-header h1 {
   font-size: 2rem; /* Ajustez la taille selon vos besoins */
-  color: #367939;
+  color: #419145;
 }
 
 .contact-header p {
@@ -26,7 +26,7 @@
 }
 
 .contact-info {
-  background-color: #367939; /* Couleur de fond verte */
+  background-color: #419145; /* Couleur de fond verte */
   color: white; /* Couleur du texte en blanc */
   padding: 20px; /* Espacement interne */
   width: 40%; /* Réduit la largeur de la section d'informations de contact à 40% */
@@ -35,11 +35,11 @@
 }
 .contact-info h2 {
   color: white;
+  margin-bottom: 20px;
 }
 
 .contact-form {
   padding: 20px; /* Espacement interne */
-  width: 60%; /* Augmente la largeur de la section de formulaire à 60% */
 }
 
 .form-group {
@@ -47,21 +47,24 @@
   margin-bottom: 30px; /* Espace entre les groupes de formulaire */
   align-items: center;
   gap: 10px; /* Ajoute un petit espace entre le label et le champ */
+  width: 500px;
 }
 
 .form-group label {
   display: block;
   margin-bottom: 5px;
-  margin-right: 5px;
+  margin-right: 10px;
+  color: rgb(108, 103, 103);
 }
 
 .form-group input {
-  width: 48%; /* Largeur des champs à côté */
+  width: 100%; /* Prend toute la largeur disponible */
   border: none; /* Pas de bordure */
   border-bottom: 1px solid #ccc; /* Ligne en dessous */
   outline: none; /* Supprimer le contour */
   padding: 8px; /* Espace intérieur */
   background-color: white; /* Fond blanc */
+  border-radius: 0;
 }
 
 .form-group textarea {
@@ -70,6 +73,8 @@
   outline: none; /* Supprimer le contour */
   padding: 8px; /* Espace intérieur */
   background-color: white; /* Fond blanc */
+  resize: none; /* Désactiver le redimensionnement */
+  height: 35px;
 }
 .form-group select {
   width: 200px; /* Définissez une largeur fixe pour le champ de sélection */
@@ -86,14 +91,6 @@
   margin-right: 4%; /* Espace à droite pour le premier champ de chaque groupe */
 }
 
-.form-group textarea {
-  width: 100%; /* Largeur complète pour le textarea */
-  height: 20px; /* Hauteur personnalisée pour le textarea (ajusté) */
-  resize: none; /* Désactiver le redimensionnement */
-  -webkit-appearance: none;
-  overflow: hidden;
-}
-
 input:focus,
 textarea:focus,
 select:focus {
@@ -102,12 +99,14 @@ select:focus {
 }
 
 .submit-button {
-  background-color: #367939; /* Couleur de fond du bouton */
+  background-color: #419145; /* Couleur de fond du bouton */
   color: white; /* Couleur du texte */
   border: none; /* Pas de bordure */
   padding: 10px 15px; /* Espace intérieur */
   cursor: pointer; /* Curseur en main */
-  margin-left: 350px;
+  margin-left: 300px;
+  width: 200px;
+  border-radius: 0;
 }
 
 .map {
@@ -137,4 +136,23 @@ select:focus {
 
 .social-media a {
   margin-right: 20px; /* Espace entre les icônes sociales */
+}
+
+.radio-group {
+  display: flex; /* Aligner les boutons radio sur une ligne */
+  gap: 20px; /* Ajouter un espace entre les options */
+  margin-top: 5px; /* Espacement entre le label et les boutons */
+}
+
+.radio-group label {
+  display: flex;
+  align-items: center; /* Aligner le texte verticalement avec le bouton radio */
+  font-size: 14px; /* Ajuster la taille du texte si nécessaire */
+  color: rgb(108, 103, 103); /* Couleur du texte */
+  white-space: nowrap; /* Empêche le retour à la ligne */
+  width: 120px;
+}
+
+.radio-group input[type="radio"] {
+  margin-right: 5px; /* Espace entre le bouton radio et le texte */
 }

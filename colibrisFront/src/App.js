@@ -1,10 +1,12 @@
 import React from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
+import { ToastContainer } from "react-toastify"; // Import ToastContainer
+import "react-toastify/dist/ReactToastify.css"; // Import Toastify styles
 import "./App.css";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 
-import FooterTest from "./Components/FooterTest";
+import FooterTest from "./Components/Footer";
 import "./fonts.css";
 import Slider from "./Components/slider/slider";
 import Statistics from "./Components/colibrisEnChiffres/Statistics";
@@ -17,13 +19,23 @@ import mob from "./assets/images/new app soon.png";
 import collecte from "./assets/images/imageC.jpg";
 import Error404 from "./404/404";
 
-import SignupPage from "./pages/SignupPage";
-import Contact from "./pages/contact/contact";
+import Contact from "./pages/contact/Contact";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Cart from "./pages/Cart/Cart";
 import BlogDetails from "./pages/BlogDetails/BlogDetails";
 import BlogSection from "./pages/BlogSection/BlogSection";
+import Particulier from "./pages/Particulier/Particulier";
+import EventsPage from "./pages/EventPage/EventsPage";
+import CalendarPage from "./pages/CalendarPage/CalendarPage";
+
+import SignUp from "./pages/SignUp/SignUp";
+import EmailVerification from "./pages/EmailVerification/EmailVerification";
+import Login from "./pages/Login/Login";
+import ForgotPassword from "./pages/ForgetPassword/ForgetPassword";
+import VerifyCode from "./pages/VerifyCode/VerifyCode";
+
+import UserProfile from "./pages/UserProfile/UserProfile";
 
 function App() {
   const navigate = useNavigate();
@@ -160,16 +172,39 @@ function App() {
           }
         />
         <Route path="/404" element={<Error404 />} />
-        <Route path="/signup" element={<SignupPage />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product-details" element={<ProductDetails />} />
         <Route path="/blog-details" element={<BlogDetails />} />
         <Route path="/blog" element={<BlogSection />} />
+        <Route path="/particulier" element={<Particulier />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        {/*auth system*/}
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/verifier" element={<EmailVerification />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/forget-password" element={<ForgotPassword />} />
+        <Route path="/verify-code" element={<VerifyCode />} />
 
+        {/*auth system*/}
+
+        <Route path="/event" element={<EventsPage />} />
+        <Route path="/profile" element={<UserProfile />} />
         <Route path="/cart" element={<Cart />} />
       </Routes>
-      <FooterTest />
+
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop
+        closeButton={true}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
+
+      <Footer />
     </div>
   );
 }

@@ -1,0 +1,186 @@
+/* Container */
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Left Section */
+.left-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  color: white;
+  padding: 20px;
+  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
+  text-align: left;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.logo-container {
+  margin-bottom: 10px;
+  margin-left: -140px !important;
+}
+
+.auth-logo {
+  width: 43% !important;
+  max-width: 430px !important;
+  height: auto;
+  object-fit: contain;
+}
+
+.left-section h2 {
+  color: white;
+  font-size: 2.5rem;
+  margin: 0;
+  font-weight: bold;
+  margin-left: 120px;
+  margin-top: 28px;
+}
+
+.left-section p {
+  color: black;
+  font-size: 1.2rem;
+  max-width: 500px;
+  font-weight: bold;
+  margin-left: 120px;
+  margin-top: 28px;
+}
+
+/* Right Section */
+.right-section {
+  flex: 1;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.right-section h2 {
+  color: green;
+}
+
+/* Form */
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 300px;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.icon {
+  position: absolute;
+  left: 10px;
+  color: #ccc;
+}
+
+/* Inputs */
+input {
+  padding: 10px;
+  padding-left: 30px;
+  border: 1px solid #ccc;
+  border-radius: 18px;
+  width: 100%;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+input::placeholder {
+  color: #aaa; /* Couleur subtile */
+  font-style: normal; /* Pas d'italique */
+  font-weight: 300; /* Style fin */
+}
+
+/* Select */
+select {
+  padding: 10px;
+  padding-left: 30px;
+  border: 1px solid #ccc;
+  border-radius: 18px;
+  width: 100%;
+  font-size: 1rem;
+  font-family: inherit;
+  color: #333; /* Texte principal */
+  background: white;
+  appearance: none;
+}
+
+select option:first-child {
+  color: #aaa; /* Placeholder-like color */
+}
+
+select:focus {
+  outline: none;
+  border-color: #3e8e41;
+  box-shadow: 0 0 3px #3e8e41;
+}
+
+/* Placeholder for Select */
+select:invalid {
+  color: #aaa; /* Placeholder color for invalid state */
+}
+
+/* Buttons */
+button {
+  padding: 10px;
+  background: #3e8e41;
+  color: white;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+button.google-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  margin-top: 10px;
+  border-radius: 18px;
+  border: 1px solid #ccc;
+  color: black;
+}
+
+.google-icon {
+  margin-right: 8px;
+}
+
+button.google-signin:hover {
+  background: none;
+}
+
+/* Text and Links */
+.right-section p:first-child {
+  color: rgb(191, 55, 55) !important;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.right-section a {
+  color: rgb(107, 104, 104);
+  text-decoration: none;
+}
+
+.right-section a:hover {
+  text-decoration: underline;
+}
+.verification-message {
+  color: #4caf50; /* You can choose another color, like green */
+  font-size: 14px;
+  margin-top: 5px;
+}

@@ -38,38 +38,44 @@ const Header = () => {
           <li>
             <Link to="/404">A Propos</Link>
           </li>
-          <li className="client-menu" onClick={toggleClientSubMenu}>
-            Client
-            {isClientSubMenuOpen && (
-              <div className="client-submenu">
-                <Link to="/client/entreprise">Entreprise</Link>
-                <Link to="/client/particulier">Particulier</Link>
-              </div>
-            )}
+          <li>
+            <Link to="/particulier">Collection</Link>
           </li>
+
           <li>
             <Link to="/blog">Blog</Link>
           </li>
+          {/*
           <li>
             <Link to="/shop">Shop</Link>
           </li>
+          */}
           <li>
             <Link to="/contact">Contact</Link>
           </li>
-          {/* 
+
           <li>
             <Link to="/cart" className="cart-link">
               <BsCartFill size={26} />
               <div className="cart-badge">2</div>
             </Link>
           </li>
-
           <li className="user-menu" onClick={toggleSubMenu}>
             <HiOutlineUserCircle size={26} />
             {isSubMenuOpen && (
               <div className="submenu">
                 <Link to="/login">Login</Link>
                 <Link to="/signup">SignUp</Link>
+              </div>
+            )}
+          </li>
+          {/*
+          <li className="user-menu" onClick={toggleSubMenu}>
+            <HiOutlineUserCircle size={26} />
+            {isSubMenuOpen && (
+              <div className="submenu">
+                <Link to="/profile">Profile</Link>
+                <Link to="/logout">Logout</Link>
               </div>
             )}
           </li>

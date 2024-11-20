@@ -77,15 +77,17 @@ exports.verifyEmail = async (req, res) => {
 
   try {
     const user = await JWTUser.findOne({ verificationToken: token });
+
+    if (user.isVerified) {
+      return res.redirect("http://localhost:3000/login");
+    }
     if (!user) {
       return res.status(400).json({ msg: "Invalid token" });
     }
-
     user.isVerified = true;
-    user.verificationToken = undefined;
     await user.save();
 
-    res.json({ msg: "Email verified successfully" });
+    res.redirect("http://localhost:3000/login");
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server error");
@@ -112,7 +114,9 @@ exports.login = async (req, res) => {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
-    const payload = { user: { id: user.id, location: user.location } };
+    const payload = {
+      user: { id: user.id, location: user.location, role: user.role },
+    };
     jwt.sign(
       payload,
       process.env.JWT_SECRET,
@@ -137,13 +141,11 @@ exports.login = async (req, res) => {
 
 exports.sendResetCode = async (req, res) => {
   const { email } = req.body;
-
   try {
     let user = await JWTUser.findOne({ email });
     if (!user) {
       return res.status(400).json({ msg: "User not found" });
     }
-
     const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
     user.resetCode = resetCode;
     await user.save();
@@ -164,39 +166,24 @@ exports.verifyResetCode = async (req, res) => {
   const { email, resetCode, newPassword } = req.body;
 
   try {
-    // Find the user by email
     let user = await JWTUser.findOne({ email });
 
-    // Check if the user exists and if the reset code matches
     if (!user || user.resetCode !== resetCode) {
       return res.status(400).json({ msg: "Invalid reset code or email" });
     }
 
-    // Generate salt for hashing the new password
     const salt = await bcrypt.genSalt(10);
-
-    // Hash the new password
-    //const hashedPassword = await bcrypt.hash(newPassword, salt);
-
-    // Update the user's password and clear the reset code
-
     user.password = newPassword;
-    //user.password=await bcrypt.hash(newPassword, salt)
     user.resetCode = undefined;
 
-    // Save the updated user document
     await user.save();
 
-    // Log to ensure password is being saved correctly
     console.log(`Password for user ${user.email} has been updated.`);
 
-    // Send a response indicating success
     res.json({ msg: "Password reset successfully" });
   } catch (err) {
-    // Log any errors
     console.error(err.message);
 
-    // Send a server error response
     res.status(500).send("Server error");
   }
 };

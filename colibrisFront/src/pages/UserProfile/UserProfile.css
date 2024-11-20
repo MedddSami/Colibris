@@ -1,0 +1,11 @@
+.main-container {
+  display: flex;
+  margin-top: 60px; /* Space for fixed header */
+  margin-bottom: 40px; /* Space for fixed footer */
+}
+
+.content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}

@@ -1,0 +1,172 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100vh;
+}
+
+/* Left section */
+.left-section {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  color: white;
+  padding: 20px;
+  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
+  text-align: left;
+}
+
+.logo-container {
+  margin-bottom: 20px;
+}
+
+.auth-logo {
+  width: 50%;
+  max-width: 200px;
+  height: auto;
+  object-fit: contain;
+  margin-left: 10px;
+}
+
+.left-section h2 {
+  color: white;
+  font-size: 2rem;
+  margin: 20px 10px;
+}
+
+.left-section p {
+  color: black;
+  font-size: 1rem;
+  margin: 10px 10px;
+  line-height: 1.5;
+  max-width: 450px;
+}
+
+/* Right section */
+.right-section {
+  flex: 1;
+  min-width: 300px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.right-section h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.8rem;
+  color: #2e7d32;
+}
+
+.right-section p {
+  margin: 10px 0 20px 0;
+  font-size: 1rem;
+  color: #333;
+  text-align: center;
+}
+
+/* Code input form */
+.code-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* Code input fields */
+.code-input {
+  width: 50px;
+  height: 50px;
+  text-align: center;
+  font-size: 1.5rem;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.code-input:focus {
+  border-color: #2e7d32;
+}
+
+/* Container for the button (to make it centered below the inputs) */
+.button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Button styling */
+.reset-button {
+  padding: 12px 20px;
+  font-size: 1rem;
+  color: white;
+  background: #2e7d32;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.reset-button:hover {
+  background: #1b5e20;
+}
+
+/* Links */
+a {
+  color: #2e7d32;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive design adjustments */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .left-section,
+  .right-section {
+    flex: 1 1 auto;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .left-section p,
+  .left-section h2 {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .auth-logo {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .code-form {
+    gap: 8px;
+  }
+
+  .code-input {
+    width: 40px;
+    height: 40px;
+  }
+
+  .reset-button {
+    width: 80%;
+    max-width: 200px;
+  }
+}

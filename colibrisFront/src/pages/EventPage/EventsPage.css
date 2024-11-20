@@ -1,0 +1,202 @@
+/* EventsPage.css */
+
+.events-page {
+  display: flex; /* Places sidebar and main content side by side */
+  min-height: 100vh; /* Ensures the container takes full viewport height */
+}
+
+.sidebar {
+  width: 240px; /* Fixed width for the sidebar */
+  background-color: #ffffff; /* Background color for the sidebar */
+  height: calc(100vh - 60px); /* Full viewport height minus the header */
+  position: sticky; /* Keeps the sidebar fixed as you scroll */
+  top: 60px; /* Aligns below the header */
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); /* Adds shadow for better separation */
+}
+
+.main-content {
+  display: flex; /* Makes the content inside the main-content container flexible */
+  flex: 1; /* Takes the remaining space beside the sidebar */
+  padding: 20px;
+  flex-direction: column; /* Stacks content vertically on small screens */
+}
+
+.calendar-section {
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px; /* Rounded corners for the calendar section */
+  background-color: #f9f9f9; /* Light background for better contrast */
+}
+
+.side-content {
+  display: flex;
+  flex-direction: column; /* Stacks AvailabilityForm and TaskList vertically */
+  flex: 1; /* Takes up the remaining space in main-content */
+  gap: 20px; /* Adds spacing between the form and task list */
+  max-width: 800px; /* Restricts the width of the form and task list */
+}
+
+.availability-form,
+.task-list {
+  border: 1px solid #ddd;
+  border-radius: 8px; /* Rounded corners for better visual appeal */
+  padding: 15px;
+  background-color: #fff; /* White background for the form and task list */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Light shadow for a clean look */
+}
+
+.event-card {
+  background-color: #fff; /* White background for event cards */
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 15px; /* Adds spacing between event cards */
+}
+
+.event-card h4 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.event-card p {
+  font-size: 14px;
+  color: #555;
+}
+
+.icon-container {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.icon-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.icon-button i {
+  font-size: 18px;
+  color: #555;
+}
+
+.icon-button:hover i {
+  color: #333; /* Darker color on hover */
+}
+/* Add styles for form-section inputs and button */
+.form-section {
+  display: flex;
+  flex-direction: column; /* Stack form elements vertically */
+  gap: 15px; /* Space between input fields */
+  padding: 20px;
+  background-color: #fff; /* Background color for the form */
+  border-radius: 8px; /* Rounded corners for a modern look */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  width: 100%;
+  max-width: 500px; /* Maximum width for the form */
+  margin: 0 auto; /* Center the form */
+}
+
+.form-section input {
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ddd; /* Light border for inputs */
+  border-radius: 5px; /* Rounded corners for inputs */
+  background-color: #f9f9f9; /* Slightly grey background for inputs */
+  transition: border-color 0.3s ease; /* Smooth border color transition */
+}
+
+.form-section input:focus {
+  border-color: #4caf50; /* Green border on focus */
+  outline: none; /* Remove default outline */
+}
+
+.form-section button {
+  padding: 12px 20px;
+  background-color: #4caf50; /* Green background */
+  color: white; /* White text */
+  font-size: 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease; /* Smooth background transition */
+}
+
+.form-section button:hover {
+  background-color: #45a049; /* Darker green on hover */
+}
+
+.form-section button:disabled {
+  background-color: #ccc; /* Disabled button state */
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .form-section {
+    padding: 15px; /* Reduced padding on small screens */
+    gap: 10px; /* Reduced gap between inputs */
+  }
+
+  .form-section input {
+    font-size: 14px; /* Slightly smaller font size on mobile */
+  }
+
+  .form-section button {
+    padding: 10px 18px; /* Adjusted padding for button on mobile */
+  }
+}
+
+@media (max-width: 768px) {
+  /* On smaller screens, stack sidebar and main content */
+  .events-page {
+    flex-direction: column; /* Stack sidebar and content vertically */
+  }
+
+  .sidebar {
+    width: 100%; /* Sidebar takes full width on small screens */
+    position: relative;
+    height: auto; /* Sidebar height is auto for small screens */
+    box-shadow: none; /* Remove shadow on small screens */
+  }
+
+  .main-content {
+    flex-direction: column; /* Stack content vertically */
+    padding: 10px; /* Reduce padding on small screens */
+  }
+
+  .calendar-section {
+    margin-bottom: 20px; /* Adds spacing after the calendar on small screens */
+  }
+
+  .side-content {
+    max-width: 100%; /* Let side-content take full width on small screens */
+  }
+
+  .event-card {
+    margin-bottom: 10px; /* Adjust spacing between event cards */
+  }
+}
+/* Add a dot or other visual indicator for days with events */
+.react-calendar__tile.event-day {
+  position: relative;
+}
+
+.react-calendar__tile.event-day::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4caf50; /* Green dot for event */
+}
+.select-region {
+  margin-top: 10px;
+  padding: 5px;
+  font-size: 14px;
+  width: 100%;
+}

@@ -8,35 +8,7 @@ import whatsapp from "../assets/images/whatsapp.png";
 const Footer = () => {
   return (
     <footer>
-      <div className="footer-container">
-        <div className="col-footer">
-          <img src={logo} className="logo-footer" alt="logo" />
-
-          <div>
-            Notre équipe se met à votre disposition pour répondre à toutes vos
-            questions et/ou vous guider dans la prise de rdv pour la collecte ou
-            en apprendre plus sur Colibris.
-          </div>
-        </div>
-        <div className="col-footer">
-          <h4>Navigation</h4>
-        </div>
-
-        <div className="col-footer">
-          Notre équipe se met à votre disposition pour répondre à toutes vos
-          questions et/ou vous guider dans la prise de rdv pour la collecte ou
-          en apprendre plus sur Colibris.
-        </div>
-      </div>
-    </footer>
-  );
-};
-
-export default Footer;
-{
-  /*
-  
-  <img id="l" className="logoo" src={logo} alt="logo" />
+      <img id="l" className="logoo" src={logo} alt="logo" />
       <div className="infos">
         <h2 className="contact" id="c1">
           Contacter{" "}
@@ -47,13 +19,11 @@ export default Footer;
           questions et/ou vous guider dans la prise de rdv pour la collecte ou
           en apprendre plus sur Colibris.
         </p>
-
         <div className="xy">
           <h2 className="number">(+216) 58 330 734</h2>
           <h2 className="email">contact@colibris.tn</h2>
         </div>
       </div>
-
       <div className="cont">
         <div className="child">
           <a href="https://web.whatsapp.com">
@@ -75,7 +45,8 @@ export default Footer;
           </a>
         </div>
       </div>
-  
-  
-  */
-}
+    </footer>
+  );
+};
+
+export default Footer;

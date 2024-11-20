@@ -5,8 +5,8 @@
   justify-content: space-between;
   background-color: white;
   padding-right: 40px;
-  padding-top: 44px;
-  margin-bottom: 30px;
+  padding-left: 40px;
+  margin: 20px;
 }
 
 .logo img {
@@ -42,7 +42,7 @@
 .submenu {
   position: absolute;
   top: 100%;
-  left: 0;
+  right: 0;
   background-color: white;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
   padding: 0.5rem;
@@ -54,6 +54,7 @@
 .client-menu:hover .client-submenu,
 .user-menu:hover .submenu {
   display: flex;
+  width: 200px;
 }
 
 .client-submenu a,
@@ -75,6 +76,7 @@
   border: none;
   font-size: 30px;
   cursor: pointer;
+  color: #000;
 }
 
 /* Cart Badge */
@@ -117,6 +119,7 @@
 
   .nav-open {
     display: flex;
+    z-index: 9999;
   }
 
   .nav ul {
@@ -136,132 +139,114 @@
 /* Footer Styles */
 footer {
   background-color: #dbedd7;
-  width: 100%;
-  padding: 3rem 1rem;
-}
-.container {
-  max-width: 1140px;
-  margin: 0 auto;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
+  flex-direction: row;
+  gap: 60px;
 }
-.row {
+
+#l {
+  margin-bottom: 80px;
+  margin-top: 120px;
+  height: 70px;
+  width: 100px;
+  margin-left: 10px;
+}
+
+.infos p {
+  width: 400px;
+  margin-right: 269px;
+  font-size: 14px;
+  justify-content: left;
+  margin-left: -40px;
+  line-height: 30px;
+  color: #000000;
+  font-weight: 500;
+  font-family: "Gotham", sans-serif;
+}
+.scoialMedia {
+  margin-top: 10px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: row;
+  gap: 30px;
+}
+.contact {
+  font-size: 48px;
+  line-height: 56px;
+  color: #39ab49;
+  font-weight: 500;
+  font-family: "AmpleSoft", sans-serif;
+  margin-bottom: 30px;
+  margin-top: 90px;
+  margin-left: -40px;
 }
 
-.col {
-  min-width: 250px;
-  color: #000;
-  font-family: poppins;
-  padding: 0 2rem;
-}
-
-.col .logo-footer {
-  margin: 0px;
-  width: 150px;
-  justify-content: center;
-}
-
-.col h4 {
-  color: #3c8637;
+.number,
+.email {
+  font-size: 50px;
+  line-height: 40px;
+  color: #39ab49;
+  font-weight: bold;
+  font-family: "AmpleSoft", sans-serif;
   margin-bottom: 20px;
-  position: relative;
-  cursor: pointer;
-}
-.col h4::after {
-  content: "";
-  height: 3px;
-  width: 0px;
-  background-color: #3c8637;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  transition: 0.3s ease;
-}
-.col h4:hover::after {
-  width: 30px;
-}
-.col .social {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
+  text-align: center;
+  margin-left: 450px;
+  margin-top: -100px;
 }
 
-.col .social a i {
-  color: #3c8637;
-  margin-top: 2rem;
-  transition: 0.3s ease;
+#p {
+  margin-top: -40px;
 }
 
-.col .social a i:hover {
-  transform: scale(1.5);
-  filter: grayscale(25%);
+.xy {
+  margin-top: 37px;
+  font-size: 150px;
 }
 
-.col .links a {
-  display: block;
-  text-decoration: none;
-  color: #000;
-  margin-bottom: 5px;
-  position: relative;
-  transition: 0.3s ease;
-}
-.col .links a::before {
-  content: "";
-  height: 16px;
-  width: 3px;
-  position: absolute;
-  top: 5px;
-  left: -10px;
-  background-color: #18124c;
-  transition: 0.5s ease;
-  opacity: 0;
-}
-.col .links a:hover::before {
-  opacity: 1;
-}
-.col .links a:hover {
-  transform: translateX(-8px);
-  color: #18124c;
-}
-.col .contact-details {
-  display: inline-flex;
-  justify-content: space-between;
-}
-.col .contact-details i {
-  margin-right: 15px;
-}
-.row .form {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 2rem 0;
+.infos {
+  margin-top: -20px;
 }
 
-/********** Responsive Design ********/
-@media (max-width: 900px) {
-  .row {
-    flex-direction: column;
-  }
-  .col {
-    width: 100%;
-    text-align: left;
-    margin-bottom: 25px;
-  }
+.cont {
+  display: flexbox;
+  margin-top: 60px;
+  margin-left: 180px;
 }
-@media (max-width: 768px) {
-  .row {
-    flex-direction: column;
-  }
-  .col {
-    width: 100%;
-    text-align: left;
-    margin-bottom: 20px;
-  }
+
+#im1,
+#im2,
+#im3,
+#im4 {
+  width: 70px;
+  height: auto;
 }
+
+#im1,
+#im3 {
+  width: 56px;
+  height: auto;
+  margin-bottom: 6.2px;
+}
+
+.infos.xy {
+  font-size: 70px;
+}
+
+.email,
+.number {
+  font-size: 35px;
+}
+.email {
+  margin-top: -100px;
+}
+
+.contact {
+  font-size: 20px;
+}
+
+#co1 {
+  color: #39a848;
+}
+
 /* Signup Form */
 .signup-form {
   display: flex;

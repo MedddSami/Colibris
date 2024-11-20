@@ -1,0 +1,69 @@
+import React, { useState } from "react";
+import { FaEnvelope } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import "./ForgotPassword.css";
+import { forgetPassword } from "../../Api/auth";
+import logo1 from "../../assets/images/logo1.png";
+
+const ForgotPassword = () => {
+  const [email, setEmail] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await forgetPassword(email, navigate);
+      //navigate("/verify-code");
+    } catch (error) {
+      console.error("Failed to send reset code:", error);
+    }
+  };
+
+  return (
+    <div className="container">
+      <div className="left-section">
+        <div className="logo-container">
+          <img src={logo1} alt="Logo" className="logo" />
+        </div>
+        <h2>Rejoignez la communauté</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
+          sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
+          elit. Donec sollicitudin.
+        </p>
+      </div>
+      <div className="right-section">
+        <h2>Mot de passe oublié ?</h2>
+        <p>
+          <span>Entrez votre email et réinitialisez</span>
+          <br />
+          <span>votre mot de passe</span>
+        </p>
+        <form onSubmit={handleSubmit}>
+          <div className="input-container">
+            <label htmlFor="email" className="sr-only">
+              Email
+            </label>
+            <FaEnvelope className="icon" />
+            <input
+              id="email"
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit">Envoyer le code de réinitialisation</button>
+        </form>
+        <div className="reset-link">
+          <p>Code de réinitialisation non envoyé ?</p>
+          <a href="/forget-passwod">Essayez à nouveau !</a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ForgotPassword;

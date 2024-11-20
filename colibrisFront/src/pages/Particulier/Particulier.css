@@ -1,0 +1,96 @@
+/* General Calendar Styles */
+.calendar-container {
+  width: 90%;
+  margin: 0 auto;
+  padding-top: 50px;
+}
+
+.fc {
+  font-family: Arial, sans-serif;
+}
+
+/* Modal Styles */
+.booking-modal,
+.confirmation-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  text-align: center;
+}
+
+.booking-modal h4,
+.confirmation-modal h4 {
+  margin-bottom: 20px;
+}
+
+.booking-modal p,
+.confirmation-modal p {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 15px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+
+.confirm-button {
+  background-color: #28a745;
+  color: white;
+}
+
+.confirm-button:hover {
+  background-color: #218838;
+}
+
+.deny-button {
+  background-color: #dc3545;
+  color: white;
+}
+
+.deny-button:hover {
+  background-color: #c82333;
+}
+
+.close-button {
+  background-color: #6c757d;
+  color: white;
+}
+
+.close-button:hover {
+  background-color: #5a6268;
+}
+
+/* Responsive Styling */
+@media (max-width: 768px) {
+  .calendar-container {
+    width: 100%;
+    padding-top: 20px;
+  }
+
+  .modal-content {
+    width: 90%;
+    padding: 15px;
+  }
+}
+.fc-event {
+  cursor: pointer;
+}
