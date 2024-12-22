@@ -1,7 +1,6 @@
 import React from "react";
 import DataTable from "react-data-table-component";
 
-// Données d'exemple avec date, heure, description, lieu et statut
 const data = [
   {
     id: 1,
