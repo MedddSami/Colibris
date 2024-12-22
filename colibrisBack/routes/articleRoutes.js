@@ -1,13 +1,16 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const articleController = require('../controllers/articleController.js');
+const articleController = require("../controllers/articleController.js");
+const authMiddleware = require("../middleware/authMiddleware");
 
-router.post('/', articleController.createArticle);
+router.post("/", authMiddleware, articleController.createArticle);
 
-router.delete('/:id', articleController.deleteArticleById);
+router.delete("/:id", authMiddleware, articleController.deleteArticleById);
 
-router.get('/', articleController.readAllArticles);
+router.get("/", articleController.readAllArticles);
 
-router.patch('/:id', articleController.updateArticleById);
+router.get("/:id", articleController.getArticleById);
+
+router.patch("/:id", authMiddleware, articleController.updateArticleById);
 
 module.exports = router;

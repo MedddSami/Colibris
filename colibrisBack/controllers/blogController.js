@@ -29,15 +29,35 @@ const upload = multer({
 
 const createBlog = async (req, res) => {
   try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
+    }
+
+    // Validate required fields
+    if (!req.body.title || !req.body.cont || !req.file?.path) {
+      return res
+        .status(400)
+        .json({ message: "Title, content, and image are required." });
+    }
+
+    // Create a new blog entry
     const blog = new Blog({
       title: req.body.title,
       cont: req.body.cont,
       image: req.file.path,
     });
+
+    // Save the blog to the database
     await blog.save();
-    res.status(201).send(blog);
+
+    // Respond with the created blog
+    res.status(201).json({ message: "Blog created successfully", blog });
   } catch (error) {
-    res.status(400).send(error);
+    console.error("Error creating blog:", error);
+    res.status(500).json({ message: "Server error", error });
   }
 };
 
@@ -64,6 +84,12 @@ const readBlogById = async (req, res) => {
 
 const updateBlogById = async (req, res) => {
   try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
+    }
     const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
@@ -79,6 +105,12 @@ const updateBlogById = async (req, res) => {
 
 const deleteBlogById = async (req, res) => {
   try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
+    }
     const blog = await Blog.findByIdAndDelete(req.params.id);
     if (!blog) {
       return res.status(404).send();

@@ -1,14 +1,37 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const userController = require('../controllers/adminController');
-const authMiddleware = require('../middleware/authMiddleware');
+const adminController = require("../controllers/adminController");
+const authMiddleware = require("../middleware/authMiddleware");
 
-router.get('/users', authMiddleware, userController.getAllUsers);
+// Route to get all users
+router.get("/users", authMiddleware, adminController.getUsersByRole);
 
-const adminController = require('../controllers/adminController');
+// Route to set collection dates
+router.post(
+  "/set-collection-dates",
+  authMiddleware,
+  adminController.setCollectionDates
+);
 
-router.post('/set-collection-dates', authMiddleware, adminController.setCollectionDates);
-router.get('/users-by-date', authMiddleware, adminController.getUsersByCollectionDate);
+// Route to get users by reservation date
+router.get(
+  "/users-by-date",
+  authMiddleware,
+  adminController.getUsersByReservationDate
+);
+
+// Route to update a user request
+router.patch(
+  "/update-user-reservation",
+  authMiddleware,
+  adminController.updateUserRequests
+);
+
+// Route to refuse of accept an entreprise request
+router.patch(
+  "/accept-or-refuse",
+  authMiddleware,
+  adminController.acceptOrRefuseEntreprise
+);
 
 module.exports = router;
-

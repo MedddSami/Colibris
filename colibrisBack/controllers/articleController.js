@@ -1,55 +1,97 @@
-const Article = require('../models/Article.js');
+const Article = require("../models/Article.js");
 
 // Function to create a new article
-const createArticle = async (req, res) => {
-    try {
-        const article = new Article(req.body);
-        await article.save();
-        res.status(201).send(article);
-    } catch (error) {
-        res.status(400).send(error);
+exports.createArticle = async (req, res) => {
+  try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
     }
+    const article = new Article(req.body);
+    await article.save();
+    res.status(201).json({ message: "Article created successfully", article });
+  } catch (error) {
+    res.status(400).json({
+      message: "Error creating article",
+      error: error.message,
+    });
+  }
 };
 
 // Function to delete an article by ID
-const deleteArticleById = async (req, res) => {
-    try {
-        const article = await Article.findByIdAndDelete(req.params.id);
-        if (!article) {
-            return res.status(404).send();
-        }
-        res.status(200).send(article);
-    } catch (error) {
-        res.status(500).send(error);
+exports.deleteArticleById = async (req, res) => {
+  try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
     }
+    const article = await Article.findByIdAndDelete(req.params.id);
+    if (!article) {
+      return res.status(404).json({ message: "Article not found" });
+    }
+    res.status(200).json({ message: "Article deleted successfully", article });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting article",
+      error: error.message,
+    });
+  }
 };
 
 // Function to read all articles
-const readAllArticles = async (req, res) => {
-    try {
-        const articles = await Article.find();
-        res.status(200).send(articles);
-    } catch (error) {
-        res.status(500).send(error);
-    }
+exports.readAllArticles = async (req, res) => {
+  try {
+    const articles = await Article.find();
+    res.status(200).json(articles);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error retrieving articles",
+      error: error.message,
+    });
+  }
 };
 
 // Function to update an article by ID
-const updateArticleById = async (req, res) => {
-    try {
-        const article = await Article.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-        if (!article) {
-            return res.status(404).send();
-        }
-        res.status(200).send(article);
-    } catch (error) {
-        res.status(400).send(error);
+exports.updateArticleById = async (req, res) => {
+  try {
+    const role = req.user?.role;
+
+    // Check if the user is an admin
+    if (role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
     }
+    const article = await Article.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!article) {
+      return res.status(404).json({ message: "Article not found" });
+    }
+    res.status(200).json({ message: "Article updated successfully", article });
+  } catch (error) {
+    res.status(400).json({
+      message: "Error updating article",
+      error: error.message,
+    });
+  }
 };
 
-module.exports = {
-    createArticle,
-    deleteArticleById,
-    readAllArticles,
-    updateArticleById,
+// Function to get an article by ID
+exports.getArticleById = async (req, res) => {
+  try {
+    const article = await Article.findById(req.params.id);
+    if (!article) {
+      return res.status(404).json({ message: "Article not found" });
+    }
+    res.status(200).json(article);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error retrieving article",
+      error: error.message,
+    });
+  }
 };

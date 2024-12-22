@@ -10,6 +10,7 @@ const userController = require("./userController");
 dotenv.config();
 
 exports.register = async (req, res) => {
+  let status = "accepted";
   const { name, email, number, password, location, role } = req.body;
 
   // Input validation
@@ -41,30 +42,38 @@ exports.register = async (req, res) => {
       return res.status(400).json({ msg: "Email already exists" });
     }
 
-    const verificationToken = crypto.randomBytes(20).toString("hex");
+    // Hash the password before saving to DB
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
 
+    const verificationToken = crypto.randomBytes(20).toString("hex");
+    if (role === "entreprise") {
+      status = "pending";
+    }
     user = new JWTUser({
       name,
       email,
       number,
-      password,
+      password: hashedPassword,
       location,
       role,
+      status,
       verificationToken,
     });
     await user.save();
 
-    const verificationUrl = `${req.protocol}://${req.get(
-      "host"
-    )}/reg-auth/verify/${verificationToken}`;
-    await sendEmail(
-      email,
-      "Email Verification",
-      `Please verify your email by clicking on the link: ${verificationUrl}`
-    );
-
+    if (status !== "pending") {
+      const verificationUrl = `${req.protocol}://${req.get(
+        "host"
+      )}/reg-auth/verify/${verificationToken}`;
+      await sendEmail(
+        email,
+        "Email Verification",
+        `Please verify your email by clicking on the link: ${verificationUrl}`
+      );
+    }
     res.json({
-      msg: "Registration successful, please check your email to verify your account",
+      msg: "Registration successful",
     });
   } catch (err) {
     console.error(err.message);
@@ -77,9 +86,8 @@ exports.verifyEmail = async (req, res) => {
 
   try {
     const user = await JWTUser.findOne({ verificationToken: token });
-
     if (user.isVerified) {
-      return res.redirect("http://localhost:3000/login");
+      return res.redirect(process.env.RegistrationUrl);
     }
     if (!user) {
       return res.status(400).json({ msg: "Invalid token" });
@@ -87,9 +95,9 @@ exports.verifyEmail = async (req, res) => {
     user.isVerified = true;
     await user.save();
 
-    res.redirect("http://localhost:3000/login");
+    res.redirect(process.env.RegistrationUrl);
   } catch (err) {
-    console.error(err.message);
+    console.error(err);
     res.status(500).send("Server error");
   }
 };
@@ -103,34 +111,35 @@ exports.login = async (req, res) => {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
-    if (!user.isVerified) {
+    // Check if email is verified
+    if (!user.isVerified && user.role == "particulier") {
       return res
         .status(400)
         .json({ msg: "Please verify your email before logging in" });
     }
-
+    if (user.role === "entreprise" && user.status === "pending") {
+      return res.status(400).json({ msg: "Waiting for the admin acceptance" });
+    }
+    // Compare the entered password with the hashed password
+    console.log(user.password);
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
+    // Create payload for JWT
     const payload = {
       user: { id: user.id, location: user.location, role: user.role },
     };
+
+    // Generate JWT token
     jwt.sign(
       payload,
       process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-      async (err, token) => {
+      { expiresIn: "24h" },
+      (err, token) => {
         if (err) throw err;
-
-        if (email === "amenbougalmi@gmail.com") {
-          return res.json({ token, redirectUrl: "/users" });
-        }
-
-        const collections =
-          await userController.getAvailableCollectionsByLocation(user.location);
-        res.json({ token, location: user.location, collections });
+        res.json({ token });
       }
     );
   } catch (err) {
@@ -172,8 +181,9 @@ exports.verifyResetCode = async (req, res) => {
       return res.status(400).json({ msg: "Invalid reset code or email" });
     }
 
+    // Hash the new password before saving to DB
     const salt = await bcrypt.genSalt(10);
-    user.password = newPassword;
+    user.password = await bcrypt.hash(newPassword, salt);
     user.resetCode = undefined;
 
     await user.save();

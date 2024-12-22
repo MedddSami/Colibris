@@ -1,5 +1,9 @@
+const Reservation = require("../models/reservation");
 const Collection = require("../models/collection");
 const JWTUser = require("../models/jwtUser");
+const schedule = require("node-schedule");
+const sendEmail = require("../utils/sendEmail");
+const jwtUser = require("../models/jwtUser");
 
 const getAvailableCollectionsByLocation = async (location) => {
   const currentDate = new Date();
@@ -18,8 +22,6 @@ const getAvailableCollectionsByLocation = async (location) => {
   }
 };
 
-exports.getAvailableCollectionsByLocation = getAvailableCollectionsByLocation;
-
 exports.getAvailableCollections = async (req, res) => {
   const { location } = req.user;
   try {
@@ -31,56 +33,48 @@ exports.getAvailableCollections = async (req, res) => {
   }
 };
 
+// book a collection and schedule a notification email
 exports.bookCollection = async (req, res) => {
-  const { collectionId } = req.body;
-  try {
-    const user = await JWTUser.findById(req.user.id);
-    user.collections.push(collectionId);
-    await user.save();
-    res.json(user);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send("Server error");
-  }
-};
+  const { collectionId, userId } = req.body;
+  let status = "confirmed";
 
-const sendEmail = require("../utils/sendEmail");
-const schedule = require("node-schedule");
-exports.sendReminderEmail = async (req, res) => {
   try {
-    const user = await JWTUser.findById(req.user.id).populate("collections");
+    const collection = await Collection.findById(collectionId);
 
-    if (!user.collections || user.collections.length === 0) {
-      return res.status(404).json({ msg: "No collections found for the user" });
+    if (!collection) {
+      return res.status(404).json({ msg: "Collection not found" });
     }
 
-    user.collections.forEach((collection) => {
-      const reminderDate = new Date(collection.date);
-      reminderDate.setDate(reminderDate.getDate() - 1); // Set to one day before the collection date
-
-      const emailContent = `You have a collection scheduled for ${collection.date.toDateString()} at ${
-        collection.time
-      }`;
-
-      schedule.scheduleJob(reminderDate, function () {
-        sendEmail(user.email, "Collection Reminder", emailContent);
-        console.log(
-          `Scheduled email sent to ${
-            user.email
-          } for collection on ${collection.date.toDateString()} at ${
-            collection.time
-          }`
-        );
-      });
-
-      console.log(
-        `Email scheduled for ${user.email} on ${reminderDate.toDateString()}`
-      );
+    const currentBookings = await Reservation.countDocuments({
+      collection: collectionId,
     });
 
-    res.json({ msg: "Reminder emails scheduled successfully" });
+    if (currentBookings > collection.maxCollections) {
+      status = "pending";
+    }
+
+    const existingReservation = await Reservation.findOne({
+      user: userId,
+      collection: collectionId,
+    });
+
+    if (existingReservation) {
+      return res
+        .status(400)
+        .json({ msg: "You have already booked this collection" });
+    }
+
+    const newReservation = new Reservation({
+      user: userId,
+      collection: collectionId,
+      status: status,
+    });
+
+    await newReservation.save();
   } catch (err) {
     console.error(err.message);
-    res.status(500).send("Server error");
+    if (!res.headersSent) {
+      res.status(500).send("Server error");
+    }
   }
 };
