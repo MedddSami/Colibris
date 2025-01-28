@@ -56,13 +56,15 @@ const Login = () => {
         <div className="logo-container">
           <img src={logo1} alt="Logo" className="logo" />
         </div>
-        <h2>Rejoignez la communauté</h2>
-        <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-          sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
-          elit. Donec sollicitudin.
-        </p>
+        <div className="text-container">
+          <h2>Rejoignez la communauté</h2>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
+            sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+            Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
+            elit. Donec sollicitudin.
+          </p>
+        </div>
       </div>
       <div className="right-section">
         <h2>Bonjour à nouveau !</h2>

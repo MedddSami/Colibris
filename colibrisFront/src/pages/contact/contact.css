@@ -1,23 +1,23 @@
-@import "@fortawesome/fontawesome-free/css/all.min.css";
+/* Styles de base pour PC */
 .contact-container {
-  max-width: 1000px; /* Largeur maximale du conteneur */
-  margin: 0 auto; /* Centrer le conteneur */
-  padding: 20px; /* Espacement interne */
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
 .contact-header {
-  text-align: center; /* Centrer le texte */
-  margin-bottom: 20px; /* Espace en dessous du titre */
+  text-align: center;
+  margin-bottom: 20px;
 }
 
 .contact-header h1 {
-  font-size: 2rem; /* Ajustez la taille selon vos besoins */
+  font-size: 2rem;
   color: #419145;
 }
 
 .contact-header p {
-  font-size: 1rem; /* Ajustez la taille selon vos besoins */
-  color: #555; /* Couleur du texte, par exemple, gris */
+  font-size: 1rem;
+  color: #555;
 }
 
 .contact-section {
@@ -26,27 +26,28 @@
 }
 
 .contact-info {
-  background-color: #419145; /* Couleur de fond verte */
-  color: white; /* Couleur du texte en blanc */
-  padding: 20px; /* Espacement interne */
-  width: 40%; /* Réduit la largeur de la section d'informations de contact à 40% */
-  border-top-left-radius: 8px; /* Arrondi des coins supérieurs gauche */
-  border-bottom-left-radius: 8px; /* Arrondi des coins inférieurs gauche */
+  background-color: #419145;
+  color: white;
+  padding: 20px;
+  width: 40%;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
 }
+
 .contact-info h2 {
   color: white;
   margin-bottom: 20px;
 }
 
 .contact-form {
-  padding: 20px; /* Espacement interne */
+  padding: 20px;
 }
 
 .form-group {
-  display: flex; /* Disposition en ligne */
-  margin-bottom: 30px; /* Espace entre les groupes de formulaire */
+  display: flex;
+  margin-bottom: 30px;
   align-items: center;
-  gap: 10px; /* Ajoute un petit espace entre le label et le champ */
+  gap: 10px;
   width: 500px;
 }
 
@@ -58,101 +59,166 @@
 }
 
 .form-group input {
-  width: 100%; /* Prend toute la largeur disponible */
-  border: none; /* Pas de bordure */
-  border-bottom: 1px solid #ccc; /* Ligne en dessous */
-  outline: none; /* Supprimer le contour */
-  padding: 8px; /* Espace intérieur */
-  background-color: white; /* Fond blanc */
-  border-radius: 0;
-}
-
-.form-group textarea {
-  border: none; /* Pas de bordure */
-  border-bottom: 1px solid #ccc; /* Ligne en dessous */
-  outline: none; /* Supprimer le contour */
-  padding: 8px; /* Espace intérieur */
-  background-color: white; /* Fond blanc */
-  resize: none; /* Désactiver le redimensionnement */
-  height: 35px;
-}
-.form-group select {
-  width: 200px; /* Définissez une largeur fixe pour le champ de sélection */
+  width: 100%;
   border: none;
   border-bottom: 1px solid #ccc;
   outline: none;
   padding: 8px;
   background-color: white;
-  margin-left: 5px;
+  border-radius: 0;
 }
 
-/* Ajout d'un espace entre le premier champ et le second */
-.form-group input:first-child {
-  margin-right: 4%; /* Espace à droite pour le premier champ de chaque groupe */
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none; /* Retirer le contour par défaut */
-  border-bottom: 1px solid #367939; /* Ligne en dessous verte au focus */
+.form-group textarea {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #ccc;
+  outline: none;
+  padding: 8px;
+  background-color: white;
+  border-radius: 0;
 }
 
 .submit-button {
-  background-color: #419145; /* Couleur de fond du bouton */
-  color: white; /* Couleur du texte */
-  border: none; /* Pas de bordure */
-  padding: 10px 15px; /* Espace intérieur */
-  cursor: pointer; /* Curseur en main */
+  background-color: #419145;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
   margin-left: 300px;
   width: 200px;
   border-radius: 0;
 }
 
 .map {
-  margin-top: 20px; /* Espacement au-dessus de la carte */
+  margin-top: 20px;
 }
+
 .contact-details {
-  margin-top: 30px; /* Optionnel : espace entre le titre et les détails de contact */
+  margin-top: 30px;
 }
 
 .detail {
   display: flex;
-  align-items: center; /* Aligner les éléments verticalement */
-  margin-bottom: 25px; /* Espacement entre les lignes */
+  align-items: center;
+  margin-bottom: 25px;
   margin-left: 75px;
 }
 
-.contact-icon {
-  margin-right: 10px; /* Espace entre l'icône et le texte */
-  width: 24px; /* Ajustez la taille de l'icône selon vos besoins */
-  height: 24px; /* Ajustez la taille de l'icône selon vos besoins */
-}
 .social-media i {
-  color: white; /* Rend toutes les icônes blanches */
-  font-size: 24px; /* Ajustez la taille si nécessaire */
+  color: white;
+  font-size: 24px;
   margin-top: 10px;
 }
 
 .social-media a {
-  margin-right: 20px; /* Espace entre les icônes sociales */
+  margin-right: 20px;
 }
 
 .radio-group {
-  display: flex; /* Aligner les boutons radio sur une ligne */
-  gap: 20px; /* Ajouter un espace entre les options */
-  margin-top: 5px; /* Espacement entre le label et les boutons */
-}
-
-.radio-group label {
   display: flex;
-  align-items: center; /* Aligner le texte verticalement avec le bouton radio */
-  font-size: 14px; /* Ajuster la taille du texte si nécessaire */
-  color: rgb(108, 103, 103); /* Couleur du texte */
-  white-space: nowrap; /* Empêche le retour à la ligne */
-  width: 120px;
+  gap: 20px;
+  margin-top: 5px;
 }
 
-.radio-group input[type="radio"] {
-  margin-right: 5px; /* Espace entre le bouton radio et le texte */
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.radio-option input[type="radio"] {
+  margin: 0;
+}
+
+.radio-option span {
+  font-size: 14px;
+  color: rgb(108, 103, 103);
+}
+
+/* Styles spécifiques pour les mobiles (écrans de moins de 768px) */
+@media (max-width: 768px) {
+  .contact-container {
+    padding: 10px;
+  }
+
+  .contact-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .contact-header p {
+    font-size: 0.9rem;
+  }
+
+  .contact-section {
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .contact-info {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .contact-form {
+    width: 100%;
+    padding: 10px;
+    padding: 30px;
+  }
+
+  .form-group {
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .form-group input:first-child {
+    margin-right: 0;
+  }
+
+  .submit-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .detail {
+    margin-left: 0;
+  }
+
+  .social-media {
+    text-align: center;
+  }
+
+  .social-media a {
+    margin-right: 10px;
+  }
+
+  .map iframe {
+    width: 100%;
+    height: 300px;
+  }
+
+  .radio-group {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start; /* Aligner à gauche */
+    padding-left: 0; /* Supprimer tout padding à gauche */
+    margin-left: 0; /* Supprimer toute marge à gauche */
+  }
+ 
+
+  .radio-option {
+    width: 100%;
+    margin-left: 0; /* Supprimer toute marge à gauche */
+  }
+
+  .radio-option span {
+    white-space: normal;
+  }
 }

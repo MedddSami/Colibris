@@ -1,4 +1,11 @@
 /* CalendarPage Specific Styles */
+.calendar-page {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
 .calendar-page button {
   background-color: #2e7d32;
   color: white;
@@ -120,4 +127,119 @@
 /* Other Month's Dates */
 .react-calendar__month-view__days__day--neighboringMonth {
   color: #bbb;
+}
+
+/* Form Section */
+.calendar-page .form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.calendar-page .form-section input {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 1em;
+}
+
+/* Events Section */
+.calendar-page .events-section {
+  margin-top: 20px;
+}
+
+.calendar-page .events-section h3 {
+  color: #2e7d32;
+  font-size: 1.2em;
+  margin-bottom: 10px;
+}
+
+.calendar-page .event-card {
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-page .event-card h4 {
+  font-size: 1.1em;
+  color: #2e7d32;
+  margin-bottom: 5px;
+}
+
+.calendar-page .event-card p {
+  font-size: 0.9em;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.calendar-page .icon-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .calendar-page {
+    padding: 10px;
+  }
+
+  .calendar-page .calendar-section h2 {
+    font-size: 1.2em;
+  }
+
+  .react-calendar {
+    max-width: 100%;
+  }
+
+  .react-calendar__tile {
+    padding: 8px;
+    font-size: 0.8em;
+  }
+
+  .calendar-page .form-section input {
+    font-size: 0.9em;
+  }
+
+  .calendar-page .events-section h3 {
+    font-size: 1em;
+  }
+
+  .calendar-page .event-card h4 {
+    font-size: 1em;
+  }
+
+  .calendar-page .event-card p {
+    font-size: 0.8em;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-page .calendar-section h2 {
+    font-size: 1em;
+  }
+
+  .react-calendar__tile {
+    padding: 6px;
+    font-size: 0.7em;
+  }
+
+  .calendar-page .form-section input {
+    font-size: 0.8em;
+  }
+
+  .calendar-page .events-section h3 {
+    font-size: 0.9em;
+  }
+
+  .calendar-page .event-card h4 {
+    font-size: 0.9em;
+  }
+
+  .calendar-page .event-card p {
+    font-size: 0.7em;
+  }
 }

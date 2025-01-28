@@ -42,10 +42,8 @@ const ForgotPassword = () => {
         </p>
         <form onSubmit={handleSubmit}>
           <div className="input-container">
-            <label htmlFor="email" className="sr-only">
-              Email
-            </label>
-            <FaEnvelope className="icon" />
+            <label htmlFor="email">Email</label>
+            <FaEnvelope className="icon2" />
             <input
               id="email"
               type="email"
@@ -59,7 +57,7 @@ const ForgotPassword = () => {
         </form>
         <div className="reset-link">
           <p>Code de réinitialisation non envoyé ?</p>
-          <a href="/forget-passwod">Essayez à nouveau !</a>
+          <a href="/forget-password">Essayez à nouveau !</a>
         </div>
       </div>
     </div>
@@ -67,3 +65,4 @@ const ForgotPassword = () => {
 };
 
 export default ForgotPassword;
+

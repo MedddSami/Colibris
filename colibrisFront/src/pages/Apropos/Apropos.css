@@ -1,0 +1,224 @@
+/* Global styles */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* About Us */
+.about-us {
+  background: url('https://img.freepik.com/photos-gratuite/groupe-gestionnaires-joyeux-communiquant-pendant-reunion_74855-4273.jpg') no-repeat center center/cover;
+  text-align: center;
+  padding: 100px 20px;
+  color: white;
+  height: 500px;
+  filter: brightness(65%);
+}
+
+.about-us h1 {
+  font-weight: bold;
+  font-size: 3.5rem;
+  text-align: center;
+  margin-top: 70px;
+  margin-bottom: 20px;
+}
+
+.about-us p {
+  font-size: 1.2rem;
+  margin-top: 10px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Our Services */
+.our-services {
+  background-color: white;
+  padding: 40px 20px;
+  text-align: center;
+  height: auto; /* Ajuster la hauteur automatiquement */
+}
+
+.our-services h2 {
+  color: #377d45;
+  margin-top: 30px;
+}
+
+.services-container {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+
+.service {
+  width: 30%;
+  text-align: center;
+  padding: 20px;
+}
+
+.service-icon {
+  font-size: 2.5rem;
+  color: #2b5934;
+}
+
+.service p {
+  color: #333;
+  margin-top: 30px;
+  font-size: 1.2rem;
+}
+
+/* Our Staff */
+.our-staff {
+  background-color: #347541;
+  color: white;
+  padding: 40px 20px;
+  text-align: center;
+  height: auto; /* Ajuster la hauteur automatiquement */
+}
+
+.our-staff h2 {
+  margin-bottom: 20px;
+}
+
+.staff-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.staff-member {
+  text-align: center;
+}
+
+.staff-photo {
+  width: 280px;
+  height: 250px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+/* Contact Us */
+.contact-us {
+  background-color: #f8f8f8;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.contact-us h2 {
+  color: #2b5934;
+}
+
+.contact-us p {
+  max-width: 600px;
+  margin: 10px auto;
+  color: #333;
+}
+
+.contact-button {
+  background-color: #2b5934;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-top: 20px;
+  border-radius: 0;
+}
+
+.contact-button:hover {
+  background-color: #1e3d23;
+}
+
+.contact-us a {
+  color: white;
+}
+
+.contact-us a:hover {
+  text-decoration: none;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .about-us {
+    height: 400px; /* Ajuster la hauteur pour les petits écrans */
+    padding: 50px 20px;
+  }
+
+  .about-us h1 {
+    font-size: 2.5rem;
+    margin-top: 30px;
+  }
+
+  .about-us p {
+    font-size: 1rem;
+    padding: 0 15px;
+  }
+
+  .services-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .service {
+    width: 80%;
+    margin-bottom: 20px;
+  }
+
+  .staff-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .staff-photo {
+    width: 200px;
+    height: 200px;
+  }
+
+  .contact-button {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-us {
+    height: 350px; /* Ajuster la hauteur pour les très petits écrans */
+    padding: 30px 20px;
+  }
+
+  .about-us h1 {
+    font-size: 2rem;
+    margin-top: 20px;
+  }
+
+  .about-us p {
+    font-size: 0.9rem;
+  }
+
+  .services-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .service {
+    width: 90%;
+    margin-bottom: 20px;
+  }
+
+  .staff-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .staff-photo {
+    width: 180px;
+    height: 180px;
+  }
+
+  .contact-button {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+  }
+}

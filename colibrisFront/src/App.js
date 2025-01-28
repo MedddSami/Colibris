@@ -19,7 +19,11 @@ import mob from "./assets/images/new app soon.png";
 import collecte from "./assets/images/imageC.jpg";
 import Error404 from "./404/404";
 
-import Contact from "./pages/contact/Contact";
+import Contact from "./pages/contact/contact";
+import Apropos from "./pages/Apropos/Apropos";
+import ProfileCard from "./pages/ProfileCard/ProfileCard";
+import EditProfile from "./pages/EditProfile/EditProfile";
+import ChangePassword from "./pages/ChangePassword/ChangePassword"
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Cart from "./pages/Cart/Cart";
@@ -173,6 +177,7 @@ function App() {
         />
         <Route path="/404" element={<Error404 />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/Apropos" element={<Apropos />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product-details" element={<ProductDetails />} />
         <Route path="/blog-details" element={<BlogDetails />} />
@@ -185,6 +190,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/forget-password" element={<ForgotPassword />} />
         <Route path="/verify-code" element={<VerifyCode />} />
+        <Route path="/ProfileCard" element={<ProfileCard/>} />
+        <Route path="EditProfile" element={<EditProfile/>} />
+        <Route path="ChangePassword" element={<ChangePassword/>} />
 
         {/*auth system*/}
         <Route path="/event" element={<EventsPage />} />

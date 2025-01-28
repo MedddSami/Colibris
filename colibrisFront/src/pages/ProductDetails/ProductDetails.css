@@ -1,6 +1,7 @@
 .product-container {
   padding: 1rem;
   display: flex;
+  flex-direction: column; /* Par défaut en colonne pour les petits écrans */
 }
 
 .product-content {
@@ -14,13 +15,15 @@
 .product-image {
   padding: 1.25rem;
   overflow: hidden;
-  width: 30%;
+  width: 100%; /* Pleine largeur sur mobile */
+  text-align: center; /* Centrer le contenu */
 }
 
 .product-image img {
   transition: all 0.3s ease-in-out;
-  height: 100%;
-  width: 100%;
+  height: auto;
+  width: 100%; /* Pleine largeur sur mobile */
+  max-width: 300px; /* Limiter la largeur maximale */
 }
 
 .product-details {
@@ -28,8 +31,8 @@
   flex-direction: column;
   gap: 0.25rem;
   padding: 1.25rem;
-  width: 30%;
-  align-items: center;
+  width: 100%; /* Pleine largeur sur mobile */
+  align-items: flex-start; /* Alignement en haut */
 }
 
 .product-name {
@@ -40,14 +43,15 @@
 }
 
 .product-description-container {
+  margin-top: 10px !important;
   margin: 20px;
   max-width: 100%;
   width: 100%;
+  align-self: flex-start; /* Alignement en haut */
 }
 
 .product-description {
   margin-top: 1rem;
-
   white-space: normal;
   overflow-wrap: break-word;
 }
@@ -89,7 +93,7 @@
   display: flex;
   gap: 0.75rem;
   margin-top: 1rem;
-  align: center;
+  justify-content: center; /* Centrer les boutons */
 }
 
 .button {
@@ -111,4 +115,33 @@
 
 .button:hover {
   background-color: #2e7d32;
+}
+
+/* Media Queries pour les écrans plus larges (PC) */
+@media screen and (min-width: 768px) {
+  .product-container {
+    flex-direction: row; /* Layout en ligne pour les PC */
+    align-items: flex-start; /* Alignement en haut */
+  }
+
+  .product-image {
+    width: 30%; /* Largeur réduite pour les PC */
+  }
+
+  .product-details {
+    margin-left: 50px !important;
+    width: 30%; /* Largeur réduite pour les PC */
+    margin-top: 0; /* Supprimer la marge en haut */
+  }
+
+  .product-description-container {
+    margin-top: 0px !important;
+    width: 40%; /* Largeur ajustée pour les PC */
+    margin-top: 0; /* Supprimer la marge en haut */
+  }
+
+  .product-image img {
+    width: 100%; /* Largeur totale dans le conteneur */
+    max-width: none; /* Supprimer la limite de largeur */
+  }
 }

@@ -9,42 +9,82 @@
   flex: 3;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: center; /* Centrer verticalement */
+  align-items: center; /* Centrer horizontalement */
   color: white;
   padding: 20px;
   background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: left;
+  text-align: center; /* Centrer le texte */
   box-sizing: border-box;
 }
 
 .logo-container {
-  margin-bottom: 10px;
-  margin-left: -140px;
+  margin-bottom: 20px; /* Espacement entre le logo et le titre */
 }
 
 .logo {
-  width: 43%;
   max-width: 430px;
+  width: 43%;
   height: auto;
   object-fit: contain;
 }
 
-.left-section h2 {
+.container {
+  display: flex;
+  height: 100vh;
+  flex-wrap: wrap;
+}
+
+.left-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   color: white;
-  font-size: 2.5rem;
-  margin-left: 120px;
-  margin-top: 28px;
+  padding: 20px;
+  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
+  text-align: center;
+  box-sizing: border-box;
 }
 
-.left-section p {
-  color: black;
-  font-size: 1.2rem;
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.logo {
+  width: 60%; /* Taille par défaut */
+  max-width: 400px; /* Limite la taille maximale */
+  min-width: 200px; /* Forcer une taille minimale */
+  height: auto;
+  object-fit: contain;
+}
+
+.text-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   max-width: 500px;
-  margin-left: 120px;
-  margin-top: 28px;
+  margin: 0 auto;
 }
 
+.text-container h2 {
+  color: white;
+  font-size: 2rem; /* Taille par défaut pour h2 */
+  margin: 0 0 20px 0;
+}
+
+.text-container p {
+  color: black;
+  font-size: 1rem; /* Taille par défaut pour p */
+  margin: 0;
+  padding: 0 20px;
+}
 /* Right section */
 .right-section {
   flex: 2;
@@ -68,22 +108,58 @@
 
 /* Message box */
 .message-box {
-  background-color: #d3f1dc; /* Vert clair calme */
-  color: rgb(53, 51, 51); /* Vert foncé pour le texte */
+  background-color: #d3f1dc;
+  color: rgb(53, 51, 51);
   padding: 15px;
   border-radius: 18px;
   margin-top: 15px;
   font-size: 1rem;
   max-width: 300px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-  /* Permet au texte de s'étendre sur plusieurs lignes */
-  word-wrap: break-word; /* Permet au texte de se couper sur plusieurs lignes si nécessaire */
-  overflow-wrap: break-word; /* Alternative pour la compatibilité */
-
-  /* Aligner le texte à gauche */
-  text-align: left; /* Alignement du texte à gauche */
-
-  /* Ajuster la hauteur en fonction du contenu */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  text-align: left;
   height: auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.message-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .left-section {
+    flex: unset;
+    padding: 15px;
+  }
+
+  .logo {
+    width: 60%; /* Taille réduite pour mobile */
+  }
+
+  .left-section h2 {
+    font-size: 1.8rem;
+    margin: 15px 0; /* Espacement ajusté */
+  }
+
+  .left-section p {
+    font-size: 1rem;
+    margin: 10px 0; /* Espacement ajusté */
+    max-width: 90%;
+  }
+
+  .right-section {
+    flex: unset;
+    padding: 15px;
+  }
+
+  .message-box {
+    max-width: 90%;
+  }
 }

@@ -45,13 +45,7 @@ const Shop = () => {
 
   return (
     <>
-      <img
-        src={image}
-        style={{
-          height: "500px",
-          width: "100vw",
-        }}
-      />
+
       <h1
         style={{
           textAlign: "center",

@@ -18,17 +18,19 @@
   text-align: left;
 }
 
+.auth-logo {
+  width: 40% !important; /* Taille par défaut */
+  max-width: 400px; /* Limite la taille maximale */
+  min-width: 200px; /* Forcer une taille minimale */
+  height: auto;
+  object-fit: contain;
+}
+
 .logo-container {
   margin-bottom: 20px;
 }
 
-.auth-logo {
-  width: 50%;
-  max-width: 200px;
-  height: auto;
-  object-fit: contain;
-  margin-left: 10px;
-}
+
 
 .left-section h2 {
   color: white;

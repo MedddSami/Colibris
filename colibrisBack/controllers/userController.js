@@ -77,4 +77,73 @@ exports.bookCollection = async (req, res) => {
       res.status(500).send("Server error");
     }
   }
+
+  exports.updateUserInfo = async (req, res) => {
+    const { userId } = req.params;
+    const { name, email, number, location } = req.body;
+  
+    // Validation des champs
+    if (!name || !email || !number || !location) {
+      return res.status(400).json({ msg: "Veuillez renseigner tous les champs" });
+    }
+    if (!validator.isEmail(email)) {
+      return res.status(400).json({ msg: "Email invalide" });
+    }
+  
+    if (!/^\d{8}$/.test(number)) {
+      return res.status(400).json({ msg: "Le numéro doit comporter 8 chiffres" });
+    }
+  
+    try {
+      const user = await JWTUser.findById(userId);
+      if (!user) {
+        return res.status(404).json({ msg: "Utilisateur non trouvé" });
+      }
+  
+      // Mise à jour des informations de l'utilisateur
+      user.name = name || user.name;
+      user.email = email || user.email;
+      user.number = number || user.number;
+      user.location = location || user.location;
+  
+      await user.save();
+      res.status(200).json({ msg: "Informations mises à jour avec succès", user });
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json({ msg: "Erreur serveur" });
+    }
+  };
+
+  exports.changePassword = async (req, res) => {
+    const { userId } = req.params;
+    const { oldPassword, newPassword } = req.body;
+  
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ msg: "Veuillez renseigner tous les champs" });
+    }
+  
+    try {
+      const user = await JWTUser.findById(userId);
+      if (!user) {
+        return res.status(404).json({ msg: "Utilisateur non trouvé" });
+      }
+  
+      // Vérifier l'ancien mot de passe
+      const isMatch = await bcrypt.compare(oldPassword, user.password);
+      if (!isMatch) {
+        return res.status(400).json({ msg: "L'ancien mot de passe est incorrect" });
+      }
+  
+      // Hash du nouveau mot de passe
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(newPassword, salt);
+  
+      await user.save();
+      res.status(200).json({ msg: "Mot de passe mis à jour avec succès" });
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json({ msg: "Erreur serveur" });
+    }
+  };
+  
 };

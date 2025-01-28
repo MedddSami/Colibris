@@ -1,4 +1,4 @@
-import "./Contact.css";
+import "./contact.css";
 
 const Contact = () => {
   return (
@@ -56,12 +56,6 @@ const Contact = () => {
                 placeholder="Nom"
                 className="custom-input"
                 required
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  borderBottom: "1px solid #ccc",
-                  backgroundColor: "white",
-                }}
               />
               <input
                 type="text"
@@ -85,27 +79,22 @@ const Contact = () => {
               />
             </div>
             <div className="form-group">
-              <label>Sujet :</label>
-              <div className="radio-group">
-                <label>
-                  <input
-                    type="radio"
-                    name="subject"
-                    value="general inquiry"
-                    required
-                  />
-                  Demande générale
-                </label>
-                <label>
-                  <input type="radio" name="subject" value="support" />
-                  Support
-                </label>
-                <label>
-                  <input type="radio" name="subject" value="feedback" />
-                  Avis
-                </label>
-              </div>
-            </div>
+  <label>Sujet :</label>
+  <div className="radio-group">
+    <label className="radio-option">
+      <input type="radio" name="subject" value="general inquiry" required />
+      <span>Demande générale</span>
+    </label>
+    <label className="radio-option">
+      <input type="radio" name="subject" value="support" />
+      <span>Support</span>
+    </label>
+    <label className="radio-option">
+      <input type="radio" name="subject" value="feedback" />
+      <span>Avis</span>
+    </label>
+  </div>
+</div>
             <div className="form-group">
               <textarea placeholder="Message" required></textarea>
             </div>

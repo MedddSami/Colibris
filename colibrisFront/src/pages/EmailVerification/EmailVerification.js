@@ -7,16 +7,20 @@ const EmailVerification = () => {
   return (
     <div className="container">
       <div className="left-section">
-        <div className="logo-container">
+        <div className="content-container">
+          <div className= "logo-container">
+            <div className="text-container">
           <img src={logo1} alt="Logo" className="logo" />
+          <h2>Rejoignez la communauté</h2>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
+            sollicitudin.Lorem ipsum dolor sit amet, consectetur adipiscing
+            elit. Donec sollicitudin.Lorem ipsum dolor sit amet, consectetur
+            adipiscing elit. Donec sollicitudin.
+          </p>
+          </div>
+          </div>
         </div>
-        <h2>Rejoignez la communauté</h2>
-        <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-          sollicitudin.Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Donec sollicitudin.Lorem ipsum dolor sit amet, consectetur adipiscing
-          elit. Donec sollicitudin.
-        </p>
       </div>
       <div className="right-section">
         <h2>Vérification de l'email</h2>
@@ -31,3 +35,4 @@ const EmailVerification = () => {
 };
 
 export default EmailVerification;
+

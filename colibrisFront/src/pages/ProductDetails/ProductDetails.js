@@ -35,7 +35,7 @@ const ProductDetails = () => {
         <h2>{productDisplay.name}</h2>
         <img src={productDisplay.image} alt="Produit" />
       </div>
-      <div style={{ gap: "30px", display: "flex", marginTop: "50px" }}>
+      <div style={{ gap: "30px", display: "flex", marginTop: "50px", alignItems: "flex-start" }}>
         <div className="product-details">
           <p className="product-price">
             <span>{productDisplay.price}</span>

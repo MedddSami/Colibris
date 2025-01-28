@@ -36,7 +36,7 @@ const Header = () => {
             <Link to="/">Accueil</Link>
           </li>
           <li>
-            <Link to="/404">A Propos</Link>
+            <Link to="/Apropos">A Propos</Link>
           </li>
           <li>
             <Link to="/particulier">Collection</Link>

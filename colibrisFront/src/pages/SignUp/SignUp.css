@@ -2,6 +2,7 @@
 .container {
   display: flex;
   height: 100vh;
+  flex-wrap: wrap;
 }
 
 /* Left Section */
@@ -9,44 +10,51 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
   color: white;
   padding: 20px;
   background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: left;
+  text-align: center;
   box-sizing: border-box;
-  height: 100%;
 }
 
 .logo-container {
-  margin-bottom: 10px;
-  margin-left: -140px !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
 }
 
-.auth-logo {
-  width: 43% !important;
-  max-width: 430px !important;
+.logo {
+  width: 80%; /* Taille par défaut */
+  max-width: 400px; /* Limite la taille maximale */
+  min-width: 200px; /* Forcer une taille minimale */
   height: auto;
   object-fit: contain;
 }
 
-.left-section h2 {
-  color: white;
-  font-size: 2.5rem;
-  margin: 0;
-  font-weight: bold;
-  margin-left: 120px;
-  margin-top: 28px;
+.text-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
-.left-section p {
+.text-container h2 {
+  color: white;
+  font-size: 2rem; /* Taille par défaut pour h2 */
+  margin: 0 0 20px 0;
+}
+
+.text-container p {
   color: black;
-  font-size: 1.2rem;
-  max-width: 500px;
-  font-weight: bold;
-  margin-left: 120px;
-  margin-top: 28px;
+  font-size: 1rem; /* Taille par défaut pour p */
+  margin: 0;
+  padding: 0 20px;
 }
 
 /* Right Section */
@@ -179,8 +187,86 @@ button.google-signin:hover {
 .right-section a:hover {
   text-decoration: underline;
 }
+
 .verification-message {
   color: #4caf50; /* You can choose another color, like green */
   font-size: 14px;
   margin-top: 5px;
+}
+
+/* Media Queries for Responsiveness */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column; /* Empile les sections verticalement */
+  }
+
+  .left-section {
+    padding: 10px; /* Réduire le padding pour les petits écrans */
+  }
+
+  .logo {
+    width: 90%; /* Ajuster la taille du logo pour les tablettes */
+    max-width: 350px; /* Limite la taille maximale */
+    min-width: 180px; /* Forcer une taille minimale */
+  }
+
+  .text-container h2 {
+    font-size: 1.5rem; /* Réduire la taille du titre */
+    margin-bottom: 10px; /* Ajuster l'espacement */
+  }
+
+  .text-container p {
+    font-size: 0.9rem; /* Réduire la taille du texte */
+    max-width: 90%; /* Ajuster la largeur maximale */
+  }
+
+  .right-section {
+    padding: 10px; /* Réduire le padding pour les petits écrans */
+  }
+
+  form {
+    max-width: 90%; /* Ajuster la largeur du formulaire */
+  }
+
+  input,
+  select {
+    font-size: 0.9rem; /* Réduire la taille des champs de texte */
+  }
+
+  button {
+    font-size: 0.9rem; /* Réduire la taille du bouton */
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    width: 100%; /* Ajuster la taille du logo pour les mobiles */
+    max-width: 300px; /* Limite la taille maximale */
+    min-width: 150px; /* Forcer une taille minimale */
+  }
+
+  .text-container h2 {
+    font-size: 1.2rem; /* Réduire la taille du titre pour les mobiles */
+  }
+
+  .text-container p {
+    font-size: 0.8rem; /* Réduire la taille du texte pour les mobiles */
+  }
+
+  .right-section h2 {
+    font-size: 1.5rem; /* Réduire la taille du titre pour les mobiles */
+  }
+
+  .right-section p {
+    font-size: 0.9rem; /* Réduire la taille du texte pour les mobiles */
+  }
+
+  input,
+  select {
+    font-size: 0.8rem; /* Réduire la taille des champs de texte pour les mobiles */
+  }
+
+  button {
+    font-size: 0.8rem; /* Réduire la taille du bouton pour les mobiles */
+  }
 }

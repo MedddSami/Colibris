@@ -1,0 +1,165 @@
+/* Profile Container */
+.profile-container {
+  font-family: Arial, sans-serif;
+  
+  height: 600px;
+  overflow: hidden;
+  background-color: #fff;
+
+}
+
+/* Header Banner */
+.header-banner {
+  background-color: #28a745;
+  height: 100px;
+}
+
+.settings-menu {
+  position: absolute !important;
+  top: 5px !important;
+  right: 25px !important;
+  background: white !important;
+  border: 1px solid #ccc !important;
+  border-radius: 4px !important;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2) !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.settings-menu button {
+  display: flex !important;
+  align-items: center !important;
+  padding: 10px !important;
+  background: none !important;
+  border: none !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  color: #333 !important;  /* Couleur du texte par défaut (pas verte) */
+  font-size: 13px !important;
+}
+
+.settings-menu button svg {
+  margin-right: 10px !important; /* Espacement entre l'icône et le texte */
+}
+
+.settings-menu button:hover {
+  color: #28a745 !important;  /* Couleur verte du texte au survol */
+}
+
+/* Position du bouton de settings */
+.profile-settings {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  font-size: 1.5em;
+  cursor: pointer;
+  color: #28a745;
+}
+
+
+.profile-details h1 {
+  color: rgb(81, 132, 200);
+}
+
+/* Profile Content */
+.profile-content {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+}
+
+.profile-picture {
+  margin-right: 20px;
+}
+
+.profile-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px solid #28a745;
+  margin-left: 35px;
+}
+
+.profile-details {
+  flex-grow: 1;
+  margin-left: 20px;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 1.5em;
+  color: #333;
+}
+
+.profile-email {
+  margin: 5px 0;
+  color: #777;
+}
+
+.profile-tag {
+  background-color: #e7f8ec;
+  color: #28a745;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+}
+
+.profile-settings {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  font-size: 1.5em;
+  cursor: pointer;
+}
+
+/* Form Section - Encadré en vert */
+.form-section {
+  margin-top: 40px !important;
+  padding: 20px;
+  border: 1px solid #28a745; /* Bordure verte */
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-left: 20px;
+  margin-right: 20px;
+}
+
+/* Form Row */
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+/* Form Field - Encadré en vert et alignement des labels */
+.form-field {
+  display: flex; /* Utilisation de flex pour aligner label et input */
+  align-items: center;
+  flex: 1;
+  margin-right: 10px;
+}
+
+.form-field:last-child {
+  margin-right: 0;
+}
+
+.form-field label {
+  width: 120px; /* Largeur fixe pour les labels */
+  margin-right: 10px;
+  font-weight: bold;
+  color: #555;
+  text-align: right; /* Alignement du texte à droite pour les labels */
+}
+
+.form-field input {
+  flex: 1; /* Prend tout l'espace restant */
+  padding: 8px;
+  background-color: white !important;
+  border: 1px solid #28a745 !important; /* Bordure verte */
+  border-radius: 4px;
+  box-sizing: border-box;
+  max-width: none; /* Supprime la limite de largeur maximale */
+}
+

@@ -1,51 +1,61 @@
-/* Container */
 .container {
   display: flex;
   height: 100vh;
+  flex-wrap: wrap;
 }
 
-/* Left section */
 .left-section {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
   color: white;
   padding: 20px;
   background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: left;
+  text-align: center;
   box-sizing: border-box;
 }
 
 .logo-container {
-  margin-bottom: 10px;
-  margin-left: -140px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
+  margin-left: -145px;
 }
 
 .logo {
-  width: 43%;
-  max-width: 430px;
+  width: 60%; /* Taille par défaut */
+  max-width: 400px; /* Limite la taille maximale */
+  min-width: 200px; /* Forcer une taille minimale */
   height: auto;
   object-fit: contain;
 }
 
-.left-section h2 {
-  color: white;
-  font-size: 2.5rem;
-  margin-left: 120px;
-  margin-top: 28px;
-}
-
-.left-section p {
-  color: black;
-  font-size: 1.2rem;
+.text-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   max-width: 500px;
-  margin-left: 120px;
-  margin-top: 28px;
+  margin: 0 auto;
 }
 
-/* Right section */
+.text-container h2 {
+  color: white;
+  font-size: 2rem; /* Taille par défaut pour h2 */
+  margin: 0 0 20px 0;
+}
+
+.text-container p {
+  color: black;
+  font-size: 1rem; /* Taille par défaut pour p */
+  margin: 0;
+  padding: 0 20px;
+}
+
 .right-section {
   flex: 1;
   background: white;
@@ -109,7 +119,51 @@ button {
   text-decoration: underline;
 }
 
-.right-section p:last-of-type {
-  color: rgb(107, 104, 104); /* Par exemple, appliquer une couleur spécifique */
-  text-decoration: none;
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .left-section {
+    padding: 10px;
+  }
+
+  .logo {
+    width: 90%; /* Logo plus grand sur tablette */
+    max-width: 350px; /* Limite la taille maximale */
+    min-width: 180px; /* Forcer une taille minimale */
+  }
+
+  .text-container h2 {
+    font-size: 1.5rem; /* Taille réduite pour h2 sur tablette */
+    margin-bottom: 10px;
+  }
+
+  .text-container p {
+    font-size: 0.9rem; /* Taille réduite pour p sur tablette */
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .left-section {
+    display: none; /* Masquer la section gauche */
+  }
+
+  .right-section {
+    flex: 1; /* Occuper tout l'espace disponible */
+  }
+  .logo {
+    width: 100%; /* Logo encore plus grand sur mobile */
+    max-width: 300px; /* Limite la taille maximale */
+    min-width: 150px; /* Forcer une taille minimale */
+  }
+
+  .text-container h2 {
+    font-size: 1.2rem; /* Taille réduite pour h2 sur mobile */
+  }
+
+  .text-container p {
+    font-size: 0.8rem; /* Taille réduite pour p sur mobile */
+  }
 }

@@ -82,8 +82,11 @@ button {
 /* Responsive Styling */
 @media (max-width: 768px) {
   .calendar-container {
-    width: 100%;
+    width: calc(100% - 32px); /* Réduire la largeur pour tenir compte des marges */
     padding-top: 20px;
+    margin-left: 16px; /* Marge à gauche */
+    margin-right: 16px; /* Marge à droite */
+    box-sizing: border-box; /* Inclure les marges dans la largeur */
   }
 
   .modal-content {
@@ -91,6 +94,7 @@ button {
     padding: 15px;
   }
 }
+
 .fc-event {
   cursor: pointer;
 }

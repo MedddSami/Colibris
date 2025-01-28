@@ -1,15 +1,18 @@
 import React, { useState } from "react";
 import SideBar from "../../Components/SideBar/SideBar";
 import Appointment from "../../Components/Appointment";
+import ProfileCard from "../../pages/ProfileCard/ProfileCard";
 import "./UserProfile.css";
+import { useNavigate } from "react-router-dom";
 
 function UserProfile() {
   const [selectedContent, setSelectedContent] = useState("Dashboard");
+  const navigate = useNavigate();
 
   const renderContent = () => {
     switch (selectedContent) {
       case "Profile":
-        return <h1>Here is your Profile Information</h1>;
+        return <ProfileCard />;
       case "Rendez-vous":
         return <Appointment />;
       case "Achat":

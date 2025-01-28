@@ -1,4 +1,4 @@
-/*Cart*/
+/* Cart */
 .cart-container {
   padding: 2rem;
   max-width: 800px;
@@ -53,6 +53,7 @@
   height: 80px;
   object-fit: cover;
   margin-right: 1rem;
+  border-radius: 8px; /* Added border radius */
 }
 
 .cart-product-name {
@@ -106,6 +107,12 @@
   border-radius: 5px;
   cursor: pointer;
   margin-top: 1rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.checkout-button:hover {
+  background-color: #2e6e2a; /* Darker green */
+  transform: scale(1.05); /* Slight zoom effect */
 }
 
 .cart-final-total {
@@ -121,4 +128,116 @@
   font-size: 1.2em;
 }
 
-/*Cart*/
+/* Responsive Design for Mobile */
+@media (max-width: 768px) {
+  .cart-container {
+    padding: 1rem;
+  }
+
+  .cart-title {
+    font-size: 1.5rem;
+  }
+
+  .cart-product-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Added shadow */
+  }
+
+  .cart-product {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+  }
+
+  .cart-product img {
+    width: 60px;
+    height: 60px;
+    margin-right: 1rem;
+  }
+
+  .cart-product-name {
+    font-size: 0.9rem;
+  }
+
+  .cart-product-remove {
+    font-size: 0.8rem;
+    margin-left: auto; /* Move remove button to the right */
+  }
+
+  .cart-product-price,
+  .cart-product-quantity,
+  .cart-product-total {
+    font-size: 0.9rem;
+  }
+
+  .quantity-control {
+    margin-top: 0.5rem;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .quantity-control button {
+    font-size: 1.2rem; /* Larger buttons for mobile */
+  }
+
+  .checkout-button {
+    width: 100%;
+    font-size: 1rem;
+    padding: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .cart-final-total {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0;
+  }
+
+  .cart-final-total span {
+    font-size: 1.1em;
+  }
+}
+
+@media (max-width: 480px) {
+  .cart-title {
+    font-size: 1.2rem;
+  }
+
+  .cart-product img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .cart-product-name {
+    font-size: 0.8rem;
+  }
+
+  .cart-product-remove {
+    font-size: 0.7rem;
+  }
+
+  .cart-product-price,
+  .cart-product-quantity,
+  .cart-product-total {
+    font-size: 0.8rem;
+  }
+
+  .quantity-control button {
+    font-size: 1rem;
+  }
+
+  .checkout-button {
+    font-size: 0.9rem;
+    padding: 0.75rem;
+  }
+
+  .cart-final-total span {
+    font-size: 1em;
+  }
+}

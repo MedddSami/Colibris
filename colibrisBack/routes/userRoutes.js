@@ -14,4 +14,9 @@ router.post(
   userController.bookCollection
 );
 
+router.put("/update/:userId", userController.updateUserInfo);
+
+// Route pour changer le mot de passe
+router.put("/change-password/:userId", userController.changePassword);
+
 module.exports = router;
