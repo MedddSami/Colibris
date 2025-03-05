@@ -1,25 +1,12 @@
 import React, { useState } from "react";
 import "./ProfileCard.css";
 import { IoSettingsOutline } from "react-icons/io5";
-import { FaUser, FaLock } from "react-icons/fa"; // Icônes pour Profile et Password
-import { useNavigate } from "react-router-dom";
+import { FaUser, FaLock } from "react-icons/fa";
 import { useProfile } from "../../contexts/ProfileContext";
 
-const ProfileCard = () => {
-  const navigate = useNavigate();
+const ProfileCard = ({ onEditProfile, onChangePassword }) => {
   const [showMenu, setShowMenu] = useState(false);
-
-  // Déclaration de l'objet contenant les données
   const { profileData } = useProfile();
-  const handleMenuClick = (option) => {
-    setShowMenu(false);
-    if (option === "Profile Settings") {
-      navigate("/EditProfile", { state: profileData });
-    }
-    else{
-      navigate("/ChangePassword", { state: profileData });
-    }
-  };
 
   return (
     <div className="profile-container">
@@ -32,17 +19,14 @@ const ProfileCard = () => {
           <p className="profile-email">{profileData.email}</p>
           <span className="profile-tag">{profileData.profileTag}</span>
         </div>
-        <div
-          className="profile-settings"
-          onClick={() => setShowMenu(!showMenu)}
-        >
+        <div className="profile-settings" onClick={() => setShowMenu(!showMenu)}>
           <IoSettingsOutline />
           {showMenu && (
             <div className="settings-menu">
-              <button onClick={() => handleMenuClick("Profile Settings")}>
+              <button onClick={onEditProfile}>
                 <FaUser /> Profile Settings
               </button>
-              <button onClick={() => handleMenuClick("Password")}>
+              <button onClick={onChangePassword}>
                 <FaLock /> Password
               </button>
             </div>
@@ -84,4 +68,3 @@ const ProfileCard = () => {
 };
 
 export default ProfileCard;
-

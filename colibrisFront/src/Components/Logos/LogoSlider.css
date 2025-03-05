@@ -36,6 +36,8 @@
     color: #39ab49;
     text-align: center;
     margin-bottom: 100px;
+    white-space:normal;
+    margin:29px
 }
 
 
@@ -179,6 +181,52 @@
     height: auto;
     margin-bottom: 5px;
 }
+
+@media(max-width:480px){
+    .Sponsorss{
+        margin-top: 70px;
+        font-family: 'AmpleSoftBold',sans-serif;
+        font-size: 27px;
+        color: #39ab49;
+        text-align: center;
+        margin-bottom: 100px;
+        white-space:normal;
+        margin:29px
+    }
+}
+@media(max-width:1024px){
+    .Sponsorss {
+        font-family: 'AmpleSoftBold', sans-serif;
+        font-size: 35px;
+        color: #39ab49;
+        text-align: center;
+        white-space: normal;
+        margin: 29px;
+    }
+}
+
+@media(max-width:370px){
+    .Sponsorss {
+        font-family: 'AmpleSoftBold', sans-serif;
+        font-size: 15px;
+        color: #39ab49;
+        text-align: center;
+        white-space: normal;
+        margin: 29px;
+    }
+}
+
+@media(max-width:420px){
+    .Sponsorss {
+        font-family: 'AmpleSoftBold', sans-serif;
+        font-size: 25px;
+        color: #39ab49;
+        text-align: center;
+        white-space: normal;
+        margin: 29px;
+    }
+}
+
 
 
 

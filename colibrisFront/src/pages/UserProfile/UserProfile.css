@@ -6,6 +6,68 @@
 
 .content {
   flex: 1;
-  padding: 20px;
   overflow-y: auto;
+}
+
+/* Styles pour le bouton de bascule de la SideBar */
+.sidebar-toggle {
+  display: none; /* Caché par défaut */
+  position: fixed;
+  top: 115px;
+  left: 20px;
+  z-index: 1000;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+/* Styles pour la SideBar sur les petits écrans */
+.sidebar-container {
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Cacher la SideBar par défaut sur les petits écrans */
+@media (max-width: 1024px) {
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: -250px; /* Cacher la SideBar hors de l'écran */
+    height: 100vh;
+    width: 250px;
+    background-color: #fff;
+    z-index: 999;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-container.open {
+    left: 0; /* Afficher la SideBar */
+  }
+
+  .sidebar-toggle {
+    margin-left: -40px;
+    display: block;
+    margin-top: -110px;
+    width: 100px;
+    position: absolute;
+    color: black;
+    background-color: white;
+    font-size: 25px;
+  }
+
+  .content {
+    margin-left: 0; /* Supprimer la marge pour le contenu */
+  }
+
+  button:hover {
+    background: white;
+}
+}
+
+
+.sidebar-container.close {
+  left: 0;
 }

@@ -51,3 +51,12 @@
     color: #3c8637;
   }
 
+
+@media (max-width: 480px) {
+  .statisticsTitle{
+    font-family: 'AmpleSoftBold', sans-serif;
+    font-size: 30px;
+    color: #39A848;
+    margin-bottom: 30px;
+}
+}

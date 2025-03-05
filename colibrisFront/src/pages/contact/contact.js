@@ -1,4 +1,6 @@
 import "./contact.css";
+import '@fortawesome/fontawesome-free/css/all.min.css';
+
 
 const Contact = () => {
   return (
@@ -79,7 +81,7 @@ const Contact = () => {
               />
             </div>
             <div className="form-group">
-  <label>Sujet :</label>
+  <label id="label1">Sujet :</label>
   <div className="radio-group">
     <label className="radio-option">
       <input type="radio" name="subject" value="general inquiry" required />

@@ -1,13 +1,8 @@
 import React, { useState } from "react";
 import "./ChangePassword.css";
-import { useNavigate } from "react-router-dom";
 import { useProfile } from "../../contexts/ProfileContext";
 
-const ProfileCard = () => {
-  const navigate = useNavigate();
-  const [showMenu, setShowMenu] = useState(false);
-
-  // Déclaration de l'objet contenant les données
+const ChangePassword = ({ onBack }) => { // Ajoutez onBack comme prop
   const { profileData } = useProfile();
 
   // États pour les champs de mot de passe
@@ -29,6 +24,8 @@ const ProfileCard = () => {
 
     alert("Changements sauvegardés avec succès !");
     // Ajouter ici la logique pour enregistrer les modifications (API, contexte, etc.)
+
+    onBack(); // Revenir à la vue Profile
   };
 
   return (
@@ -87,4 +84,4 @@ const ProfileCard = () => {
   );
 };
 
-export default ProfileCard;
+export default ChangePassword;

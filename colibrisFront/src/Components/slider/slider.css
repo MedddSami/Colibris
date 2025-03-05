@@ -53,6 +53,8 @@
 .fixed-content h2 {
   font-size: 2rem;
   margin-bottom: 20px;
+  margin-left:9px;
+  margin-right:7px;
 }
 
 .learn-more-btn {
@@ -68,6 +70,7 @@
   height: 60px;
   width: 280px;
   border: 3px solid #39a848;
+  margin:0;
 }
 
 .learn-more-btn:hover {
@@ -148,6 +151,56 @@
 
 .auto-btn4 {
   animation: auto4 8s infinite;
+}
+
+@media (max-width: 480px) {
+  .learn-more-btn {
+    background-color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 35px;
+    cursor: pointer;
+    color: #39a848;
+    font-size: 23px;
+    font-family: "Gotham", sans-serif;
+    height: 60px;
+    width: 223px;
+    border: 3px solid #39a848;
+    
+    /* Centrage */
+    display: block; 
+    margin: 71px auto; /* Centrage horizontal et conservation du margin-top */
+    margin-top:20px;
+    transform: none; /* Supprime le décalage */
+}
+
+
+.fixed-content {
+  width: 98%;
+  max-width: 800px; /* Ajuste selon tes besoins */
+  margin: 0 auto;
+  text-align: center;
+  transform: translate(-25%, -30%);
+}
+}
+
+@media(max-width: 769px){
+  .fixed-content {
+    width: 98%;
+    max-width: 800px; /* Ajuste selon tes besoins */
+    margin: 0 auto;
+    text-align: center;
+    transform: translate(-25%, -30%);
+  }
+}
+
+@media(max-width: 1024px){
+.fixed-content {
+  width: 98%;
+  margin: 0 auto;
+  text-align: center;
+  transform: translate(-25%, -30%);
+}
 }
 
 @keyframes auto1 {

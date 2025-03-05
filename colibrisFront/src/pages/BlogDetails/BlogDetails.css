@@ -1,9 +1,9 @@
 /* Première partie (inchangée) */
 .blog-details {
   width: 100%;
-  max-width: 1000px; /* Ajustez cette largeur selon votre besoin */
+  max-width: 1200px; /* Ajustez cette largeur selon votre besoin */
   margin: 10px auto;
-  padding: 20px;
+  padding: 30px;
   background-color: #fff;
   border-radius: 8px;
   display: flex;
@@ -63,7 +63,7 @@
 /* Style du bouton */
 .btn-view-more {
   padding: 12px 24px;
-  font-size: 18px;
+  font-size: 15px;
   cursor: pointer;
   background-color: green;
   color: white;
@@ -71,7 +71,8 @@
   border-radius: 4px;
   transition: background-color 0.3s ease;
   align-self: flex-end; /* Aligner le bouton à droite */
-  margin-top: 20px; /* Marge au-dessus du bouton */
+  margin-top: 20px; /* Marge au-dessus du bouton */;
+  width:11%;
 }
 
 .btn-view-more:hover {
@@ -97,7 +98,7 @@
 }
 
 .blog-card {
-  flex: 1 1 calc(33.333% - 20px); /* Affiche 3 blogs par ligne */
+  flex: 0 0 calc(100% - 20px); /* 1 colonne par défaut */
   background-color: #f9f9f9;
   padding: 10px;
   border-radius: 8px;
@@ -127,4 +128,72 @@
 
 .blog-card:hover {
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Ombre plus intense au survol */
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+  .blog-card {
+    flex: 0 0 calc(50% - 20px); /* 2 colonnes à partir de 768px */
+  }
+  .blog-grid {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .blog-card {
+    flex: 0 0 calc(25% - 20px); /* 4 colonnes à partir de 1024px */
+  }
+}
+
+@media (max-width: 820px) {
+  .blog-grid {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .btn-view-more {
+    width: 15%;
+    font-size: 0.7em;
+  }
+  .other-blogs {
+    margin-top: 40px;
+    width: 105%;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn-view-more {
+    width: 29%;
+    font-size: 0.7em;
+  }
+  .blog-grid {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+}
+
+@media(max-width:1024px){
+  .btn-view-more {
+    width: 13%;
+    font-size: 0.7em;
+  }
+}
+
+@media (max-width: 420px) {
+  .btn-view-more {
+    width: 29%;
+    font-size: 0.7em;
+  }
+  .blog-grid {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 350px) {
+  .btn-view-more {
+    width: 35%;
+    font-size: 0.7em;
+  }
 }

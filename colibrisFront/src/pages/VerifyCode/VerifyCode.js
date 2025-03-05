@@ -32,7 +32,7 @@ const VerifyCode = () => {
     <div className="container">
       <div className="left-section">
         <div className="logo-container">
-          <img src={logo1} alt="Logo" className="auth-logo" />
+          <img src={logo1} alt="Logo" className="logo" />
         </div>
         <div className="text-container">
           <h2>Rejoignez la communauté</h2>

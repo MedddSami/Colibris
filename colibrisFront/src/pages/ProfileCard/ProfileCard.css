@@ -1,11 +1,9 @@
 /* Profile Container */
 .profile-container {
   font-family: Arial, sans-serif;
-  
-  height: 600px;
+  height: auto; /* Change height to auto for better responsiveness */
   overflow: hidden;
   background-color: #fff;
-
 }
 
 /* Header Banner */
@@ -57,7 +55,6 @@
   cursor: pointer;
   color: #28a745;
 }
-
 
 .profile-details h1 {
   color: rgb(81, 132, 200);
@@ -131,6 +128,8 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+  margin-left: -50px;
+
 }
 
 /* Form Field - Encadré en vert et alignement des labels */
@@ -163,3 +162,46 @@
   max-width: none; /* Supprime la limite de largeur maximale */
 }
 
+/* Media Queries pour les petits écrans et mobiles */
+@media (max-width: 1024px) {
+  .profile-container {
+    height: auto;
+  }
+
+  .profile-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px;
+  }
+
+  .profile-picture {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+
+  .profile-image {
+    margin-left: 0;
+  }
+
+  .profile-details {
+    margin-left: 0;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-field {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+
+  .form-field label {
+    width: auto;
+    text-align: left;
+  }
+
+  .form-field input {
+    width: 100%;
+  }
+} 

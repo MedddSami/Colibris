@@ -1,4 +1,3 @@
-
 body{
   margin: 0;
   padding: 0;
@@ -20,6 +19,7 @@ body{
     width: 100%;
     border-bottom-left-radius: 30%;
     border-bottom-right-radius: 30%;
+    height:820px;
 }
 
 .rezervez {
@@ -69,10 +69,10 @@ margin-bottom: 60px;
   line-height: 30px;
   color: #000000;
   font-family: 'GothamBook', sans-serif;
-  margin-left: 0px;
+  margin-left: 5  
+  0px;
 }
 .sectionFour .textQA h2{
-  line-height: 56px;
   text-transform: uppercase;
   color: #a0cc98;
   font-weight: bold;
@@ -102,7 +102,6 @@ border: none;
 .sectionFive h2{
   margin-right: 70px;
   font-size: 48px;
-  line-height: 56px;
   color: #4488c7;
   font-weight: 500;
   font-family: "AmpleSoft", sans-serif;
@@ -262,4 +261,350 @@ margin-bottom: 20px;
 #a1,#a2,#a3,#a4,#a5,#p1{
   text-align: justify;
   text-justify: auto;
+}
+
+/* Pour tablettes et téléphones */
+@media (max-width: 1024px) {
+  .title {
+    font-size: 32px;
+    line-height: 48px;
+  }
+
+  .rezervez {
+    width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .sectionFour, .sectionFive, .sectionSix {
+    flex-direction: column;
+    text-align: center;
+    align-items:center;
+  }
+
+  .sectionFour img, .sectionFive img, .sectionSix img {
+    width: 100%;
+    max-width: 700px;
+    margin: 20px 0;
+  }
+
+  .textQA {
+    margin: 20px auto; /* Cela centre la section horizontalement */
+    text-align: center; /* Cela centre le texte à l'intérieur de la section */
+    width: 95%; /* Vous pouvez ajuster la largeur selon vos besoins */
+}
+
+.textQA p {
+  margin-right: 10%;
+  height: 179px;
+  font-size: 20px;
+  line-height: 30px;
+  color: #000000;
+  font-family: 'GothamBook', sans-serif;
+  margin-left: 50px;
+}
+.sectionFive button {
+  margin-right: 0px;
+  font-size: 22px;
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: bold;
+  font-family: "Gotham";
+  width: 266px;
+  height: 46px;
+  border-radius: 20px;
+  background-color: #4488c7;
+  border: none;
+}
+
+  .blogContainer {
+    flex-direction: column;
+    align-items: center;
+    margin-left:10px;
+  }
+
+  .blogCard {
+    margin-right: 0;
+    margin-bottom: 40px;
+    width:600px;
+  }
+  .rezervez {
+    width: 200px;
+    font-size: 18px;
+    display:block;
+  }
+
+  .blogTitle {
+    font-size: 30px;
+    line-height: 40px;
+    margin-right: 0;
+}
+
+
+}
+
+/* Pour mobiles */
+@media (max-width: 768px) {
+  .title {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .blogContainer {
+    display: flex;
+    justify-content: space-between;
+    margin:40px;
+  }
+
+  .rezervez {
+    width: 200px;
+    font-size: 18px;
+    display:block;
+  }
+
+  .sectionFive button{
+    font-size: 16px;
+    padding: 8px 16px;
+    margin-top:0;
+    margin-right:0;
+  }
+
+  .sectionFive h2{
+    text-transform: uppercase;
+    color: #4488c7;
+    font-weight: bold;
+    font-family: "AmpleSoft", sans-serif;
+    font-size: 27px;
+    margin-bottom: 33px;
+    margin:10px
+  }
+
+  .sectionFour .textQA h2{
+    text-transform: uppercase;
+    color: #a0cc98;
+    font-weight: bold;
+    font-family: "AmpleSoft", sans-serif;
+    font-size: 27px;
+    margin-bottom: 33px;
+  }
+
+  .sectionSix h2{
+    font-size: 27px;
+  color: #5f6f87;
+  font-weight: 500;
+  font-family: "AmpleSoft",sans-serif;
+  }
+
+  .sectionSix h3{
+    font-size: 27px;
+    color: #5f6f87;
+    font-weight: 500;
+    font-family: "AmpleSoftBold",sans-serif;
+    text-transform: uppercase;
+    font-weight:900;
+    margin-left: 0px;
+  
+  }
+  .sectionFour button, .sectionSix button {
+    font-size: 16px;
+    padding: 8px 16px;
+  }
+
+  .blogTitle {
+    font-size: 30px;
+    line-height: 40px;
+    margin-right:0;
+  }
+
+  .blogCard h3 {
+    font-size: 22px;
+  }
+
+  .blogCard p {
+    font-size: 16px;
+  }
+
+  #a1,#a2,#a3,#a4,#a5,#p1{
+    text-align: justify;
+    text-justify: auto;
+    margin-left:20px;
+    margin-right:20x;
+  }
+
+  .blogCard:nth-child(1) img{
+    height: 100px;
+    width: 100px;
+  }
+}
+
+/* Pour très petits écrans */
+@media (max-width: 480px) {
+  .title {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  #a1, #a2, #a3, #a4, #a5, #p1 {
+    text-align: justify;
+  }
+
+  .blogContainer {
+    display: flex;
+    justify-content: space-between;
+    margin:40px;
+  }
+
+  .rezervez {
+    width: 200px;
+    font-size: 18px;
+    display:block;
+  }
+
+  .sectionFive button{
+    font-size: 16px;
+    padding: 8px 16px;
+    margin-top:80px;
+    margin-right:0;
+  }
+
+  .sectionFive h2{
+    text-transform: uppercase;
+    color: #4488c7;
+    font-weight: bold;
+    font-family: "AmpleSoft", sans-serif;
+    font-size: 27px !important;
+    margin-bottom: 33px;
+    margin:10px
+  }
+
+  .blogCard {
+    margin-right: 0;
+    margin-bottom: 40px;
+    width: 330px;
+}
+
+
+
+  .sectionFour .textQA h2{
+    text-transform: uppercase;
+    color: #a0cc98;
+    font-weight: bold;
+    font-family: "AmpleSoft", sans-serif;
+    font-size: 27px;
+    margin-bottom: 33px;
+  }
+
+  .sectionSix h2{
+    font-size: 27px;
+  color: #5f6f87;
+  font-weight: 500;
+  font-family: "AmpleSoft",sans-serif;
+  }
+
+  .sectionSix h3{
+    font-size: 27px;
+    color: #5f6f87;
+    font-weight: 500;
+    font-family: "AmpleSoftBold",sans-serif;
+    text-transform: uppercase;
+    font-weight:900;
+    margin-left: 0px;
+  
+  }
+  .sectionFour button, .sectionSix button {
+    font-size: 16px;
+    padding: 8px 16px;
+    margin-top:50px;
+    width:300px
+  }
+
+  .blogTitle {
+    font-size: 30px;
+    line-height: 40px;
+    margin-right:0;
+  }
+
+  .blogCard h3 {
+    font-size: 22px;
+  }
+
+  .blogCard p {
+    font-size: 16px;
+  }
+
+  #a1, #a2, #a3, #a4, #a5, #p1 {
+    margin-left:0;
+    text-align: justify;
+    text-justify: auto;
+    margin-bottom: 20px;
+}
+
+  .blogCard:nth-child(1) img{
+    height: 100px;
+    width: 100px;
+  }
+  
+
+}
+
+@media (max-width: 420px) {
+.sectionFive button {
+  margin-right: 0px;
+  font-size: 22px;
+  text-transform: uppercase;
+  color: #ffffff;
+  font-weight: bold;
+  font-family: "Gotham";
+  width: 266px;
+  height: 46px;
+  border-radius: 20px;
+  background-color: #4488c7;
+  border: none;
+  margin-top:110px;
+}
+
+.sectionFour button, .sectionSix button {
+  font-size: 16px;
+  padding: 8px 16px;
+  margin-top: 80px;
+  width: 300px;
+}
+}
+
+@media (max-width: 820px) {
+  #a1, #a2, #a3, #a4, #a5, #p1 {
+    text-align: justify;
+    margin-left: 40px;
+    
+  }
+  .sectionFive button {
+    margin-right: 0px;
+    font-size: 22px;
+    text-transform: uppercase;
+    color: #ffffff;
+    font-weight: bold;
+    font-family: "Gotham";
+    width: 266px;
+    height: 46px;
+    border-radius: 20px;
+    background-color: #4488c7;
+    border: none;
+}
+.sectionFive h2 {
+  margin-right: 0px;
+  font-size: 48px;
+  color: #4488c7;
+  font-weight: 500;
+  font-family: "AmpleSoft", sans-serif;
+}
+
+
+}
+
+@media (max-width: 370px) {
+  .blogCard p {
+      font-size: 16px;
+      margin-left: 20px;
+      margin-right: 20px;
+  }
 }

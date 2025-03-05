@@ -1,13 +1,10 @@
 import React from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
-
-import FooterTest from "./Components/Footer";
-import "./fonts.css";
 import Slider from "./Components/slider/slider";
 import Statistics from "./Components/colibrisEnChiffres/Statistics";
 import LogoSlider from "./Components/Logos/LogoSlider";
@@ -18,12 +15,11 @@ import branding from "./assets/images/logo2.svg";
 import mob from "./assets/images/new app soon.png";
 import collecte from "./assets/images/imageC.jpg";
 import Error404 from "./404/404";
-
 import Contact from "./pages/contact/contact";
 import Apropos from "./pages/Apropos/Apropos";
 import ProfileCard from "./pages/ProfileCard/ProfileCard";
 import EditProfile from "./pages/EditProfile/EditProfile";
-import ChangePassword from "./pages/ChangePassword/ChangePassword"
+import ChangePassword from "./pages/ChangePassword/ChangePassword";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Cart from "./pages/Cart/Cart";
@@ -32,30 +28,34 @@ import BlogSection from "./pages/BlogSection/BlogSection";
 import Particulier from "./pages/Particulier/Particulier";
 import EventsPage from "./pages/EventPage/EventsPage";
 import CalendarPage from "./pages/CalendarPage/CalendarPage";
-
 import SignUp from "./pages/SignUp/SignUp";
 import EmailVerification from "./pages/EmailVerification/EmailVerification";
 import Login from "./pages/Login/Login";
 import ForgotPassword from "./pages/ForgetPassword/ForgetPassword";
 import VerifyCode from "./pages/VerifyCode/VerifyCode";
-
 import UserProfile from "./pages/UserProfile/UserProfile";
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const handleClick = () => {
     navigate("/404");
   };
 
+  const hideHeaderPaths = ["/profile", "/EditProfile", "/ChangePassword"];
+  const shouldHideHeader = hideHeaderPaths.includes(location.pathname);
+
   return (
     <div className="App">
-      <Header />
+      {!shouldHideHeader && <Header />}
 
       <Routes>
         <Route
           path="/"
           element={
             <>
+              {/* Section 1: Hero Section */}
               <div className="sectionOne">
                 <Slider />
                 <h2 className="title">
@@ -67,12 +67,18 @@ function App() {
                   RESERVEZ UNE COLLECTE
                 </button>
               </div>
+
+              {/* Section 2: Statistics */}
               <div className="sectionTwo">
                 <Statistics />
               </div>
+
+              {/* Section 3: Logo Slider */}
               <div className="sectionThree">
                 <LogoSlider />
               </div>
+
+              {/* Section 4: Comment ça marche */}
               <div className="fard">
                 <div className="sectionFour">
                   <div className="textQA">
@@ -84,22 +90,17 @@ function App() {
                       <span style={{ fontWeight: "bold" }}> colibris</span> vous
                       aide à s’engager envers l’environnement.
                     </p>
-                    <button onClick={handleClick}>
-                      découvrez notre process
-                    </button>
+                    <button onClick={handleClick}>découvrez notre process</button>
                   </div>
                   <img src={comment} alt="comment ça marche" />
                 </div>
+
+                {/* Section 5: Déchets Recyclables */}
                 <div className="sectionFive">
                   <img src={dechets} alt="déchets recy" />
                   <div className="textQA">
                     <h2>Mais, quels sont </h2>
-                    <h2
-                      style={{
-                        fontFamily: "AmpleSoftBold",
-                        marginBottom: "20px",
-                      }}
-                    >
+                    <h2 style={{ fontFamily: "AmpleSoftBold", marginBottom: "20px" }}>
                       LES DECHETS RECYCLABLES?
                     </h2>
                     <p id="a2">
@@ -113,6 +114,8 @@ function App() {
                     <button onClick={handleClick}>en savoir plus</button>
                   </div>
                 </div>
+
+                {/* Section 6: Enseignes Partenaires */}
                 <div className="sectionSix">
                   <div className="textQA">
                     <h2>S’engager en</h2>
@@ -125,21 +128,21 @@ function App() {
                       assurée et se fait lors de la collecte des déchets, bien
                       sûr.
                     </p>
-                    <button onClick={handleClick}>
-                      VISITEZ notre boutique
-                    </button>
+                    <button onClick={handleClick}>VISITEZ notre boutique</button>
                   </div>
                   <img src={enseignes} alt="enseignes" />
                 </div>
+
+                {/* Section 7: Blog */}
                 <div className="sectionSeven">
                   <h2 className="blogTitle">
                     Articles<span style={{ fontWeight: "bold" }}>Blog</span>
                   </h2>
                   <div className="blogContainer">
-                    <div id="c1" className="blogCard">
+                    <div className="blogCard">
                       <img src={branding} alt="blog1" />
-                      <h3 id="t1">Nouveau branding</h3>
-                      <p id="p1">
+                      <h3>Nouveau branding</h3>
+                      <p>
                         Pour plus de visibilité, de notoriété et de présence en
                         ligne et afin de consolider son image, la marque à
                         l’oiseau-mouche s’est offerte un rebranding bien étudié
@@ -150,7 +153,7 @@ function App() {
                     <div className="blogCard">
                       <img src={mob} alt="blog2" />
                       <h3>Bientôt, l’app mobile !</h3>
-                      <p id="a4">
+                      <p>
                         Soucieuse de la qualité de son service de collecte,
                         colibris passe au digital. Bientôt, la prise de rdv de
                         collecte, l’achat à la boutique en ligne, le suivi en
@@ -159,9 +162,9 @@ function App() {
                       <a href="#">Lire la suite...</a>
                     </div>
                     <div className="blogCard">
-                      <img src={collecte} alt="blog3" id="im" />
+                      <img src={collecte} alt="blog3" />
                       <h3>un jour de collecte</h3>
-                      <p id="a5">
+                      <p>
                         Embarquez avec Ala et Seif dans leur journée et leur
                         parcours de collecte porte à porte. Des ménages comme
                         des entreprises, l’engagement et le professionalisme de
@@ -175,6 +178,8 @@ function App() {
             </>
           }
         />
+
+        {/* Autres Routes */}
         <Route path="/404" element={<Error404 />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/Apropos" element={<Apropos />} />
@@ -184,17 +189,14 @@ function App() {
         <Route path="/blog" element={<BlogSection />} />
         <Route path="/particulier" element={<Particulier />} />
         <Route path="/calendar" element={<CalendarPage />} />
-        {/*auth system*/}
         <Route path="/signup" element={<SignUp />} />
         <Route path="/verifier" element={<EmailVerification />} />
         <Route path="/login" element={<Login />} />
         <Route path="/forget-password" element={<ForgotPassword />} />
         <Route path="/verify-code" element={<VerifyCode />} />
-        <Route path="/ProfileCard" element={<ProfileCard/>} />
-        <Route path="EditProfile" element={<EditProfile/>} />
-        <Route path="ChangePassword" element={<ChangePassword/>} />
-
-        {/*auth system*/}
+        <Route path="/ProfileCard" element={<ProfileCard />} />
+        <Route path="/EditProfile" element={<EditProfile />} />
+        <Route path="/ChangePassword" element={<ChangePassword />} />
         <Route path="/event" element={<EventsPage />} />
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/cart" element={<Cart />} />
