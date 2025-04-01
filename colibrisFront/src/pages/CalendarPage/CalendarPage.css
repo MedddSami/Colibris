@@ -17,6 +17,15 @@
   width: 100%;
 }
 
+.event-indicator {
+  background-color: #4caf50;
+  color: white;
+  padding: 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  text-align: center;
+}
+
 .calendar-page button:hover {
   background-color: #1b5e20;
 }

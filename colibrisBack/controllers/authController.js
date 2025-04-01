@@ -197,3 +197,92 @@ exports.verifyResetCode = async (req, res) => {
     res.status(500).send("Server error");
   }
 };
+
+exports.getUserProfile = async (req, res) => {
+  try {
+    // Get user ID from decoded JWT token (middleware should attach user to req)
+    const userId = req.user.id;
+
+    // Fetch user from the database
+    const user = await JWTUser.findById(userId).select("-password -resetCode");
+
+    if (!user) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+
+    res.json(user);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+};
+
+exports.updateProfile = async (req, res) => {
+  try {
+    // Get user ID from decoded JWT token (middleware should attach user to req)
+    const userId = req.user.id;
+
+    // Extract the fields that can be updated
+    const { name, number, location } = req.body;
+
+    // Validate input
+    if (name && !/^[a-zA-Z\s]+$/.test(name)) {
+      return res
+        .status(400)
+        .json({ msg: "Name must contain only letters and spaces" });
+    }
+
+    if (number && !/^\d{8}$/.test(number)) {
+      return res.status(400).json({ msg: "Number must be 8 digits" });
+    }
+
+    // Find user and update fields (prevent role, email, and password change)
+    const updatedUser = await JWTUser.findByIdAndUpdate(
+      userId,
+      { $set: { name, number, location } },
+      { new: true, runValidators: true, select: "-password -resetCode" } // Exclude sensitive fields
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+
+    res.json({ msg: "Profile updated successfully", user: updatedUser });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+};
+
+exports.changePassword = async (req, res) => {
+  const { actualPassword, newPassword, confirmNewPassword } = req.body;
+  const userId = req.user.id; // Get the authenticated user's ID from JWT
+
+  try {
+    const user = await JWTUser.findById(userId);
+    if (!user) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+
+    // ✅ Verify actual password
+    const isMatch = await bcrypt.compare(actualPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ msg: "Incorrect actual password" });
+    }
+
+    // ✅ Check if new passwords match
+    if (newPassword !== confirmNewPassword) {
+      return res.status(400).json({ msg: "New passwords do not match" });
+    }
+
+    // ✅ Hash new password & update
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    await user.save();
+
+    res.json({ msg: "Password updated successfully" });
+  } catch (err) {
+    console.error("Error changing password:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+};

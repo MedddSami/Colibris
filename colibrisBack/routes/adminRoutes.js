@@ -34,4 +34,9 @@ router.patch(
   adminController.acceptOrRefuseEntreprise
 );
 
+router.get(
+  "/available-collections",
+  authMiddleware,
+  adminController.getAllAvailableCollections
+);
 module.exports = router;

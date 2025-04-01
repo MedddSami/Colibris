@@ -90,7 +90,9 @@ function App() {
                       <span style={{ fontWeight: "bold" }}> colibris</span> vous
                       aide à s’engager envers l’environnement.
                     </p>
-                    <button onClick={handleClick}>découvrez notre process</button>
+                    <button onClick={handleClick}>
+                      découvrez notre process
+                    </button>
                   </div>
                   <img src={comment} alt="comment ça marche" />
                 </div>
@@ -100,7 +102,12 @@ function App() {
                   <img src={dechets} alt="déchets recy" />
                   <div className="textQA">
                     <h2>Mais, quels sont </h2>
-                    <h2 style={{ fontFamily: "AmpleSoftBold", marginBottom: "20px" }}>
+                    <h2
+                      style={{
+                        fontFamily: "AmpleSoftBold",
+                        marginBottom: "20px",
+                      }}
+                    >
                       LES DECHETS RECYCLABLES?
                     </h2>
                     <p id="a2">
@@ -128,7 +135,9 @@ function App() {
                       assurée et se fait lors de la collecte des déchets, bien
                       sûr.
                     </p>
-                    <button onClick={handleClick}>VISITEZ notre boutique</button>
+                    <button onClick={handleClick}>
+                      VISITEZ notre boutique
+                    </button>
                   </div>
                   <img src={enseignes} alt="enseignes" />
                 </div>
@@ -185,8 +194,8 @@ function App() {
         <Route path="/Apropos" element={<Apropos />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product-details" element={<ProductDetails />} />
-        <Route path="/blog-details" element={<BlogDetails />} />
-        <Route path="/blog" element={<BlogSection />} />
+        <Route path="/blog/:id" element={<BlogDetails />} />
+        <Route path="/blogs" element={<BlogSection />} />
         <Route path="/particulier" element={<Particulier />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/signup" element={<SignUp />} />

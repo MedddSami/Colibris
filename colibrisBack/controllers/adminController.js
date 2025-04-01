@@ -5,6 +5,7 @@ const Reservation = require("../models/reservation");
 const sendEmail = require("../utils/sendEmail");
 const Notification = require("../models/notification");
 const dotenv = require("dotenv");
+const moment = require("moment");
 
 dotenv.config();
 
@@ -35,6 +36,23 @@ exports.getUsersByRole = async (req, res) => {
   }
 };
 
+exports.getAllAvailableCollections = async (req, res) => {
+  try {
+    const collections = await Collection.find(); // Fetch all collections
+
+    // Convert MongoDB Date format to "DD/MM/YYYY"
+    const formattedCollections = collections.map((collection) => ({
+      ...collection._doc,
+      date: moment(collection.date).format("DD/MM/YYYY"),
+    }));
+
+    console.log("Formatted collections:", formattedCollections);
+    res.json(formattedCollections);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+};
 // get entreprise
 
 // Accept or refuse an "entreprise" registration
@@ -79,21 +97,14 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
   }
 };
 
-// Admin can choose location, date, time, and the maximum number of reservations
 exports.setCollectionDates = async (req, res) => {
-  const { location, date, time, maxCollections } = req.body;
+  const { location, date, time } = req.body;
 
   // Validate the required fields
-  if (!location || !date || !time || !maxCollections) {
+  if (!location || !date || !time) {
     return res
       .status(400)
       .json({ msg: "Location, date, time, and maxCollections are required." });
-  }
-
-  if (typeof maxCollections !== "number" || maxCollections <= 0) {
-    return res
-      .status(400)
-      .json({ msg: "Max collections must be a positive number." });
   }
 
   try {
@@ -101,7 +112,6 @@ exports.setCollectionDates = async (req, res) => {
       location,
       date,
       time,
-      maxCollections,
     });
 
     await newCollection.save();

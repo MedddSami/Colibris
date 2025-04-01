@@ -1,133 +1,114 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
-import "./CalendarPage.css";
 import moment from "moment";
-import SideBar from "../../Components/SideBar/SideBar";
+import axios from "axios";
+import "./CalendarPage.css";
+import { jwtDecode } from "jwt-decode";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function CalendarPage() {
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState([]);
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    startTime: "",
-    endTime: "",
-  });
+  const [formData, setFormData] = useState({ location: "", time: "" });
 
-  // Handle calendar date change
-  const onChange = (date) => {
-    setDate(date);
-    setSelectedEvent(null);
-  };
+  useEffect(() => {
+    const fetchCollections = async () => {
+      const token = localStorage.getItem("authToken");
+      const decoded_token = jwtDecode(token);
+      console.log("Decoded token:", decoded_token);
+      if (!token) return console.error("No token found!");
 
-  // Handle form input change
-  const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+      try {
+        const response = await axios.get(
+          "http://localhost:5001/admin/available-collections",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setEvents(response.data);
+      } catch (error) {
+        console.error("Error fetching collections:", error);
+      }
+    };
 
-  // Add or update an event
-  const handleAddEvent = () => {
-    if (selectedEvent) {
-      setEvents(
-        events.map((event) =>
-          event.id === selectedEvent.id
-            ? { ...selectedEvent, ...formData }
-            : event
-        )
-      );
-    } else {
-      setEvents([
-        ...events,
+    fetchCollections();
+  }, []);
+
+  const handleAddEvent = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return alert("Unauthorized");
+
+    const collectionData = {
+      location: formData.location,
+      date: moment(date).format("YYYY-MM-DD"),
+      time: formData.time,
+    };
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5001/admin/set-collection-dates",
+        collectionData,
         {
-          id: Date.now(),
-          date: moment(date).format("YYYY-MM-DD"),
-          ...formData,
-        },
-      ]);
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      toast.success("Collection added successfully 🎉");
+      setEvents([...events, response.data]);
+    } catch (error) {
+      console.error("Error adding collection:", error);
+      alert("Failed to add collection");
     }
-    setFormData({ title: "", description: "", startTime: "", endTime: "" });
-    setSelectedEvent(null);
-  };
-
-  // Edit an event
-  const handleEditEvent = (event) => {
-    setFormData(event);
-    setSelectedEvent(event);
-  };
-
-  // Delete an event
-  const handleDeleteEvent = (id) => {
-    setEvents(events.filter((event) => event.id !== id));
   };
 
   return (
-    <>
-      <div className="calendar-page">
-        <div className="calendar-section">
-          <h2>{moment(date).format("MMMM D, YYYY")}</h2>
-          <Calendar onChange={onChange} value={date} />
-        </div>
-        <div className="form-section">
-          <input
-            name="title"
-            placeholder="Title"
-            value={formData.title}
-            onChange={handleInputChange}
-          />
-          <input
-            name="description"
-            placeholder="Description"
-            value={formData.description}
-            onChange={handleInputChange}
-          />
-          <input
-            type="time"
-            name="startTime"
-            value={formData.startTime}
-            onChange={handleInputChange}
-          />
-          <input
-            type="time"
-            name="endTime"
-            value={formData.endTime}
-            onChange={handleInputChange}
-          />
-          <button onClick={handleAddEvent}>
-            {selectedEvent ? "Update Event" : "Add Event"}
-          </button>
-        </div>
-        <div className="events-section">
-          <h3>Events</h3>
-          {events
-            .filter((event) => event.date === moment(date).format("YYYY-MM-DD"))
-            .map((event) => (
-              <div key={event.id} className="event-card">
-                <h4>{event.title}</h4>
-                <p>{event.description}</p>
-                <p>
-                  Start: {event.startTime} - End: {event.endTime}
-                </p>
-                <div className="icon-container">
-                  <button
-                    onClick={() => handleEditEvent(event)}
-                    className="icon-button"
-                  >
-                    <i className="fas fa-edit"></i>
-                  </button>
-                  <button
-                    onClick={() => handleDeleteEvent(event.id)}
-                    className="icon-button"
-                  >
-                    <i className="fas fa-trash-alt"></i>
-                  </button>
-                </div>
+    <div className="calendar-page">
+      <div className="calendar-section">
+        <h2>{moment(date).format("MMMM D, YYYY")}</h2>
+        <Calendar
+          onChange={setDate}
+          value={date}
+          tileContent={({ date }) => {
+            const formattedDate = moment(date).format("YYYY-MM-DD");
+            const eventForDate = events.find(
+              (event) => event.date === formattedDate
+            );
+            return eventForDate ? (
+              <div className="event-indicator">
+                {eventForDate.location} - {eventForDate.time}
               </div>
-            ))}
-        </div>
+            ) : null;
+          }}
+        />
       </div>
-    </>
+      <div className="form-section">
+        <input
+          name="location"
+          placeholder="Location"
+          value={formData.location}
+          onChange={(e) =>
+            setFormData({ ...formData, location: e.target.value })
+          }
+        />
+        <input
+          type="time"
+          name="time"
+          value={formData.time}
+          onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+        />
+        <button onClick={handleAddEvent}>Add Collection</button>
+      </div>
+      <div className="events-section">
+        <h3>Available Collections</h3>
+        {events.map((event) => (
+          <div key={event._id} className="event-card">
+            <h4>{event.location}</h4>
+            <p>{event.time}</p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

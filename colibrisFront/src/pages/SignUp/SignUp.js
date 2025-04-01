@@ -135,13 +135,26 @@ const SignUp = () => {
     };
 
     try {
-      await signup(data, navigate);
-      setVerificationMessage(
-        "Vérification de l'email envoyée ! Veuillez vérifier votre boîte de réception."
-      );
+      const response = await fetch("http://localhost:5001/reg-auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        setVerificationMessage(
+          "Vérification de l'email envoyée ! Veuillez vérifier votre boîte de réception."
+        );
+        navigate("/login");
+      } else {
+        setVerificationMessage(result.msg || "Une erreur est survenue.");
+      }
     } catch (error) {
-      console.error("Sign up failed", error);
-      setVerificationMessage("Une erreur est survenue. Veuillez réessayer.");
+      console.error("Error:", error);
+      setVerificationMessage("Une erreur est survenue.");
     }
   };
 

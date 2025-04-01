@@ -4,25 +4,28 @@ const path = require("path");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+    cb(null, "uploads/"); // Ensures the destination uses forward slashes
   },
   filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
+    let fileName = `${Date.now()}-${file.originalname}`;
+    fileName = fileName.replace(/\\/g, "/"); // Replace any backslashes
+    cb(null, fileName);
   },
 });
 
 const upload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
-    const fileTypes = /jpeg|jpg|png/;
+    const fileTypes = /jpeg|jpg|png|gif|webp/; // Added GIF & WebP support
     const extname = fileTypes.test(
       path.extname(file.originalname).toLowerCase()
     );
     const mimetype = fileTypes.test(file.mimetype);
+
     if (mimetype && extname) {
       return cb(null, true);
     } else {
-      cb("Error: Images Only!");
+      cb("Error: Only images (JPG, JPEG, PNG, GIF, WEBP) are allowed!");
     }
   },
 });
@@ -47,7 +50,7 @@ const createBlog = async (req, res) => {
     const blog = new Blog({
       title: req.body.title,
       cont: req.body.cont,
-      image: req.file.path,
+      image: req.file.path.replace(/\\/g, "/"),
     });
 
     // Save the blog to the database

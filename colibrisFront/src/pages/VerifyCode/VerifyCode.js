@@ -20,11 +20,27 @@ const VerifyCode = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
-      await verifyResetCode({ email, resetCode: code, newPassword }, navigate);
+      const response = await fetch(
+        "http://localhost:5001/reg-auth/verify-reset-code",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, resetCode: code, newPassword }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.msg || "Invalid reset code");
+      }
+
+      alert("Password reset successfully");
+      navigate("/login");
     } catch (error) {
       console.error("Verification failed:", error);
+      alert(error.message);
     }
   };
 

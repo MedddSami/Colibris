@@ -67,7 +67,15 @@
 .submenu a:hover {
   background-color: #f0f0f0;
 }
-
+.logout-btn {
+  color: #000;
+  text-align: left;
+  font-weight: 600;
+  background-color: white;
+}
+.logout-btn:hover {
+  text-decoration: underline;
+}
 /* Menu Toggle */
 .menu-toggle {
   display: none;

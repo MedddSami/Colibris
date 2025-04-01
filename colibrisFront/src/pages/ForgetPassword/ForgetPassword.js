@@ -12,29 +12,45 @@ const ForgotPassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await forgetPassword(email, navigate);
-      //navigate("/verify-code");
+      const response = await fetch(
+        "http://localhost:5001/reg-auth/send-reset-code",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.msg || "Something went wrong");
+      }
+
+      alert("Reset code sent to your email");
+      navigate("/verify-code");
     } catch (error) {
       console.error("Failed to send reset code:", error);
+      alert(error.message);
     }
   };
 
   return (
     <div className="container">
       <div className="left-section">
-              <div className="logo-container">
-                <img src={logo1} alt="Logo" className="logo" />
-              </div>
-              <div className="text-container">
-                <h2>Rejoignez la communauté</h2>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-                  sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
-                  elit. Donec sollicitudin.
-                </p>
-              </div>
-            </div>
+        <div className="logo-container">
+          <img src={logo1} alt="Logo" className="logo" />
+        </div>
+        <div className="text-container">
+          <h2>Rejoignez la communauté</h2>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
+            sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
+            elit. Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur
+            adipiscing elit. Donec sollicitudin.
+          </p>
+        </div>
+      </div>
       <div className="right-section">
         <h2>Mot de passe oublié ?</h2>
         <p>
@@ -55,7 +71,9 @@ const ForgotPassword = () => {
               required
             />
           </div>
-          <button type="submit">Envoyer le code de réinitialisation</button>
+          <button className="button" type="submit">
+            Envoyer le code de réinitialisation
+          </button>
         </form>
         <div className="reset-link">
           <p>Code de réinitialisation non envoyé ?</p>
@@ -67,4 +85,3 @@ const ForgotPassword = () => {
 };
 
 export default ForgotPassword;
-
