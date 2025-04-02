@@ -9,7 +9,7 @@ router.get("/", blogController.readAllBlogs);
 
 router.get("/:id", blogController.readBlogById);
 
-router.patch("/:id", authMiddleware, blogController.updateBlogById);
+router.put("/:id", authMiddleware, blogController.updateBlogById);
 
 router.delete("/:id", authMiddleware, blogController.deleteBlogById);
 

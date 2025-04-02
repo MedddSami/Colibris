@@ -6,13 +6,13 @@ const sendEmail = require("../utils/sendEmail");
 const Notification = require("../models/notification");
 const dotenv = require("dotenv");
 const moment = require("moment");
+const jwtUser = require("../models/jwtUser");
 
 dotenv.config();
 
 // get users by role
 exports.getUsersByRole = async (req, res) => {
   try {
-    // Extract status from query parameters
     const { role } = req.query;
 
     if (!role) {
@@ -67,25 +67,42 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
         .json({ message: "Status and email are required." });
     }
 
+    // Find the entreprise by email
+    const entreprise = await jwtUser.findOne({ email, role: "entreprise" });
+
+    if (!entreprise) {
+      return res.status(404).json({ message: "Entreprise not found." });
+    }
+
+    // Update the status in the database
+    entreprise.status = status;
+    await entreprise.save(); // Save the updated status
+
     if (status === "accepted") {
-      // Send email to the user with the connection link
-      const RegistraionUrl = process.env.RegistrationUrl;
-      console.log(RegistraionUrl);
+      // Send email with registration link
+      const RegistrationUrl = process.env.RegistrationUrl;
       const subject = "Registration Accepted";
-      const message = `Dear ${email},\n\n Congratulations! Your registration has been accepted. Please use the following link to log in: ${RegistraionUrl}`;
+      const message = `Dear ${email},\n\n Congratulations! Your registration has been accepted. Please use the following link to log in: ${RegistrationUrl}`;
       sendEmail(email, subject, message);
 
       return res
         .status(200)
-        .json({ message: "Entreprise registration accepted and email sent." });
+        .json({
+          message:
+            "Entreprise registration accepted, status updated, and email sent.",
+        });
     } else if (status === "refused") {
-      // Send an email refusing their connection
+      // Send refusal email
       const subject = "Registration Refused";
       const message = `Dear ${email},\n\n We regret to inform you that your registration has been refused. Please contact support for further details.`;
       sendEmail(email, subject, message);
+
       return res
         .status(200)
-        .json({ message: "Entreprise registration refused and email sent." });
+        .json({
+          message:
+            "Entreprise registration refused, status updated, and email sent.",
+        });
     } else {
       return res
         .status(400)
@@ -139,6 +156,45 @@ exports.getUsersByReservationDate = async (req, res) => {
     }
 
     res.json(reservations);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+};
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await jwtUser
+      .find({
+        $or: [
+          { role: "particulier" },
+          { role: "entreprise", status: "accepted" },
+        ],
+      })
+      .select("-password");
+
+    if (!users.length) {
+      return res.status(404).json({ msg: "No users found" });
+    }
+
+    res.json(users);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+};
+
+exports.getEnterprises = async (req, res) => {
+  try {
+    const users = await jwtUser
+      .find({ role: "entreprise", status: "pending" })
+      .select("-password");
+
+    if (!users.length) {
+      return res.status(404).json({ msg: "No users found" });
+    }
+
+    res.json(users);
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server error");

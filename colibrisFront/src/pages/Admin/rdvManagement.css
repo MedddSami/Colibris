@@ -1,0 +1,99 @@
+.rdv-container {
+  padding: 20px;
+}
+
+.section {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  /*  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); */
+}
+
+.section h3 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.icon {
+  margin-right: 10px;
+}
+
+.planning-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.date-input,
+.number-input {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.rdv-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.rdv-table th,
+.rdv-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+.rdv-table th {
+  background-color: #f4f4f4;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.add-btn,
+.notification-btn,
+.accept-btn,
+.report-btn,
+.reject-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.add-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.notification-btn {
+  background-color: #2196f3;
+  color: white;
+}
+
+.accept-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.report-btn {
+  background-color: #ffc107;
+  color: black;
+}
+
+.reject-btn {
+  background-color: #f44336;
+  color: white;
+}
+
+.button:hover {
+  opacity: 0.9;
+}

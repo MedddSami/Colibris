@@ -1,67 +1,32 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Card from "../Components/Card";
 import Filter from "../Components/Filter";
-import image from "../assets/images/Slide3.png";
-import article from "../assets/images/article.jpg";
+import { getArticles } from "../Api/articles"; // Import API function
+
+const BACKEND_URL = "http://localhost:5001"; // Backend URL
 
 const Shop = () => {
-  // Example product data array
-  const products = [
-    {
-      id: 1,
-      name: "Product 1",
-      description: "Description of Product 1",
-      price: 9.99,
-      points: 50,
-      image: article,
-    },
-    {
-      id: 2,
-      name: "Product 2",
-      description: "Description of Product 2",
-      price: 19.99,
-      points: 30,
-      image: article,
-    },
-    {
-      id: 3,
-      name: "Product 3",
-      description: "Description of Product 1",
-      price: 9.99,
-      points: 50,
-      image: article,
-    },
-    {
-      id: 4,
-      name: "Product 4",
-      description: "Description of Product 2",
-      price: 19.99,
-      points: 30,
-      image: article,
-    },
+  const [products, setProducts] = useState([]);
 
-    // Add more products as needed
-  ];
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getArticles();
+        setProducts(data); // Store products in state
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   return (
     <>
-
-      <h1
-        style={{
-          textAlign: "center",
-          margin: "50px",
-          color: "#39A848",
-        }}
-      >
+      <h1 style={{ textAlign: "center", margin: "50px", color: "#39A848" }}>
         Nos Produits
       </h1>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-        }}
-      >
+      <div style={{ display: "flex", alignItems: "flex-start" }}>
         <Filter />
         <div
           style={{
@@ -76,16 +41,26 @@ const Shop = () => {
           }}
         >
           {/* Render Cards dynamically with product data */}
-          {products.map((product) => (
-            <Card
-              key={product.id}
-              name={product.name}
-              description={product.description}
-              price={product.price}
-              points={product.points}
-              image={product.image}
-            />
-          ))}
+          {products.length > 0 ? (
+            products.map((product) => (
+              <Card
+                key={product._id}
+                _id={product._id} // Pass _id to Card
+                name={product.nom}
+                description={product.description}
+                price={product.prix}
+                image={
+                  product.photo
+                    ? `${BACKEND_URL}${product.photo}`
+                    : "/default-image.jpg"
+                }
+              />
+            ))
+          ) : (
+            <p style={{ textAlign: "center", color: "gray" }}>
+              Aucun produit disponible.
+            </p>
+          )}
         </div>
       </div>
     </>

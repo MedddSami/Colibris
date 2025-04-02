@@ -1,22 +1,47 @@
 const Article = require("../models/Article.js");
+const multer = require("multer");
+const path = require("path");
 
-// Function to create a new article
+// Configure multer for file storage
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/"); // Store images in "uploads" folder
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  },
+});
+
+const upload = multer({ storage });
+
 exports.createArticle = async (req, res) => {
   try {
-    const role = req.user?.role;
-
-    // Check if the user is an admin
-    if (role !== "admin") {
+    if (req.user?.role !== "admin") {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
-    const article = new Article(req.body);
+
+    const { nom, type, description, quantite, prix, points, plateforme, code } =
+      req.body;
+    const photo = req.file ? `/uploads/${req.file.filename}` : null; // Only add if a file is uploaded
+
+    const article = new Article({
+      nom,
+      type,
+      description,
+      quantite,
+      prix,
+      points,
+      plateforme,
+      code,
+      ...(photo && { photo }),
+    });
+
     await article.save();
     res.status(201).json({ message: "Article created successfully", article });
   } catch (error) {
-    res.status(400).json({
-      message: "Error creating article",
-      error: error.message,
-    });
+    res
+      .status(400)
+      .json({ message: "Error creating article", error: error.message });
   }
 };
 

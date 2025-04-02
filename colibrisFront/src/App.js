@@ -34,6 +34,7 @@ import Login from "./pages/Login/Login";
 import ForgotPassword from "./pages/ForgetPassword/ForgetPassword";
 import VerifyCode from "./pages/VerifyCode/VerifyCode";
 import UserProfile from "./pages/UserProfile/UserProfile";
+import Admin from "./pages/Admin/admin";
 
 function App() {
   const navigate = useNavigate();
@@ -193,7 +194,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/Apropos" element={<Apropos />} />
         <Route path="/shop" element={<Shop />} />
-        <Route path="/product-details" element={<ProductDetails />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/blog/:id" element={<BlogDetails />} />
         <Route path="/blogs" element={<BlogSection />} />
         <Route path="/particulier" element={<Particulier />} />
@@ -209,6 +210,7 @@ function App() {
         <Route path="/event" element={<EventsPage />} />
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
 
       <ToastContainer

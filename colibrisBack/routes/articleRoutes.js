@@ -2,8 +2,17 @@ const express = require("express");
 const router = express.Router();
 const articleController = require("../controllers/articleController.js");
 const authMiddleware = require("../middleware/authMiddleware");
+const multer = require("multer");
 
-router.post("/", authMiddleware, articleController.createArticle);
+const upload = multer({
+  dest: "uploads/",
+});
+router.post(
+  "/",
+  authMiddleware,
+  upload.single("photo"),
+  articleController.createArticle
+);
 
 router.delete("/:id", authMiddleware, articleController.deleteArticleById);
 

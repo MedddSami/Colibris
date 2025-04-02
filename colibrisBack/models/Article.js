@@ -6,6 +6,7 @@ const articleSchema = new mongoose.Schema({
   description: { type: String, required: true },
   prix: { type: Number, required: true },
   points: { type: Number, required: true },
+  photo: { type: String, required: true },
 });
 
 const Article = mongoose.model("Article", articleSchema);

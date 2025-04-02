@@ -28,7 +28,7 @@ router.patch(
 );
 
 // Route to refuse of accept an entreprise request
-router.patch(
+router.put(
   "/accept-or-refuse",
   authMiddleware,
   adminController.acceptOrRefuseEntreprise
@@ -39,4 +39,8 @@ router.get(
   authMiddleware,
   adminController.getAllAvailableCollections
 );
+
+router.get("/all-users", authMiddleware, adminController.getAllUsers);
+router.get("/enterprises", authMiddleware, adminController.getEnterprises);
+
 module.exports = router;

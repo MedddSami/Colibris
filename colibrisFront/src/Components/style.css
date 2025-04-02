@@ -8,6 +8,55 @@
   margin: 20px;
 }
 
+.card-container {
+  width: 250px; /* Card width */
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  padding: 15px;
+  margin: 10px;
+}
+
+.image-container {
+  display: block;
+  width: 100%;
+}
+
+.image-card {
+  width: 100%; /* Ensure the image takes up full width */
+  height: 50px; /* Adjusted height */
+  object-fit: contain; /* Ensures the image is scaled properly without cropping */
+  border-radius: 8px;
+  margin-bottom: 10px; /* Adds some space below the image */
+}
+
+.name {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.product-points {
+  font-size: 1rem;
+  margin: 10px 0;
+}
+
+.add-cart-button {
+  background-color: #39a848;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.add-cart-button:hover {
+  background-color: #338a3f;
+}
 .logo img {
   max-height: 40px;
 }
@@ -151,6 +200,55 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transition: left 0.3s ease-in-out;
     z-index: 9999;
+  }
+
+  .card-container {
+    width: 250px; /* Card width */
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    padding: 15px;
+    margin: 10px;
+  }
+
+  .image-container {
+    display: block;
+    width: 100%;
+  }
+
+  .image-card {
+    width: 100%;
+    height: 200px; /* Fixed height for images */
+    object-fit: cover; /* Ensures the image fits within the box without distorting */
+    border-radius: 8px;
+  }
+
+  .name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .product-points {
+    font-size: 1rem;
+    margin: 10px 0;
+  }
+
+  .add-cart-button {
+    background-color: #39a848;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .add-cart-button:hover {
+    background-color: #338a3f;
   }
 
   .nav-open {

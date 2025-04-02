@@ -1,0 +1,63 @@
+.company-container {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.company-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-icon {
+  margin-right: 10px;
+}
+
+.company-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.company-table th,
+.company-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+.company-table th {
+  background-color: #f4f4f4;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.accept-btn,
+.reject-btn {
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.accept-btn:hover {
+  background-color: #e6ffe6;
+  color: #006600;
+}
+
+.reject-btn:hover {
+  background-color: #ffe6e6;
+  color: #cc0000;
+}
+
+.no-requests {
+  text-align: center;
+  color: #888;
+  padding: 20px;
+}
