@@ -38,7 +38,6 @@ app.use(passport.session());
 connectDB();
 connectOauthDB();
 
-// Routes
 app.use("/reg-auth", authRoutes);
 app.use("/auth", oauthRoutes);
 app.use("/", userRoutes);

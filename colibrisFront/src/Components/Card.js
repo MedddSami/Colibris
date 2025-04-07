@@ -34,12 +34,12 @@ import React from "react";
 import "./style.css";
 import { Link } from "react-router-dom";
 
-const BACKEND_URL = "http://localhost:5001"; // Adjust according to your backend
+const BACKEND_URL = "http://localhost:5001";
 
 const Card = ({ _id, name, description, price, points, image }) => {
   // Function to add item to cart
   const handleAddToCart = async () => {
-    const authToken = localStorage.getItem("authToken"); // Retrieve user token
+    const authToken = localStorage.getItem("authToken");
     if (!authToken) {
       alert("You must be logged in to add items to the cart.");
       return;
@@ -50,11 +50,11 @@ const Card = ({ _id, name, description, price, points, image }) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${authToken}`, // Send token for authentication
+          Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({
           articleId: _id,
-          quantity: 1, // Default to 1 when adding a product
+          quantity: 1,
         }),
       });
 
