@@ -37,11 +37,14 @@ exports.register = async (req, res) => {
   }
 
   try {
-    let user = await JWTUser.findOne({ email });
-    if (user) {
+    let emailUser = await JWTUser.findOne({ email });
+    if (emailUser) {
       return res.status(400).json({ msg: "Email already exists" });
     }
-
+    let numberUser = await JWTUser.findOne({ number });
+    if (numberUser) {
+      return res.status(400).json({ msg: "Phone number already exists" });
+    }
     // Hash the password before saving to DB
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -103,36 +106,46 @@ exports.verifyEmail = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body; // "email" here could be either an email or a number
 
   try {
-    const user = await JWTUser.findOne({ email });
+    let user;
+
+    // Check if input is an email or a phone number
+    if (validator.isEmail(email)) {
+      user = await JWTUser.findOne({ email });
+    } else if (/^\d{8}$/.test(email)) {
+      user = await JWTUser.findOne({ number: email });
+    } else {
+      return res
+        .status(400)
+        .json({ msg: "Invalid email or phone number format" });
+    }
+
     if (!user) {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
     // Check if email is verified
-    if (!user.isVerified && user.role == "particulier") {
+    if (!user.isVerified && user.role === "particulier") {
       return res
         .status(400)
         .json({ msg: "Please verify your email before logging in" });
     }
+
     if (user.role === "entreprise" && user.status === "pending") {
       return res.status(400).json({ msg: "Waiting for the admin acceptance" });
     }
-    // Compare the entered password with the hashed password
-    console.log(user.password);
+
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
-    // Create payload for JWT
     const payload = {
       user: { id: user.id, location: user.location, role: user.role },
     };
 
-    // Generate JWT token
     jwt.sign(
       payload,
       process.env.JWT_SECRET,

@@ -1,0 +1,87 @@
+/* Overall container styling */
+.payment-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f4f7fc;
+  padding: 20px;
+}
+
+/* Wrapper for the payment form */
+.payment-wrapper {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  width: 80%;
+  max-width: 500px;
+}
+
+/* Header styling */
+.payment-header {
+  margin-bottom: 30px;
+}
+
+.payment-header h1 {
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.payment-header p {
+  font-size: 16px;
+  color: #777;
+}
+
+/* Styling for the payment form */
+.payment-form {
+  display: flex;
+  flex-direction: column;
+}
+/* Updated button styling with green color */
+.submit-button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+  width: 100px;
+}
+
+.submit-button:hover {
+  background-color: #218838;
+}
+.cash-message {
+  text-align: center;
+  margin: 25px 0;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+}
+
+.cash-message p {
+  color: #28a745;
+  font-weight: 500;
+  margin: 0;
+}
+.back-button {
+  background: none;
+  border: none;
+  color: #6c757d;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 10px 0;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.3s ease;
+}
+
+.back-button:hover {
+  color: #28a745;
+}

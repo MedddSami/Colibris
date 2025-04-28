@@ -3,12 +3,12 @@ const mongoose = require("mongoose");
 const reservationSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "JWTUser",
+    ref: "JWTUser", // Assuming "JWTUser" is the model for user
     required: true,
   },
   collection: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Collection",
+    ref: "Collection", // Assuming "Collection" is the model for collections
     required: true,
   },
   reservationDate: { type: Date, default: Date.now },

@@ -120,9 +120,10 @@ const Login = () => {
 };
 
 export default Login;*/
+
 import React, { useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
-import axios from "axios"; // Import axios
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Login.css";
 
@@ -147,52 +148,6 @@ const Login = () => {
   const validateForm = () => {
     return formData.email && formData.password;
   };
-
-  /*const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      console.error("Please fill in all fields.");
-      return;
-    }
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5001/reg-auth/login",
-        {
-          email: formData.email,
-          password: formData.password,
-        }
-      );
-
-      console.log("Login Response:", response.data);
-
-      if (response.data.token) {
-        localStorage.setItem("authToken", response.data.token);
-
-        // Decode JWT to get user info (optional)
-        const tokenPayload = JSON.parse(
-          atob(response.data.token.split(".")[1])
-        );
-        const userRole = tokenPayload.user.role;
-
-        if (userRole === "particulier") {
-          navigate("/dashboard-particulier");
-        } else if (userRole === "entreprise") {
-          navigate("/dashboard-entreprise");
-        } else {
-          navigate("/dashboard");
-        }
-      } else {
-        console.error("Login failed: No token received");
-      }
-    } catch (error) {
-      console.error(
-        "Login error:",
-        error.response ? error.response.data : error.message
-      );
-    }
-  };*/
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -224,13 +179,19 @@ const Login = () => {
           atob(response.data.token.split(".")[1])
         );
         const userRole = tokenPayload.user.role;
+        //user navigate the the home
 
+        // if we want the user to navigate to dashboard
         if (userRole === "particulier") {
-          navigate("/dashboard-particulier");
+          navigate("/");
+
+          //navigate("/dashboard-particulier");
         } else if (userRole === "entreprise") {
-          navigate("/dashboard-entreprise");
+          navigate("/");
+
+          //navigate("/dashboard-entreprise");
         } else {
-          navigate("/dashboard");
+          navigate("/admin");
         }
       } else {
         console.error("Login failed: No token received");
@@ -264,7 +225,7 @@ const Login = () => {
           <div className="input-container">
             <FaEnvelope className="icon" />
             <input
-              type="email"
+              //type="email"
               name="email"
               placeholder="Adresse e-mail"
               value={formData.email}

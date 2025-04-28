@@ -1,163 +1,18 @@
-/*import React, { useState, useEffect } from "react";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import axios from "axios";
-import moment from "moment";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import "./Particulier.css";
-import { jwtDecode } from "jwt-decode";
-
-function Particulier() {
-  const [events, setEvents] = useState([]);
-
-  useEffect(() => {
-    const fetchCollections = async () => {
-      const token = localStorage.getItem("authToken");
-
-      try {
-        const response = await axios.get(
-          "http://localhost:5001/available-collections",
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        const formattedEvents = response.data
-          .map((event) => {
-            const fullDateString = `${event.date} ${event.time}`;
-            const parsedDate = moment(fullDateString, "DD/MM/YYYY hh:mm A");
-
-            if (!parsedDate.isValid()) {
-              console.error(
-                `Invalid date-time format for event: ${event.date} ${event.time}`
-              );
-              return {};
-            }
-
-            const formattedTime = parsedDate.format("hh:mm A");
-
-            return {
-              id: event._id,
-              title: `Collection at ${formattedTime}`,
-              start: parsedDate.toISOString(),
-              end: parsedDate.toISOString(),
-              description: `Collection in ${event.location}`,
-              booked: false,
-            };
-          })
-          .filter((event) => Object.keys(event).length > 0);
-
-        setEvents(formattedEvents);
-      } catch (error) {
-        console.error("Error fetching collections:", error);
-      }
-    };
-
-    fetchCollections();
-  }, []);
-
-  const handleBookClick = async (event) => {
-    const token = localStorage.getItem("authToken");
-    let userId = localStorage.getItem("userId");
-
-    if (!userId && token) {
-      try {
-        const decodedToken = jwtDecode(token);
-        userId = decodedToken.user.id;
-        localStorage.setItem("userId", userId);
-      } catch (error) {
-        console.error("Error decoding token:", error);
-        toast.error("Invalid token, please log in again.");
-        return;
-      }
-    }
-
-    if (!userId) {
-      toast.error("User not authenticated!");
-      return;
-    }
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5001/book-collection",
-        { collectionId: event.id, userId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      toast.success(response.data.msg);
-
-      setEvents((prevEvents) =>
-        prevEvents.map((ev) =>
-          ev.id === event.id
-            ? { ...ev, booked: true, backgroundColor: "gray" }
-            : ev
-        )
-      );
-    } catch (error) {
-      console.error("Booking error:", error.response?.data || error.message);
-      toast.error(error.response?.data?.msg || "Booking failed");
-    }
-  };
-
-  const CustomEventContent = (arg) => {
-    const { event } = arg;
-
-    return (
-      <div style={{ textAlign: "center" }}>
-        <div>{event.title}</div>
-        {!event.extendedProps.booked ? (
-          <button
-            style={{
-              marginTop: "5px",
-              backgroundColor: "#218838",
-              color: "white",
-              border: "none",
-              cursor: "pointer",
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleBookClick(event);
-            }}
-          >
-            Book
-          </button>
-        ) : (
-          <span style={{ color: "green", fontWeight: "bold" }}>Booked</span>
-        )}
-      </div>
-    );
-  };
-
-  return (
-    <div className="calendar-container">
-      <FullCalendar
-        plugins={[dayGridPlugin, interactionPlugin]}
-        initialView="dayGridMonth"
-        events={events}
-        locale="fr"
-        displayEventTime={false}
-        eventContent={CustomEventContent}
-      />
-      <ToastContainer />
-    </div>
-  );
-}
-
-export default Particulier;*/
-
 import React, { useState, useEffect } from "react";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import axios from "axios";
-import moment from "moment";
-import { ToastContainer, toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import Calendar from "../../Components/Calendar/Calendar";
+import BookingHistory from "../../Components/BookingHistory/BookingHistory";
+import ConfirmationDialog from "../../Components/ConfirmationDialog/ConfirmationDialog";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import axios from "axios";
 import "./Particulier.css";
-import { jwtDecode } from "jwt-decode";
 
 function Particulier() {
-  const [events, setEvents] = useState([]);
+  const navigate = useNavigate();
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [availableSpots, setAvailableSpots] = useState({});
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -165,127 +20,71 @@ function Particulier() {
 
       try {
         const response = await axios.get(
-          "http://localhost:5001/available-collections",
+          "http://localhost:5001/admin/available-collections",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
-        const formattedEvents = response.data
-          .map((event) => {
-            const fullDateString = `${event.date} ${event.time}`;
-            const parsedDate = moment(fullDateString, "DD/MM/YYYY hh:mm A");
-
-            if (!parsedDate.isValid()) {
-              console.error(
-                `Invalid date-time format for event: ${event.date} ${event.time}`
-              );
-              return {};
-            }
-
-            return {
-              id: event._id,
-              title: `Collection at ${parsedDate.format("hh:mm A")}`,
-              start: parsedDate.toISOString(),
-              end: parsedDate.toISOString(),
-              description: `Collection in ${event.location}`,
-              booked: event.booked, // Persist booked status
-              backgroundColor: event.booked ? "gray" : "", // Mark booked events
-            };
-          })
-          .filter((event) => Object.keys(event).length > 0);
-
-        setEvents(formattedEvents);
+        const spotsByDate = {};
+        response.data.forEach((event) => {
+          spotsByDate[event.date] = {
+            maxCollection: event.maxCollection,
+            id: event._id,
+          };
+        });
+        setAvailableSpots(spotsByDate);
       } catch (error) {
-        console.error("Error fetching collections:", error);
+        console.error("Erreur lors du chargement des collectes :", error);
+        toast.error("Échec du chargement des dates disponibles");
       }
     };
 
     fetchCollections();
   }, []);
 
-  const handleBookClick = async (event) => {
-    const token = localStorage.getItem("authToken");
-    let userId = localStorage.getItem("userId");
-
-    if (!userId && token) {
-      try {
-        const decodedToken = jwtDecode(token);
-        userId = decodedToken.user.id;
-        localStorage.setItem("userId", userId);
-      } catch (error) {
-        console.error("Error decoding token:", error);
-        toast.error("Invalid token, please log in again.");
-        return;
-      }
-    }
-
-    if (!userId) {
-      toast.error("User not authenticated!");
-      return;
-    }
-
-    try {
-      const response = await axios.post(
-        "http://localhost:5001/book-collection",
-        { collectionId: event.id, userId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      toast.success(response.data.msg);
-
-      // Update event state to mark it as booked
-      setEvents((prevEvents) =>
-        prevEvents.map((ev) =>
-          ev.id === event.id
-            ? { ...ev, booked: true, backgroundColor: "gray" }
-            : ev
-        )
-      );
-    } catch (error) {
-      console.error("Booking error:", error.response?.data || error.message);
-      toast.error(error.response?.data?.msg || "Booking failed");
-    }
+  const handleDateSelect = (date, collectionId) => {
+    setSelectedBooking({ date, collectionId });
+    setShowConfirmation(true);
   };
 
-  const CustomEventContent = (arg) => {
-    const { event } = arg;
+  const handleConfirmBooking = async () => {
+    navigate("/payment", {
+      state: {
+        date: selectedBooking.date,
+        collectionId: selectedBooking.collectionId,
+      },
+    });
+  };
 
-    return (
-      <div style={{ textAlign: "center" }}>
-        <div>{event.title}</div>
-        {event.extendedProps.booked ? (
-          <span style={{ color: "green", fontWeight: "bold" }}>Booked</span>
-        ) : (
-          <button
-            style={{
-              marginTop: "5px",
-              backgroundColor: "#218838",
-              color: "white",
-              border: "none",
-              cursor: "pointer",
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleBookClick(event);
-            }}
-          >
-            Book
-          </button>
-        )}
-      </div>
-    );
+  const handleCancelBooking = () => {
+    setShowConfirmation(false);
+    setSelectedBooking(null);
   };
 
   return (
-    <div className="calendar-container">
-      <FullCalendar
-        plugins={[dayGridPlugin, interactionPlugin]}
-        initialView="dayGridMonth"
-        events={events}
-        locale="fr"
-        displayEventTime={false}
-        eventContent={CustomEventContent}
-      />
-      <ToastContainer />
+    <div>
+      <div className="content-wrapper">
+        <header className="page-header">
+          <h1 className="page-title">Réservez votre collecte</h1>
+          <p>Sélectionnez une date disponible pour votre collecte de déchets</p>
+        </header>
+
+        <div className="grid-container">
+          <Calendar
+            onDateSelect={handleDateSelect}
+            availableSpots={availableSpots}
+          />
+          <BookingHistory />
+        </div>
+      </div>
+
+      {showConfirmation && selectedBooking && (
+        <ConfirmationDialog
+          date={selectedBooking.date}
+          collectionId={selectedBooking.collectionId}
+          onConfirm={handleConfirmBooking}
+          onCancel={handleCancelBooking}
+        />
+      )}
     </div>
   );
 }

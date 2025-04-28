@@ -29,6 +29,7 @@ const jwtUserSchema = new mongoose.Schema({
   number: {
     type: String,
     required: true,
+    unique: true,
     match: [/^\d{8}$/, "Number must be 8 digits"], // Ensure the number is exactly 8 digits
   },
   password: {

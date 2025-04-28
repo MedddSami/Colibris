@@ -12,13 +12,14 @@ function CalendarPage() {
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState([]);
   const [formData, setFormData] = useState({ location: "", time: "" });
+  const [userCollections, setUserCollections] = useState([]);
 
   useEffect(() => {
     const fetchCollections = async () => {
       const token = localStorage.getItem("authToken");
+      if (!token) return console.error("No token found!");
       const decoded_token = jwtDecode(token);
       console.log("Decoded token:", decoded_token);
-      if (!token) return console.error("No token found!");
 
       try {
         const response = await axios.get(
@@ -33,7 +34,24 @@ function CalendarPage() {
       }
     };
 
+    const fetchUserCollections = async () => {
+      const token = localStorage.getItem("authToken");
+      if (!token) return;
+      try {
+        const response = await axios.get(
+          "http://localhost:5001/user/my-collections",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setUserCollections(response.data);
+      } catch (error) {
+        console.error("Error fetching user collections:", error);
+      }
+    };
+
     fetchCollections();
+    fetchUserCollections();
   }, []);
 
   const handleAddEvent = async () => {
@@ -82,6 +100,7 @@ function CalendarPage() {
           }}
         />
       </div>
+
       <div className="form-section">
         <input
           name="location"
@@ -99,14 +118,33 @@ function CalendarPage() {
         />
         <button onClick={handleAddEvent}>Add Collection</button>
       </div>
+
       <div className="events-section">
         <h3>Available Collections</h3>
         {events.map((event) => (
           <div key={event._id} className="event-card">
             <h4>{event.location}</h4>
-            <p>{event.time}</p>
+            <p>
+              {event.date} – {event.time}
+            </p>
           </div>
         ))}
+      </div>
+
+      <div className="booked-section">
+        <h3>Your Booked Collections</h3>
+        {userCollections.length === 0 ? (
+          <p>No collections booked yet.</p>
+        ) : (
+          userCollections.map((collection) => (
+            <div key={collection._id} className="event-card">
+              <h4>{collection.location}</h4>
+              <p>
+                {collection.date} – {collection.time}
+              </p>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

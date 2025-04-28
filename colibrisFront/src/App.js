@@ -35,6 +35,7 @@ import ForgotPassword from "./pages/ForgetPassword/ForgetPassword";
 import VerifyCode from "./pages/VerifyCode/VerifyCode";
 import UserProfile from "./pages/UserProfile/UserProfile";
 import Admin from "./pages/Admin/admin";
+import Payment from "./pages/Payment/Payment";
 
 function App() {
   const navigate = useNavigate();
@@ -211,6 +212,7 @@ function App() {
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/payment" element={<Payment />} />
       </Routes>
 
       <ToastContainer

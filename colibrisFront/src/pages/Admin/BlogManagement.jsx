@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import {
   FileText,
@@ -20,7 +19,11 @@ const fetchWithAuth = async (url, options = {}) => {
   const token = localStorage.getItem("authToken");
   if (!token) {
     console.error("❌ No authToken found!");
-    return { ok: false, status: 403, json: async () => ({ message: "Forbidden" }) };
+    return {
+      ok: false,
+      status: 403,
+      json: async () => ({ message: "Forbidden" }),
+    };
   }
 
   const headers = {
@@ -38,7 +41,6 @@ const fetchWithAuth = async (url, options = {}) => {
     headers,
   });
 };
-
 
 const PostForm = ({ post, onSubmit, onClose }) => {
   const [formData, setFormData] = useState(
@@ -134,6 +136,7 @@ const BlogManagement = () => {
     formData.append("title", post.titre);
     formData.append("cont", post.contenu);
     if (post.imageFile) formData.append("image", post.imageFile);
+    console.log(formData);
 
     try {
       const res = await fetch(API_URL, {
@@ -160,8 +163,6 @@ const BlogManagement = () => {
     }
   };
 
-
-
   const handleUpdatePost = async (post) => {
     try {
       const res = await fetchWithAuth(`${API_URL}/${post.id}`, {
@@ -181,7 +182,9 @@ const BlogManagement = () => {
   const handleDeletePost = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) {
       try {
-        const res = await fetchWithAuth(`${API_URL}/${id}`, { method: "DELETE" });
+        const res = await fetchWithAuth(`${API_URL}/${id}`, {
+          method: "DELETE",
+        });
         if (res.ok) setPosts(posts.filter((p) => p.id !== id));
       } catch (err) {
         console.error("Error deleting post:", err);
@@ -233,10 +236,16 @@ const BlogManagement = () => {
                 </span>
               </div>
               <div className="post-actions">
-                <button className="edit-btn" onClick={() => setEditingPost(post)}>
+                <button
+                  className="edit-btn"
+                  onClick={() => setEditingPost(post)}
+                >
                   <Edit size={16} /> Modifier
                 </button>
-                <button className="delete-btn" onClick={() => handleDeletePost(post.id)}>
+                <button
+                  className="delete-btn"
+                  onClick={() => handleDeletePost(post.id)}
+                >
                   <Trash2 size={16} /> Supprimer
                 </button>
               </div>
@@ -250,11 +259,17 @@ const BlogManagement = () => {
           <div className="modal-content">
             <div className="modal-header">
               <h3>Créer un nouveau post</h3>
-              <button className="close-modal-btn" onClick={() => setShowNewPostModal(false)}>
+              <button
+                className="close-modal-btn"
+                onClick={() => setShowNewPostModal(false)}
+              >
                 <X size={18} />
               </button>
             </div>
-            <PostForm onSubmit={handleAddPost} onClose={() => setShowNewPostModal(false)} />
+            <PostForm
+              onSubmit={handleAddPost}
+              onClose={() => setShowNewPostModal(false)}
+            />
           </div>
         </div>
       )}
@@ -264,11 +279,18 @@ const BlogManagement = () => {
           <div className="modal-content">
             <div className="modal-header">
               <h3>Modifier le post</h3>
-              <button className="close-modal-btn" onClick={() => setEditingPost(null)}>
+              <button
+                className="close-modal-btn"
+                onClick={() => setEditingPost(null)}
+              >
                 <X size={18} />
               </button>
             </div>
-            <PostForm post={editingPost} onSubmit={handleUpdatePost} onClose={() => setEditingPost(null)} />
+            <PostForm
+              post={editingPost}
+              onSubmit={handleUpdatePost}
+              onClose={() => setEditingPost(null)}
+            />
           </div>
         </div>
       )}
@@ -277,7 +299,3 @@ const BlogManagement = () => {
 };
 
 export default BlogManagement;
-
-
-
-

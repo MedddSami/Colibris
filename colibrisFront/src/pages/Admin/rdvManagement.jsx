@@ -69,7 +69,7 @@ const RdvManagement = () => {
 
   return (
     <div className="rdv-container">
-      {/* Section Planification *//*}
+      {/* Section Planification */ /*}
 <div className="section">
   <h3>Planification des Collectes</h3>
   <div className="planning-form">
@@ -87,7 +87,7 @@ const RdvManagement = () => {
   </div>
 </div>
 
-{/* Section Liste des Collectes *//*}
+{/* Section Liste des Collectes */ /*}
 <div className="section">
   <h3>Collectes Planifiées</h3>
   <table className="rdv-table">
@@ -124,7 +124,7 @@ const RdvManagement = () => {
   </table>
 </div>
 
-{/* Section Demandes Supplémentaires *//*}
+{/* Section Demandes Supplémentaires */ /*}
 <div className="section">
   <h3>Demandes Supplémentaires</h3>
   <table className="rdv-table">
@@ -193,8 +193,9 @@ const RdvManagement = () => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [location, setLocation] = useState("");
+  const [maxCollection, setMaxCollection] = useState("");
 
-  const token = localStorage.getItem("authToken"); // Retrieve token
+  const token = localStorage.getItem("authToken");
 
   useEffect(() => {
     fetchCollectes();
@@ -202,9 +203,12 @@ const RdvManagement = () => {
 
   const fetchCollectes = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/admin/available-collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await axios.get(
+        "http://localhost:5001/admin/available-collections",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       setCollectes(response.data);
     } catch (error) {
       console.error("Error fetching collections:", error);
@@ -223,6 +227,7 @@ const RdvManagement = () => {
           date: selectedDate,
           time: selectedTime,
           location: location,
+          maxCollection: maxCollection,
         },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -261,6 +266,13 @@ const RdvManagement = () => {
             className="location-input"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Max nombre de collections"
+            className="location-input"
+            value={maxCollection}
+            onChange={(e) => setMaxCollection(e.target.value)}
           />
           <button className="add-btn" onClick={ajouterCollecte}>
             Ajouter une collecte

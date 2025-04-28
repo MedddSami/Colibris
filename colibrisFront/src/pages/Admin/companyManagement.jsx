@@ -117,17 +117,18 @@ const CompanyManagement = () => {
     const fetchEnterprises = async () => {
       try {
         console.log("Fetching enterprises...");
-        const response = await axios.get(`${API_BASE_URL}/enterprises`, {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-          },
-        });
+        const response = await axios.get(
+          "http://localhost:5001/admin/enterprises",
+          {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          }
+        );
         console.log("Received data:", response.data);
 
         // Ensure status consistency
-        setEntreprises(
-          response.data.map((e) => ({ ...e, statut: e.status }))
-        );
+        setEntreprises(response.data.map((e) => ({ ...e, statut: e.status })));
       } catch (err) {
         console.error("Error fetching enterprises:", err);
         setError("Failed to load enterprises.");
@@ -188,34 +189,40 @@ const CompanyManagement = () => {
           </tr>
         </thead>
         <tbody>
-          {entreprises.filter((e) => e.statut === "pending").map((entreprise) => (
-            <tr key={entreprise.id}>
-              <td>{entreprise.name}</td>
-              <td>{entreprise.email}</td>
-              <td>{entreprise.location}</td>
-              <td>{entreprise.number}</td>
-              <td>
-                <div className="action-buttons">
-                  <button
-                    className="accept-btn"
-                    onClick={() =>
-                      gererDemande(entreprise.id, "accepted", entreprise.email)
-                    }
-                  >
-                    <Check size={18} />
-                  </button>
-                  <button
-                    className="reject-btn"
-                    onClick={() =>
-                      gererDemande(entreprise.id, "refused", entreprise.email)
-                    }
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
+          {entreprises
+            .filter((e) => e.statut === "pending")
+            .map((entreprise) => (
+              <tr key={entreprise.id}>
+                <td>{entreprise.name}</td>
+                <td>{entreprise.email}</td>
+                <td>{entreprise.location}</td>
+                <td>{entreprise.number}</td>
+                <td>
+                  <div className="action-buttons">
+                    <button
+                      className="accept-btn"
+                      onClick={() =>
+                        gererDemande(
+                          entreprise.id,
+                          "accepted",
+                          entreprise.email
+                        )
+                      }
+                    >
+                      <Check size={18} />
+                    </button>
+                    <button
+                      className="reject-btn"
+                      onClick={() =>
+                        gererDemande(entreprise.id, "refused", entreprise.email)
+                      }
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
         </tbody>
       </table>
 
@@ -227,5 +234,3 @@ const CompanyManagement = () => {
 };
 
 export default CompanyManagement;
-
-

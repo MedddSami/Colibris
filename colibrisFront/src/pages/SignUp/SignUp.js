@@ -1,45 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FaUser,
   FaEnvelope,
   FaLock,
   FaPhone,
-  FaMapMarkerAlt,
   FaBriefcase,
 } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
-import { signup } from "../../Api/auth";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  useMapEvents,
+} from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 import "./SignUp.css";
 
 const logo1 = require("../../assets/images/logo1.png");
-
-const tunisianGovernates = [
-  "Ariana",
-  "Béja",
-  "Ben Arous",
-  "Bizerte",
-  "Gabès",
-  "Gafsa",
-  "Jendouba",
-  "Kairouan",
-  "Kasserine",
-  "Kébili",
-  "Le Kef",
-  "Mahdia",
-  "Manouba",
-  "Médenine",
-  "Monastir",
-  "Nabeul",
-  "Sfax",
-  "Sidi Bouzid",
-  "Siliana",
-  "Sousse",
-  "Tataouine",
-  "Tozeur",
-  "Tunis",
-  "Zaghouan",
-];
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -48,28 +28,63 @@ const SignUp = () => {
     name: "",
     email: "",
     password: "",
-    phone: "",
+    number: "",
     location: "",
     role: "",
+    //lat: 36.8065,
+    //lng: 10.1815,
   });
 
-  const [errors, setErrors] = useState({
-    name: "",
-    email: "",
-    password: "",
-    phone: "",
-    location: "",
-    role: "",
-  });
-
+  const [errors, setErrors] = useState({});
   const [verificationMessage, setVerificationMessage] = useState("");
+  const [governorates, setGovernorates] = useState([]);
+
+  useEffect(() => {
+    const fetchGovernorates = async () => {
+      try {
+        const data = await new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve([
+                "Ariana",
+                "Béja",
+                "Ben Arous",
+                "Bizerte",
+                "Gabès",
+                "Gafsa",
+                "Jendouba",
+                "Kairouan",
+                "Kasserine",
+                "Kébili",
+                "Le Kef",
+                "Mahdia",
+                "Manouba",
+                "Médenine",
+                "Monastir",
+                "Nabeul",
+                "Sfax",
+                "Sidi Bouzid",
+                "Siliana",
+                "Sousse",
+                "Tataouine",
+                "Tozeur",
+                "Tunis",
+                "Zaghouan",
+              ]),
+            1000
+          )
+        );
+        setGovernorates(data);
+      } catch (error) {
+        console.error("Erreur lors du chargement des gouvernorats:", error);
+      }
+    };
+    fetchGovernorates();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const validateForm = () => {
@@ -80,7 +95,6 @@ const SignUp = () => {
       newErrors.name = "Nom d'utilisateur est requis.";
       isValid = false;
     }
-
     if (!formData.email) {
       newErrors.email = "L'adresse e-mail est requise.";
       isValid = false;
@@ -88,29 +102,19 @@ const SignUp = () => {
       newErrors.email = "Format d'e-mail invalide.";
       isValid = false;
     }
-
-    if (!formData.password) {
-      newErrors.password = "Le mot de passe est requis.";
-      isValid = false;
-    } else if (formData.password.length < 6) {
+    if (!formData.password || formData.password.length < 6) {
       newErrors.password =
         "Le mot de passe doit comporter au moins 6 caractères.";
       isValid = false;
     }
-
-    if (!formData.phone) {
-      newErrors.phone = "Le numéro de téléphone est requis.";
-      isValid = false;
-    } else if (!/^\d{8}$/.test(formData.phone)) {
-      newErrors.phone = "Le numéro de téléphone doit comporter 8 chiffres.";
+    if (!formData.number || !/^\d{8}$/.test(formData.number)) {
+      newErrors.numer = "Le numéro de téléphone doit comporter 8 chiffres.";
       isValid = false;
     }
-
     if (!formData.location) {
       newErrors.location = "Le gouvernorat est requis.";
       isValid = false;
     }
-
     if (!formData.role) {
       newErrors.role = "Le rôle est requis.";
       isValid = false;
@@ -122,27 +126,15 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!validateForm()) return;
-
-    const data = {
-      name: formData.name,
-      email: formData.email,
-      number: formData.phone,
-      password: formData.password,
-      location: formData.location,
-      role: formData.role,
-    };
 
     try {
       const response = await fetch("http://localhost:5001/reg-auth/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
-
+      console.log(formData);
       const result = await response.json();
       if (response.ok) {
         setVerificationMessage(
@@ -152,10 +144,23 @@ const SignUp = () => {
       } else {
         setVerificationMessage(result.msg || "Une erreur est survenue.");
       }
-    } catch (error) {
-      console.error("Error:", error);
+    } catch (err) {
       setVerificationMessage("Une erreur est survenue.");
+      console.error("Signup error:", err);
     }
+  };
+
+  const MapClickHandler = () => {
+    useMapEvents({
+      click(e) {
+        setFormData((prev) => ({
+          ...prev,
+          lat: e.latlng.lat,
+          lng: e.latlng.lng,
+        }));
+      },
+    });
+    return null;
   };
 
   return (
@@ -166,12 +171,7 @@ const SignUp = () => {
         </div>
         <div className="text-container">
           <h2>Rejoignez la communauté</h2>
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-            sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
-            elit. Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur
-            adipiscing elit. Donec sollicitudin.
-          </p>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
         </div>
       </div>
       <div className="right-section">
@@ -194,14 +194,11 @@ const SignUp = () => {
             <input
               type="email"
               name="email"
-              placeholder="Adresse e-mail"
+              placeholder="Email"
               value={formData.email}
               onChange={handleChange}
             />
             {errors.email && <p className="error">{errors.email}</p>}
-            {verificationMessage && (
-              <p className="verification-message">{verificationMessage}</p>
-            )}
           </div>
           <div className="input-container">
             <FaLock className="icon" />
@@ -218,26 +215,24 @@ const SignUp = () => {
             <FaPhone className="icon" />
             <input
               type="tel"
-              name="phone"
-              placeholder="Numéro de téléphone"
-              value={formData.phone}
+              name="number"
+              placeholder="Téléphone"
+              value={formData.number}
               onChange={handleChange}
             />
-            {errors.phone && <p className="error">{errors.phone}</p>}
+            {errors.number && <p className="error">{errors.number}</p>}
           </div>
           <div className="input-container">
-            <FaMapMarkerAlt className="icon" />
             <select
               name="location"
               value={formData.location}
               onChange={handleChange}
+              required
             >
-              <option value="" disabled>
-                Sélectionnez votre gouvernorat
-              </option>
-              {tunisianGovernates.map((governorate) => (
-                <option key={governorate} value={governorate}>
-                  {governorate}
+              <option value="">-- Sélectionner un gouvernorat --</option>
+              {governorates.map((gov, index) => (
+                <option key={index} value={gov}>
+                  {gov}
                 </option>
               ))}
             </select>
@@ -245,21 +240,49 @@ const SignUp = () => {
           </div>
           <div className="input-container">
             <FaBriefcase className="icon" />
-            <select name="role" value={formData.role} onChange={handleChange}>
-              <option value="" disabled>
-                Sélectionnez votre rôle
-              </option>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+            >
+              <option value="">-- Choisir un rôle --</option>
               <option value="particulier">Particulier</option>
-              <option value="entreprise">Entreprise</option>
+              <option value="entreprise">Organisation</option>
             </select>
             {errors.role && <p className="error">{errors.role}</p>}
           </div>
+          {/*
+          <div className="map-section">
+            <MapContainer
+              center={[formData.lat, formData.lng]}
+              zoom={7}
+              style={{ height: "200px", width: "100%" }}
+            >
+              <TileLayer
+                attribution="&copy; OpenStreetMap contributors"
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <Marker position={[formData.lat, formData.lng]}>
+                <Popup>Votre position</Popup>
+              </Marker>
+              <MapClickHandler />
+            </MapContainer>
+            <p>
+              Latitude: {formData.lat.toFixed(4)}, Longitude:{" "}
+              {formData.lng.toFixed(4)}
+            </p>
+          </div>
+          */}
           <button type="submit">S'inscrire</button>
         </form>
-        <a href="/login">Vous avez déjà un compte ? Connectez-vous</a>
+        {verificationMessage && (
+          <p className="verification-message">{verificationMessage}</p>
+        )}
         <button className="google-signin">
-          <FcGoogle className="google-icon" /> Se connecter avec Google
+          <FcGoogle className="google-icon" /> S'inscrire avec Google
         </button>
+        <a href="/login">Déjà un compte ? Connectez-vous</a>
       </div>
     </div>
   );

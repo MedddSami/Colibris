@@ -1,12 +1,67 @@
-/* General Calendar Styles */
+:root {
+  --primary-green: #28a745;
+  --gray-light: #f3f3f3;
+  --gray-medium: #999;
+  --gray-dark: #333;
+  --danger-red: #dc3545;
+  --warning-yellow: #ffc107;
+}
+
+/* Layout Styles */
+.content-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 30px 0;
+}
+
+@media (max-width: 768px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Header Styles */
+.page-header {
+  text-align: center;
+  margin: 40px 0;
+}
+
+.page-title {
+  color: var(--gray-dark);
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+/* Calendar Styles */
 .calendar-container {
   width: 90%;
-  margin: 0 auto;
-  padding-top: 50px;
+  margin: 20px;
+  padding: 20px;
 }
 
 .fc {
   font-family: Arial, sans-serif;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+}
+
+.fc-event {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.fc-event:hover {
+  transform: translateY(-2px);
 }
 
 /* Modal Styles */
@@ -26,34 +81,27 @@
 
 .modal-content {
   background: white;
-  padding: 20px;
-  border-radius: 8px;
+  padding: 30px;
+  border-radius: 12px;
   width: 400px;
   text-align: center;
+  position: relative;
 }
 
-.booking-modal h4,
-.confirmation-modal h4 {
-  margin-bottom: 20px;
-}
-
-.booking-modal p,
-.confirmation-modal p {
-  margin-bottom: 10px;
-  font-size: 16px;
-}
-
-button {
-  margin-top: 10px;
-  padding: 10px 15px;
-  font-size: 16px;
+/* Button Styles */
+.button {
+  padding: 12px 24px;
+  font-size: 1rem;
   cursor: pointer;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  margin: 10px 5px 0;
+  display: inline-block;
 }
 
 .confirm-button {
-  background-color: #28a745;
+  background-color: var(--primary-green);
   color: white;
 }
 
@@ -62,7 +110,7 @@ button {
 }
 
 .deny-button {
-  background-color: #dc3545;
+  background-color: var(--danger-red);
   color: white;
 }
 
@@ -71,7 +119,7 @@ button {
 }
 
 .close-button {
-  background-color: #6c757d;
+  background-color: var(--gray-medium);
   color: white;
 }
 
@@ -79,22 +127,32 @@ button {
   background-color: #5a6268;
 }
 
-/* Responsive Styling */
+/* Responsive Adjustments */
 @media (max-width: 768px) {
   .calendar-container {
-    width: calc(100% - 32px); /* Réduire la largeur pour tenir compte des marges */
+    width: calc(100% - 32px);
     padding-top: 20px;
-    margin-left: 16px; /* Marge à gauche */
-    margin-right: 16px; /* Marge à droite */
-    box-sizing: border-box; /* Inclure les marges dans la largeur */
   }
 
   .modal-content {
     width: 90%;
-    padding: 15px;
+    padding: 20px;
+  }
+
+  .page-title {
+    font-size: 2rem;
   }
 }
 
-.fc-event {
-  cursor: pointer;
+/* Typography */
+.modal-content h4 {
+  color: var(--gray-dark);
+  margin-bottom: 20px;
+  font-size: 1.4rem;
+}
+
+.modal-content p {
+  color: var(--gray-medium);
+  margin-bottom: 15px;
+  line-height: 1.5;
 }

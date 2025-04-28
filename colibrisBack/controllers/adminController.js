@@ -38,7 +38,8 @@ exports.getUsersByRole = async (req, res) => {
 
 exports.getAllAvailableCollections = async (req, res) => {
   try {
-    const collections = await Collection.find(); // Fetch all collections
+    const collections = await Collection.find();
+    console.log(collections);
 
     // Convert MongoDB Date format to "DD/MM/YYYY"
     const formattedCollections = collections.map((collection) => ({
@@ -85,24 +86,20 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
       const message = `Dear ${email},\n\n Congratulations! Your registration has been accepted. Please use the following link to log in: ${RegistrationUrl}`;
       sendEmail(email, subject, message);
 
-      return res
-        .status(200)
-        .json({
-          message:
-            "Entreprise registration accepted, status updated, and email sent.",
-        });
+      return res.status(200).json({
+        message:
+          "Entreprise registration accepted, status updated, and email sent.",
+      });
     } else if (status === "refused") {
       // Send refusal email
       const subject = "Registration Refused";
       const message = `Dear ${email},\n\n We regret to inform you that your registration has been refused. Please contact support for further details.`;
       sendEmail(email, subject, message);
 
-      return res
-        .status(200)
-        .json({
-          message:
-            "Entreprise registration refused, status updated, and email sent.",
-        });
+      return res.status(200).json({
+        message:
+          "Entreprise registration refused, status updated, and email sent.",
+      });
     } else {
       return res
         .status(400)
@@ -115,27 +112,36 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
 };
 
 exports.setCollectionDates = async (req, res) => {
-  const { location, date, time } = req.body;
+  const { location, date, time, maxCollection } = req.body;
 
   // Validate the required fields
-  if (!location || !date || !time) {
+  if (!location || !date || !time || !maxCollection) {
     return res
       .status(400)
       .json({ msg: "Location, date, time, and maxCollections are required." });
   }
 
   try {
+    // 📅 Create a real Date object directly
+    const isoDate = new Date(date); // Example: "2025-04-29"
+
+    if (isNaN(isoDate.getTime())) {
+      // Date is invalid
+      return res.status(400).json({ msg: "Invalid date provided." });
+    }
+
     const newCollection = new Collection({
       location,
-      date,
+      date: isoDate, // ✅ Save it as a Date object
       time,
+      maxCollection,
     });
 
     await newCollection.save();
 
     res.json(newCollection);
   } catch (err) {
-    console.error(err.message);
+    console.error("Error in setCollectionDates:", err.message);
     res.status(500).send("Server error");
   }
 };
@@ -190,10 +196,10 @@ exports.getEnterprises = async (req, res) => {
       .find({ role: "entreprise", status: "pending" })
       .select("-password");
 
-    if (!users.length) {
+    /*if (!users.length) {
       return res.status(404).json({ msg: "No users found" });
     }
-
+*/
     res.json(users);
   } catch (err) {
     console.error(err.message);
@@ -202,7 +208,7 @@ exports.getEnterprises = async (req, res) => {
 };
 
 exports.updateUserRequests = async (req, res) => {
-  const { reservationId, status } = req.body;
+  const { email, reservationId, status } = req.body;
 
   // Validate input
   if (!reservationId || !status) {
@@ -212,7 +218,7 @@ exports.updateUserRequests = async (req, res) => {
   }
 
   // Ensure the status is valid
-  const validStatuses = ["pending", "confirmed", "cancelled"];
+  const validStatuses = ["pending", "confirmed", "cancelled", "completed"];
   if (!validStatuses.includes(status)) {
     return res.status(400).json({ message: "Invalid status value" });
   }
@@ -228,7 +234,11 @@ exports.updateUserRequests = async (req, res) => {
     }
     reservation.status = status;
     await reservation.save();
-
+    if (status == "completed") {
+      const subject = "Collection completed";
+      const message = `Dear ${email},\n\n We are happy to inform you that your collection has been completed. Please rate this collection `;
+      sendEmail(email, subject, message);
+    }
     if (status === "cancelled") {
       //send notification to the user to inform him that his reservation is cancelled
     }

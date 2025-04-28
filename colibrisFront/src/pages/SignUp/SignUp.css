@@ -8,7 +8,7 @@
 /* Left Section */
 .left-section {
   flex: 1;
-  
+
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -124,7 +124,7 @@ select {
   color: #333; /* Texte principal */
   background: white;
   appearance: none;
-  color:#aaa;
+  color: #aaa;
 }
 
 select option:first-child {
@@ -137,11 +137,9 @@ select:focus {
   box-shadow: 0 0 3px #3e8e41;
 }
 
-
-option{
-  color:black;
+option {
+  color: black;
 }
-
 
 /* Placeholder for Select */
 select:invalid {
@@ -172,7 +170,6 @@ button.google-signin {
   margin: 0 auto; /* Centre horizontalement */
   margin-top: 12px;
 }
-
 
 .google-icon {
   margin-right: 8px;
