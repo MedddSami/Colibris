@@ -1,21 +1,31 @@
 const mongoose = require("mongoose");
+const { isPassportNumber } = require("validator");
 
 const reservationSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "JWTUser", // Assuming "JWTUser" is the model for user
+    ref: "JWTUser",
     required: true,
   },
   collection: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Collection", // Assuming "Collection" is the model for collections
+    ref: "Collection",
     required: true,
   },
   reservationDate: { type: Date, default: Date.now },
   status: {
     type: String,
-    enum: ["pending", "confirmed", "cancelled"],
+    enum: ["pending", "confirmed", "cancelled", "reported"],
     default: "pending",
+  },
+  suggestedCollection: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Collection",
+    default: null,
+  },
+  isPaid: {
+    type: Boolean,
+    default: false,
   },
 });
 

@@ -85,3 +85,56 @@
 .back-button:hover {
   color: #28a745;
 }
+
+/* Modal Overlay - fullscreen dark background */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Modal Box */
+.modal {
+  background-color: #fff;
+  border-radius: 10px;
+  margin: 330px 570px;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  max-width: 400px;
+  height: 100px;
+  width: 90%;
+  text-align: center;
+  z-index: 1001;
+}
+
+/* Modal Text */
+.modal p {
+  color: #333;
+  font-size: 16px;
+  margin-bottom: 0px;
+}
+
+/* Modal Close Button */
+.modal button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  margin-top: 20px;
+  margin-left: 10px;
+  border-radius: 5px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.modal button:hover {
+  background-color: #218838;
+}

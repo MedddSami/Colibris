@@ -1,78 +1,98 @@
-:root {
-  --primary-green: #28a745;
-  --gray-light: #f3f3f3;
-  --gray-medium: #999;
-  --gray-dark: #333;
-  --danger-red: #dc3545;
-  --warning-yellow: #ffc107;
-}
-
-/* Layout Styles */
-.content-wrapper {
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.grid-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-  margin: 30px 0;
-}
-
-@media (max-width: 768px) {
-  .grid-container {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-/* Header Styles */
-.page-header {
-  text-align: center;
-  margin: 40px 0;
-}
-
-.page-title {
-  color: var(--gray-dark);
-  font-size: 2.5rem;
-  margin-bottom: 10px;
-}
-
-/* Calendar Styles */
-.calendar-container {
+.main-container {
+  display: flex;
+  justify-content: space-between;
   width: 90%;
-  margin: 20px;
-  padding: 20px;
+  margin: 0 auto;
+  padding-top: 50px;
+  gap: 20px;
 }
 
-.fc {
-  font-family: Arial, sans-serif;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+.reservations-container {
+  width: 30%;
+  background-color: #f8f9fa;
 }
 
-.fc-event {
-  cursor: pointer;
-  transition: transform 0.2s ease;
+.reservations-container h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  margin-left: 3px;
 }
 
-.fc-event:hover {
-  transform: translateY(-2px);
+.reservations-container h4 {
+  font-size: 16px;
+  color: #6c757d;
+  margin-bottom: 20px;
+  margin-left: 3px;
 }
 
-/* Modal Styles */
-.booking-modal,
-.confirmation-modal {
+.reservation-item {
+  background-color: white;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.reservation-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.cancel-button {
+  background-color: #dc3545;
+  color: white;
+  padding: 5px 10px;
+}
+
+.reschedule-button {
+  background-color: #3f70a4;
+  color: white;
+  padding: 5px 10px;
+}
+
+.calendar-container {
+  width: 65%;
+}
+
+.calendar-container .fc .fc-daygrid-body {
+  height: 350px;
+}
+
+.calendar-container .fc .fc-daygrid-week {
+  height: 70px;
+}
+
+.payment-status {
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.payment-status span {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.paid {
+  color: #068022;
+  background-color: #e6f7e9;
+}
+
+.unpaid {
+  color: #bc1223;
+  background-color: #fce8e8;
+}
+
+.modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -80,79 +100,98 @@
 }
 
 .modal-content {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  width: 400px;
-  text-align: center;
-  position: relative;
+  background-color: white;
+  padding: 25px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Button Styles */
-.button {
-  padding: 12px 24px;
-  font-size: 1rem;
-  cursor: pointer;
-  border: none;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  margin: 10px 5px 0;
-  display: inline-block;
+.modal-content h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  font-size: 40px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .confirm-button {
-  background-color: var(--primary-green);
+  background-color: #28a745;
   color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
-.confirm-button:hover {
-  background-color: #218838;
-}
-
-.deny-button {
-  background-color: var(--danger-red);
-  color: white;
-}
-
-.deny-button:hover {
-  background-color: #c82333;
-}
-
-.close-button {
-  background-color: var(--gray-medium);
-  color: white;
-}
-
-.close-button:hover {
-  background-color: #5a6268;
-}
-
-/* Responsive Adjustments */
 @media (max-width: 768px) {
-  .calendar-container {
+  .main-container {
+    flex-direction: column;
     width: calc(100% - 32px);
     padding-top: 20px;
+    margin-left: 16px;
+    margin-right: 16px;
+    box-sizing: border-box;
   }
 
-  .modal-content {
-    width: 90%;
-    padding: 20px;
+  .reservations-container {
+    width: 100%;
+    margin-top: 20px;
   }
 
-  .page-title {
-    font-size: 2rem;
+  .calendar-container {
+    width: 100%;
+  }
+
+  .calendar-container .fc .fc-daygrid-body {
+    height: 300px;
+  }
+
+  .calendar-container .fc .fc-daygrid-week {
+    height: 60px;
+  }
+
+  .reservation-actions {
+    flex-direction: column;
+  }
+
+  .cancel-button,
+  .reschedule-button {
+    width: 100%;
   }
 }
 
-/* Typography */
-.modal-content h4 {
-  color: var(--gray-dark);
-  margin-bottom: 20px;
-  font-size: 1.4rem;
+.fc-daygrid-day {
+  cursor: pointer;
 }
 
-.modal-content p {
-  color: var(--gray-medium);
-  margin-bottom: 15px;
-  line-height: 1.5;
+.fc-daygrid-day:hover {
+  background-color: #f0f0f0;
+}
+
+.fc-daygrid-day.fc-day-today {
+  background-color: #e6f7ff;
+}
+
+.fc-daygrid-day.fc-day-past {
+  background-color: #f9f9f9;
+  cursor: not-allowed;
+}
+
+.fc-daygrid-day.fc-day-past:hover {
+  background-color: #f9f9f9;
+}
+
+.fc-event {
+  pointer-events: none; /* Disable clicking on events */
+}
+
+.Toastify__toast {
+  font-size: 14px;
 }

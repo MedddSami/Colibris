@@ -1,5 +1,17 @@
 .rdv-container {
-  padding: 20px;
+  padding: 0px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.main-content {
+  padding: 5px;
+}
+
+.dashboard-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
 }
 
 .section {
@@ -7,13 +19,16 @@
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
-  /*  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
 .section h3 {
   display: flex;
   align-items: center;
   margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .icon {
@@ -22,21 +37,88 @@
 
 .planning-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
 }
 
 .date-input,
+.time-input,
+.location-input,
+.title-input,
+.region-input,
+.neighborhood-input,
 .number-input {
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.filter-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.filter-input,
+.filter-date {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.sort-btn {
+  padding: 8px 12px;
+  background-color: #000000a4;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: white;
+}
+
+.sort-btn:hover {
+  background-color: #000000;
+}
+
+/* Table container with horizontal scroll */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  scrollbar-width: thin; /* For Firefox */
+  margin-bottom: 15px;
+}
+
+/* Custom scrollbar for Webkit browsers */
+.table-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
 
 .rdv-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
+  min-width: 1000px; /* Ensure table is wide enough to scroll on small screens */
 }
 
 .rdv-table th,
@@ -48,6 +130,9 @@
 
 .rdv-table th {
   background-color: #f4f4f4;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .actions {
@@ -96,4 +181,284 @@
 
 .button:hover {
   opacity: 0.9;
+}
+
+/* Status badges */
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.pending {
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+.accepted {
+  background-color: #4caf50;
+  color: white;
+}
+
+.rejected {
+  background-color: #f44336;
+  color: white;
+}
+
+.edited {
+  background-color: #ffc107;
+  color: black;
+}
+
+/* Calendar styles */
+.calendar-container {
+  height: 500px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  text-align: left;
+  margin-left: 0%;
+  margin-right: 0%;
+}
+
+.selected-date {
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-right: 0%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.required {
+  color: #f44336;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-btn {
+  padding: 8px 16px;
+  background-color: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  padding: 8px 16px;
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Pagination styles */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pagination-btn {
+  padding: 8px 12px;
+  background-color: #000000a6;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+}
+
+.pagination-btn:hover:not(.disabled) {
+  background-color: #000000;
+}
+
+.pagination-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  padding: 8px 12px;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .rdv-container {
+    padding: 5px;
+  }
+
+  .section {
+    padding: 15px;
+  }
+
+  .dashboard-title {
+    font-size: 20px;
+  }
+
+  .calendar-container {
+    height: 400px;
+  }
+
+  .filter-container {
+    flex-direction: column;
+  }
+
+  .filter-input,
+  .filter-date,
+  .sort-btn {
+    width: 100%;
+  }
+
+  /* Add a subtle indicator for scrollable tables */
+  .table-container::after {
+    content: "⟷";
+    position: absolute;
+    bottom: -15px;
+    right: 10px;
+    color: #666;
+    font-size: 16px;
+    opacity: 0.7;
+  }
+}
+
+/* Make sure buttons are touch-friendly on mobile */
+@media (max-width: 480px) {
+  .actions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .add-btn,
+  .notification-btn,
+  .accept-btn,
+  .report-btn,
+  .reject-btn {
+    padding: 10px;
+    min-width: 36px;
+    justify-content: center;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .cancel-btn,
+  .confirm-btn {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .rdv-table th,
+  .rdv-table td {
+    padding: 8px;
+    font-size: 0.9em;
+  }
+
+  .pagination-btn {
+    padding: 6px 10px;
+  }
+
+  .pagination-info {
+    font-size: 0.9em;
+  }
+}
+
+/* For very small screens */
+@media (max-width: 360px) {
+  .section {
+    padding: 10px;
+  }
+
+  .rdv-table th,
+  .rdv-table td {
+    padding: 6px;
+    font-size: 0.85em;
+  }
+
+  .actions {
+    gap: 3px;
+  }
+
+  .add-btn,
+  .notification-btn,
+  .accept-btn,
+  .report-btn,
+  .reject-btn {
+    padding: 8px;
+    min-width: 30px;
+  }
+}
+
+/* Media query matching what I see in your DevTools screenshot */
+@media (max-width: 768px) {
+  .main-content {
+    flex-direction: column;
+    padding: 0px;
+  }
+
+  .table-container {
+    border: 1px solid #eee;
+    border-radius: 4px;
+    background: #fff;
+  }
 }

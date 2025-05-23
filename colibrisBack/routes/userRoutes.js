@@ -5,15 +5,22 @@ const {
   bookCollection,
   updateUserInfo,
   changePassword,
+  getHistory,
+  respondToSuggestedCollection,
+  cancelReservation,
 } = require("../controllers/userController");
 const authMiddleware = require("../middleware/authMiddleware");
 
 router.get("/available-collections", authMiddleware, getAvailableCollections);
-router.post("/book-collection", authMiddleware, bookCollection);
-
+router.post("/book-collection/:id", authMiddleware, bookCollection);
+router.post(
+  "/respond-to-suggested-collection/:id",
+  authMiddleware,
+  respondToSuggestedCollection
+);
+router.patch("/cancel-reservation/:id", authMiddleware, cancelReservation);
 router.put("/update/:userId", updateUserInfo);
-
-// Route pour changer le mot de passe
+router.get("/history", authMiddleware, getHistory);
 router.put("/change-password/:userId", changePassword);
 
 module.exports = router;

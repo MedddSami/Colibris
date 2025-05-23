@@ -22,9 +22,9 @@ router.get(
 
 // Route to update a user request
 router.patch(
-  "/update-user-reservation",
+  "/reservations/:id",
   authMiddleware,
-  adminController.updateUserRequests
+  adminController.handleReservationDecision
 );
 
 // Route to refuse of accept an entreprise request
@@ -34,13 +34,22 @@ router.put(
   adminController.acceptOrRefuseEntreprise
 );
 
+router.put("/collection/:id", authMiddleware, adminController.updateCollection);
+
+router.patch(
+  "/reservations/:id/mark-paid",
+  authMiddleware,
+  adminController.markReservationAsPaid
+);
+
 router.get(
   "/available-collections",
   authMiddleware,
-  adminController.getAllAvailableCollections
+  adminController.getAvailableCollections
 );
 
 router.get("/all-users", authMiddleware, adminController.getAllUsers);
 router.get("/enterprises", authMiddleware, adminController.getEnterprises);
+router.get("/reservations", authMiddleware, adminController.getAllReservations);
 
 module.exports = router;
