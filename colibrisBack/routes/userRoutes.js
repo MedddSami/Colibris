@@ -1,4 +1,5 @@
 const express = require("express");
+const multer = require("multer");
 const router = express.Router();
 const {
   getAvailableCollections,
@@ -10,6 +11,12 @@ const {
   cancelReservation,
 } = require("../controllers/userController");
 const authMiddleware = require("../middleware/authMiddleware");
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, "uploads/"),
+  filename: (req, file, cb) =>
+    cb(null, `${Date.now()}.${file.mimetype.split("/")[1]}`),
+});
+const upload = multer({ storage });
 
 router.get("/available-collections", authMiddleware, getAvailableCollections);
 router.post("/book-collection/:id", authMiddleware, bookCollection);
@@ -19,7 +26,12 @@ router.post(
   respondToSuggestedCollection
 );
 router.patch("/cancel-reservation/:id", authMiddleware, cancelReservation);
-router.put("/update/:userId", updateUserInfo);
+router.put(
+  "/update/:userId",
+  authMiddleware,
+  upload.single("profileImage"),
+  updateUserInfo
+);
 router.get("/history", authMiddleware, getHistory);
 router.put("/change-password/:userId", changePassword);
 

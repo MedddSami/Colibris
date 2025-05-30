@@ -3,42 +3,78 @@ const Collection = require("../models/collection");
 const JWTUser = require("../models/jwtUser");
 const History = require("../models/History");
 const sendEmail = require("../utils/sendEmail");
+const mongoose = require("mongoose");
 const moment = require("moment");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
+const validGovernorates = [
+  "Ariana",
+  "Béja",
+  "Ben Arous",
+  "Bizerte",
+  "Gabès",
+  "Gafsa",
+  "Jendouba",
+  "Kairouan",
+  "Kasserine",
+  "Kébili",
+  "Le Kef",
+  "Mahdia",
+  "Manouba",
+  "Médenine",
+  "Monastir",
+  "Nabeul",
+  "Sfax",
+  "Sidi Bouzid",
+  "Siliana",
+  "Sousse",
+  "Tataouine",
+  "Tozeur",
+  "Tunis",
+  "Zaghouan",
+];
 
-exports.getAvailableCollectionsByLocation = async (location) => {
+exports.getAvailableCollectionsByLocation = async (locations) => {
   const currentDate = new Date();
   const futureDate = new Date();
   futureDate.setDate(currentDate.getDate() + 14);
 
   try {
     const collections = await Collection.find({
-      location,
+      location: { $in: locations }, // Match any location in the array
       date: { $gte: currentDate, $lte: futureDate },
-    });
+    }).lean(); // Use lean for performance
     return collections;
   } catch (err) {
-    console.error(err.message);
-    throw new Error("Server error");
+    console.error("Error fetching collections:", err.message);
+    throw new Error(`Error fetching collections: ${err.message}`);
   }
 };
 
 exports.getAvailableCollections = async (req, res) => {
-  const { location } = req.user;
+  const { location } = req.user; // location is an array, e.g., ["Tunis", "Sidi Bouzid"]
+
   try {
+    // Validate location array
+    if (!Array.isArray(location) || location.length === 0) {
+      return res.status(400).json({ msg: "User has no valid locations" });
+    }
+
+    // Fetch collections for all user locations
     const collections = await exports.getAvailableCollectionsByLocation(
       location
     );
 
+    // Format the date for each collection
     const formattedCollections = collections.map((collection) => ({
-      ...collection._doc,
+      ...collection,
       date: moment(collection.date).format("DD/MM/YYYY"),
     }));
+
     res.json(formattedCollections);
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send("Server error");
+    console.error("Error in getAvailableCollections:", err.message);
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 
@@ -367,17 +403,49 @@ exports.cancelReservation = async (req, res) => {
 };
 
 exports.updateUserInfo = async (req, res) => {
-  const { userId } = req.params;
-  const { name, email, number, location } = req.body;
+  const userId = req.params.userId;
+  const authUserId = req.user.id; // From authMiddleware
+  const { name, email, number1, number2, location1, location2 } = req.body;
+  const profileImage = req.file;
 
-  if (!name || !email || !number || !location) {
-    return res.status(400).json({ msg: "Veuillez renseigner tous les champs" });
+  // Validate userId
+  if (!userId || !mongoose.isValidObjectId(userId)) {
+    return res.status(400).json({ msg: "Invalid or missing user ID" });
   }
+
+  // Ensure the authenticated user is updating their own profile
+  if (userId !== authUserId) {
+    return res.status(403).json({ msg: "Unauthorized to update this profile" });
+  }
+
+  // Input validation
+  if (!name || !email || !number1 || !location1) {
+    return res.status(400).json({
+      msg: "Veuillez renseigner tous les champs requis: nom, email, numéro 1, gouvernorat 1",
+    });
+  }
+
   if (!validator.isEmail(email)) {
     return res.status(400).json({ msg: "Email invalide" });
   }
-  if (!/^\d{8}$/.test(number)) {
-    return res.status(400).json({ msg: "Le numéro doit comporter 8 chiffres" });
+
+  if (!/^\d{8}$/.test(number1) || (number2 && !/^\d{8}$/.test(number2))) {
+    return res
+      .status(400)
+      .json({ msg: "Chaque numéro doit comporter 8 chiffres" });
+  }
+
+  if (
+    !validGovernorates.includes(location1) ||
+    (location2 && !validGovernorates.includes(location2))
+  ) {
+    return res.status(400).json({ msg: "Gouvernorat invalide" });
+  }
+
+  if (location2 && location2 === location1) {
+    return res
+      .status(400)
+      .json({ msg: "Les gouvernorats doivent être différents" });
   }
 
   try {
@@ -386,18 +454,55 @@ exports.updateUserInfo = async (req, res) => {
       return res.status(404).json({ msg: "Utilisateur non trouvé" });
     }
 
-    user.name = name || user.name;
-    user.email = email || user.email;
-    user.number = number || user.number;
-    user.location = location || user.location;
+    // Check for duplicate email
+    if (email !== user.email) {
+      const emailUser = await JWTUser.findOne({ email });
+      if (emailUser) {
+        return res.status(400).json({ msg: `Email '${email}' déjà utilisé` });
+      }
+    }
+
+    // Check for duplicate phone numbers
+    const numbers = [number1];
+    if (number2 && number2 !== number1) numbers.push(number2);
+    const numberUser = await JWTUser.findOne({
+      _id: { $ne: userId },
+      number: { $in: numbers },
+    });
+    if (numberUser) {
+      return res.status(400).json({
+        msg: `Numéro '${numberUser.number.find((n) =>
+          numbers.includes(n)
+        )}' déjà utilisé`,
+      });
+    }
+
+    // Handle profile image
+    if (profileImage) {
+      // Delete old image if it exists
+      if (user.profileImage) {
+        const oldImagePath = path.join(__dirname, "..", user.profileImage);
+        if (fs.existsSync(oldImagePath)) {
+          fs.unlinkSync(oldImagePath);
+        }
+      }
+      user.profileImage = `/uploads/${profileImage.filename}`;
+    }
+
+    // Update user fields
+    user.name = name;
+    user.email = email;
+    user.number = numbers;
+    user.location = [location1];
+    if (location2 && location2 !== location1) user.location.push(location2);
 
     await user.save();
     res
       .status(200)
       .json({ msg: "Informations mises à jour avec succès", user });
   } catch (err) {
-    console.error(err.message);
-    res.status(500).json({ msg: "Erreur serveur" });
+    console.error("Error updating user info:", err.message);
+    res.status(500).json({ msg: "Erreur serveur", error: err.message });
   }
 };
 

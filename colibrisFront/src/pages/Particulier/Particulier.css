@@ -130,6 +130,52 @@
   cursor: pointer;
 }
 
+.auth-prompt-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f9f9f9;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.auth-prompt-text {
+  font-size: 1.5em;
+  color: #333;
+  margin: 10px 0;
+}
+
+.auth-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-button {
+  background-color: #28a745;
+  color: white;
+  margin-bottom: 20px;
+}
+
+.login-button:hover {
+  background-color: #1f7a34;
+}
+
+.signup-button {
+  background-color: transparent;
+  color: #28a745;
+  border: 2px solid #28a745;
+  padding: 8px 18px;
+}
+
+.signup-button:hover {
+  background-color: #e7f8ec;
+}
+
 @media (max-width: 768px) {
   .main-container {
     flex-direction: column;
@@ -164,6 +210,19 @@
   .cancel-button,
   .reschedule-button {
     width: 100%;
+  }
+
+  .auth-prompt-container {
+    padding: 20px;
+  }
+
+  .auth-prompt-text {
+    font-size: 1.2em;
+  }
+
+  .auth-button {
+    width: 100%;
+    font-size: 0.9em;
   }
 }
 

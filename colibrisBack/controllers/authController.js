@@ -8,79 +8,171 @@ const crypto = require("crypto");
 const userController = require("./userController");
 
 dotenv.config();
+const validGovernorates = [
+  "Ariana",
+  "Béja",
+  "Ben Arous",
+  "Bizerte",
+  "Gabès",
+  "Gafsa",
+  "Jendouba",
+  "Kairouan",
+  "Kasserine",
+  "Kébili",
+  "Le Kef",
+  "Mahdia",
+  "Manouba",
+  "Médenine",
+  "Monastir",
+  "Nabeul",
+  "Sfax",
+  "Sidi Bouzid",
+  "Siliana",
+  "Sousse",
+  "Tataouine",
+  "Tozeur",
+  "Tunis",
+  "Zaghouan",
+];
 
 exports.register = async (req, res) => {
   let status = "accepted";
-  const { name, email, number, password, location, role } = req.body;
+  const {
+    name,
+    email,
+    number1,
+    number2,
+    password,
+    location1,
+    location2,
+    role,
+  } = req.body;
+  const profileImage = req.file ? `/uploads/${req.file.filename}` : "";
+
+  // Log incoming data for debugging
+  console.log("Request body:", req.body);
+  console.log("Uploaded file:", req.file);
 
   // Input validation
-  if (!name || !email || !number || !password || !location || !role) {
-    return res.status(400).json({ msg: "Please enter all fields" });
+  if (!name || !email || !number1 || !password || !location1 || !role) {
+    return res.status(400).json({
+      msg: "Please enter all required fields: name, email, number1, password, location1, role",
+    });
   }
 
-  if (!/^[a-zA-Z\s]+$/.test(name)) {
+  // Trim inputs to avoid whitespace issues
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+  const trimmedNumber1 = number1.trim();
+  const trimmedNumber2 = number2 ? number2.trim() : "";
+  const trimmedLocation1 = location1.trim();
+  const trimmedLocation2 = location2 ? location2.trim() : "";
+
+  if (!/^[a-zA-Z\s]+$/.test(trimmedName)) {
     return res
       .status(400)
       .json({ msg: "Name must contain only letters and spaces" });
   }
 
-  if (!validator.isEmail(email)) {
+  if (!validator.isEmail(trimmedEmail)) {
     return res.status(400).json({ msg: "Invalid email format" });
   }
 
-  if (!/^\d{8}$/.test(number)) {
-    return res.status(400).json({ msg: "Number must be 8 digits" });
+  if (
+    !/^\d{8}$/.test(trimmedNumber1) ||
+    (trimmedNumber2 && !/^\d{8}$/.test(trimmedNumber2))
+  ) {
+    return res
+      .status(400)
+      .json({ msg: "Each phone number must be exactly 8 digits" });
   }
 
   if (role !== "particulier" && role !== "entreprise") {
-    return res.status(400).json({ msg: "Invalid role" });
+    return res
+      .status(400)
+      .json({ msg: "Invalid role: must be 'particulier' or 'entreprise'" });
+  }
+
+  if (
+    !validGovernorates.includes(trimmedLocation1) ||
+    (trimmedLocation2 && !validGovernorates.includes(trimmedLocation2))
+  ) {
+    return res.status(400).json({ msg: "Invalid governorate selected" });
+  }
+
+  if (trimmedLocation2 && trimmedLocation2 === trimmedLocation1) {
+    return res.status(400).json({ msg: "Locations must be different" });
   }
 
   try {
-    let emailUser = await JWTUser.findOne({ email });
+    // Check for existing email
+    let emailUser = await JWTUser.findOne({ email: trimmedEmail });
     if (emailUser) {
-      return res.status(400).json({ msg: "Email already exists" });
+      return res
+        .status(400)
+        .json({ msg: `Email '${trimmedEmail}' already exists` });
     }
-    let numberUser = await JWTUser.findOne({ number });
+
+    // Check for existing phone numbers
+    const numbers = [trimmedNumber1];
+    if (trimmedNumber2 && trimmedNumber2 !== trimmedNumber1)
+      numbers.push(trimmedNumber2);
+    let numberUser = await JWTUser.findOne({ number: { $in: numbers } });
     if (numberUser) {
-      return res.status(400).json({ msg: "Phone number already exists" });
+      return res.status(400).json({
+        msg: `Phone number '${numberUser.number.find((n) =>
+          numbers.includes(n)
+        )}' already exists`,
+      });
     }
-    // Hash the password before saving to DB
+
+    // Hash the password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    // Generate verification token
     const verificationToken = crypto.randomBytes(20).toString("hex");
     if (role === "entreprise") {
       status = "pending";
     }
-    user = new JWTUser({
-      name,
-      email,
-      number,
+
+    // Prepare locations array
+    const locations = [trimmedLocation1];
+    if (trimmedLocation2 && trimmedLocation2 !== trimmedLocation1)
+      locations.push(trimmedLocation2);
+
+    // Create new user
+    const user = new JWTUser({
+      name: trimmedName,
+      email: trimmedEmail,
+      number: numbers,
       password: hashedPassword,
-      location,
+      location: locations,
       role,
       status,
       verificationToken,
+      profileImage,
     });
+
+    // Save user to database
     await user.save();
 
+    // Send verification email if not pending
     if (status !== "pending") {
       const verificationUrl = `${req.protocol}://${req.get(
         "host"
       )}/reg-auth/verify/${verificationToken}`;
       await sendEmail(
-        email,
+        trimmedEmail,
         "Email Verification",
         `Please verify your email by clicking on the link: ${verificationUrl}`
       );
     }
-    res.json({
-      msg: "Registration successful",
-    });
+
+    res.json({ msg: "Registration successful" });
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send("Server error");
+    console.error("Registration error:", err.message);
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 

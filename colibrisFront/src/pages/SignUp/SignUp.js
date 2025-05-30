@@ -5,18 +5,10 @@ import {
   FaLock,
   FaPhone,
   FaBriefcase,
+  FaImage,
 } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMapEvents,
-} from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
 import "./SignUp.css";
 
 const logo1 = require("../../assets/images/logo1.png");
@@ -28,16 +20,18 @@ const SignUp = () => {
     name: "",
     email: "",
     password: "",
-    number: "",
-    location: "",
+    number1: "",
+    number2: "",
+    location1: "",
+    location2: "",
     role: "",
-    //lat: 36.8065,
-    //lng: 10.1815,
+    profileImage: null,
   });
 
   const [errors, setErrors] = useState({});
   const [verificationMessage, setVerificationMessage] = useState("");
   const [governorates, setGovernorates] = useState([]);
+  const [selectedFileName, setSelectedFileName] = useState("");
 
   useEffect(() => {
     const fetchGovernorates = async () => {
@@ -83,8 +77,35 @@ const SignUp = () => {
   }, []);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, files } = e.target;
+    if (name === "profileImage") {
+      if (files[0]) {
+        const validTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/gif",
+        ];
+        if (!validTypes.includes(files[0].type)) {
+          setErrors((prev) => ({
+            ...prev,
+            profileImage: "Images uniquement (jpeg, jpg, png, gif)",
+          }));
+          return;
+        }
+        if (files[0].size > 5 * 1024 * 1024) {
+          setErrors((prev) => ({
+            ...prev,
+            profileImage: "L'image doit être inférieure à 5 Mo",
+          }));
+          return;
+        }
+      }
+      setFormData((prev) => ({ ...prev, profileImage: files[0] }));
+      setSelectedFileName(files[0] ? files[0].name : "");
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value.trim() }));
+    }
   };
 
   const validateForm = () => {
@@ -107,12 +128,22 @@ const SignUp = () => {
         "Le mot de passe doit comporter au moins 6 caractères.";
       isValid = false;
     }
-    if (!formData.number || !/^\d{8}$/.test(formData.number)) {
-      newErrors.numer = "Le numéro de téléphone doit comporter 8 chiffres.";
+    if (!formData.number1 || !/^\d{8}$/.test(formData.number1)) {
+      newErrors.number1 =
+        "Le premier numéro de téléphone doit comporter 8 chiffres.";
       isValid = false;
     }
-    if (!formData.location) {
-      newErrors.location = "Le gouvernorat est requis.";
+    if (formData.number2 && !/^\d{8}$/.test(formData.number2)) {
+      newErrors.number2 =
+        "Le deuxième numéro de téléphone doit comporter 8 chiffres.";
+      isValid = false;
+    }
+    if (!formData.location1) {
+      newErrors.location1 = "Le premier gouvernorat est requis.";
+      isValid = false;
+    }
+    if (formData.location2 && formData.location2 === formData.location1) {
+      newErrors.location2 = "Les gouvernorats doivent être différents.";
       isValid = false;
     }
     if (!formData.role) {
@@ -128,13 +159,28 @@ const SignUp = () => {
     e.preventDefault();
     if (!validateForm()) return;
 
+    const data = new FormData();
+    data.append("name", formData.name);
+    data.append("email", formData.email);
+    data.append("password", formData.password);
+    data.append("number1", formData.number1);
+    if (formData.number2) data.append("number2", formData.number2);
+    data.append("location1", formData.location1);
+    if (formData.location2) data.append("location2", formData.location2);
+    data.append("role", formData.role);
+    if (formData.profileImage)
+      data.append("profileImage", formData.profileImage);
+
+    // Log FormData for debugging
+    for (let pair of data.entries()) {
+      console.log(`${pair[0]}: ${pair[1]}`);
+    }
+
     try {
       const response = await fetch("http://localhost:5001/reg-auth/signup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: data,
       });
-      console.log(formData);
       const result = await response.json();
       if (response.ok) {
         setVerificationMessage(
@@ -142,25 +188,14 @@ const SignUp = () => {
         );
         navigate("/login");
       } else {
+        setErrors({ server: result.msg || "Une erreur est survenue." });
         setVerificationMessage(result.msg || "Une erreur est survenue.");
       }
     } catch (err) {
-      setVerificationMessage("Une erreur est survenue.");
+      setErrors({ server: "Erreur de connexion au serveur." });
+      setVerificationMessage("Erreur de connexion au serveur.");
       console.error("Signup error:", err);
     }
-  };
-
-  const MapClickHandler = () => {
-    useMapEvents({
-      click(e) {
-        setFormData((prev) => ({
-          ...prev,
-          lat: e.latlng.lat,
-          lng: e.latlng.lng,
-        }));
-      },
-    });
-    return null;
   };
 
   return (
@@ -177,6 +212,7 @@ const SignUp = () => {
       <div className="right-section">
         <h2>Bonjour !</h2>
         <p>Inscrivez-vous pour commencer</p>
+        {errors.server && <p className="error">{errors.server}</p>}
         <form onSubmit={handleSubmit}>
           <div className="input-container">
             <FaUser className="icon" />
@@ -215,28 +251,77 @@ const SignUp = () => {
             <FaPhone className="icon" />
             <input
               type="tel"
-              name="number"
-              placeholder="Téléphone"
-              value={formData.number}
+              name="number1"
+              placeholder="Téléphone 1"
+              value={formData.number1}
               onChange={handleChange}
             />
-            {errors.number && <p className="error">{errors.number}</p>}
+            {errors.number1 && <p className="error">{errors.number1}</p>}
+          </div>
+          <div className="input-container">
+            <FaPhone className="icon" />
+            <input
+              type="tel"
+              name="number2"
+              placeholder="Téléphone 2 (facultatif)"
+              value={formData.number2}
+              onChange={handleChange}
+            />
+            {errors.number2 && <p className="error">{errors.number2}</p>}
           </div>
           <div className="input-container">
             <select
-              name="location"
-              value={formData.location}
+              name="location1"
+              value={formData.location1}
               onChange={handleChange}
               required
             >
-              <option value="">-- Sélectionner un gouvernorat --</option>
+              <option value="">-- Sélectionner le 1er gouvernorat --</option>
               {governorates.map((gov, index) => (
                 <option key={index} value={gov}>
                   {gov}
                 </option>
               ))}
             </select>
-            {errors.location && <p className="error">{errors.location}</p>}
+            {errors.location1 && <p className="error">{errors.location1}</p>}
+          </div>
+          <div className="input-container">
+            <select
+              name="location2"
+              value={formData.location2}
+              onChange={handleChange}
+            >
+              <option value="">
+                -- Sélectionner le 2ème gouvernorat (facultatif) --
+              </option>
+              {governorates.map((gov, index) => (
+                <option key={index} value={gov}>
+                  {gov}
+                </option>
+              ))}
+            </select>
+            {errors.location2 && <p className="error">{errors.location2}</p>}
+          </div>
+          <div className="input-container">
+            <input
+              type="file"
+              id="profileImage"
+              name="profileImage"
+              accept="image/*"
+              onChange={handleChange}
+            />
+            <label htmlFor="profileImage" className="file-label">
+              <FaImage className="icon" />
+              Choisir une photo de profil
+            </label>
+            {selectedFileName && (
+              <p className="file-name">
+                Fichier sélectionné : {selectedFileName}
+              </p>
+            )}
+            {errors.profileImage && (
+              <p className="error">{errors.profileImage}</p>
+            )}
           </div>
           <div className="input-container">
             <FaBriefcase className="icon" />
@@ -252,28 +337,6 @@ const SignUp = () => {
             </select>
             {errors.role && <p className="error">{errors.role}</p>}
           </div>
-          {/*
-          <div className="map-section">
-            <MapContainer
-              center={[formData.lat, formData.lng]}
-              zoom={7}
-              style={{ height: "200px", width: "100%" }}
-            >
-              <TileLayer
-                attribution="&copy; OpenStreetMap contributors"
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              <Marker position={[formData.lat, formData.lng]}>
-                <Popup>Votre position</Popup>
-              </Marker>
-              <MapClickHandler />
-            </MapContainer>
-            <p>
-              Latitude: {formData.lat.toFixed(4)}, Longitude:{" "}
-              {formData.lng.toFixed(4)}
-            </p>
-          </div>
-          */}
           <button type="submit">S'inscrire</button>
         </form>
         {verificationMessage && (

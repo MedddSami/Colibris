@@ -1,4 +1,3 @@
-// jwtUser.js
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const validator = require("validator");
@@ -27,10 +26,14 @@ const jwtUserSchema = new mongoose.Schema({
     },
   },
   number: {
-    type: String,
+    type: [String],
     required: true,
-    unique: true,
-    match: [/^\d{8}$/, "Number must be 8 digits"], // Ensure the number is exactly 8 digits
+    validate: {
+      validator: function (v) {
+        return v.every((num) => /^\d{8}$/.test(num)); // Ensure each number is 8 digits
+      },
+      message: "Each phone number must be 8 digits",
+    },
   },
   password: {
     type: String,
@@ -40,7 +43,7 @@ const jwtUserSchema = new mongoose.Schema({
     type: String,
   },
   location: {
-    type: String,
+    type: [String],
     required: true,
   },
   role: {
@@ -60,6 +63,10 @@ const jwtUserSchema = new mongoose.Schema({
   },
   verificationToken: {
     type: String,
+  },
+  profileImage: {
+    type: String, // Store the URL/path of the profile image
+    default: "", // Optional: default to empty string if no image is provided
   },
 });
 

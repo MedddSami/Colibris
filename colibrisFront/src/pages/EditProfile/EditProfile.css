@@ -146,8 +146,7 @@
   background-color: #2a7d41;
 }
 
-
-@media(max-width:1024px){
+@media (max-width: 1024px) {
   .profile-name {
     margin: 0;
     font-size: 1.3em;
@@ -159,15 +158,15 @@
     overflow: hidden;
     background-color: #fff;
     margin-top: -20px;
-    padding:20px;
+    padding: 20px;
   }
 }
-@media(max-width:819px){
+@media (max-width: 819px) {
   .profile-container {
     font-family: Arial, sans-serif;
     overflow: hidden;
     background-color: #fff;
     margin-top: -20px;
-    padding:20px;
+    padding: 20px;
   }
-  }
+}
