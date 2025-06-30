@@ -1,4 +1,4 @@
-import axiosClient from "./axiosClinet";
+import axiosClient from "./axiosClient";
 
 export const getArticles = async () => {
   try {

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./style.css";
 import logo from "../assets/images/logo1.png";
 import { HiOutlineUserCircle } from "react-icons/hi";
-import { BsCartFill } from "react-icons/bs";
+import { BsCartFill, BsBoxFill } from "react-icons/bs";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -84,15 +84,31 @@ const Header = () => {
             </Link>
           </li>
           <li>
+            <Link to="/refill-shop" onClick={closeMenu}>
+              Refill
+            </Link>
+          </li>
+          <li>
+            <Link to="/packs" onClick={closeMenu}>
+              Packs
+            </Link>
+          </li>
+          <li>
             <Link to="/contact" onClick={closeMenu}>
               Contact
             </Link>
           </li>
-          <li>
-            <Link to="/cart" className="cart-link" onClick={closeMenu}>
-              <BsCartFill size={26} />
-              <div className="cart-badge">2</div>
-            </Link>
+          <li className="cart-menu">
+            <div className="cart-links">
+              <Link to="/cart" className="cart-link" onClick={closeMenu}>
+                <BsCartFill size={26} />
+                <div className="cart-badge">2</div>
+              </Link>
+              <Link to="/refill-cart" className="cart-link" onClick={closeMenu}>
+                <BsBoxFill size={26} />
+                <div className="cart-badge">1</div>
+              </Link>
+            </div>
           </li>
           <li className="user-menu" onClick={toggleSubMenu}>
             <HiOutlineUserCircle size={26} />
@@ -102,6 +118,9 @@ const Header = () => {
                   <>
                     <Link to="/profile" onClick={closeMenu}>
                       Profile
+                    </Link>
+                    <Link to="/admin" onClick={closeMenu}>
+                      Admin
                     </Link>
                     <button onClick={handleLogout} className="logout-btn">
                       Logout

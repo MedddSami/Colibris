@@ -1,6 +1,7 @@
 const Article = require("../models/Article.js");
 const multer = require("multer");
 const path = require("path");
+const Cart = require("../models/Cart.js");
 
 // Configure multer for file storage
 const storage = multer.diskStorage({
@@ -20,8 +21,17 @@ exports.createArticle = async (req, res) => {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
 
-    const { nom, type, description, quantite, prix, points, plateforme, code } =
-      req.body;
+    const {
+      nom,
+      type,
+      description,
+      quantite,
+      prix,
+      points,
+      plateforme,
+      code,
+      stock,
+    } = req.body;
     const photo = req.file ? `/uploads/${req.file.filename}` : null; // Only add if a file is uploaded
 
     const article = new Article({
@@ -33,6 +43,7 @@ exports.createArticle = async (req, res) => {
       points,
       plateforme,
       code,
+      stock: stock ? Number(stock) : 0,
       ...(photo && { photo }),
     });
 
@@ -48,16 +59,20 @@ exports.createArticle = async (req, res) => {
 // Function to delete an article by ID
 exports.deleteArticleById = async (req, res) => {
   try {
-    const role = req.user?.role;
-
-    // Check if the user is an admin
-    if (role !== "admin") {
+    if (req.user?.role !== "admin") {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
     const article = await Article.findByIdAndDelete(req.params.id);
     if (!article) {
       return res.status(404).json({ message: "Article not found" });
     }
+
+    // Remove the article from all carts
+    await Cart.updateMany(
+      { "items.article": req.params.id },
+      { $pull: { items: { article: req.params.id } } }
+    );
+
     res.status(200).json({ message: "Article deleted successfully", article });
   } catch (error) {
     res.status(500).json({

@@ -3,6 +3,10 @@
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .stock-header {
@@ -19,6 +23,7 @@
 .stock-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .stock-table th,
@@ -30,6 +35,13 @@
 
 .stock-table th {
   background-color: #f4f4f4;
+  white-space: nowrap;
+}
+
+.table-image {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
 }
 
 .action-buttons {
@@ -57,20 +69,58 @@
   color: white;
 }
 
+.add-btn:hover {
+  background-color: #45a049;
+}
+
+.edit-btn {
+  background-color: #2196f3;
+  color: white;
+}
+
 .edit-btn:hover {
-  background-color: #e6f2ff;
+  background-color: #1e88e5;
+}
+
+.delete-btn {
+  background-color: #e74c3c;
+  color: white;
 }
 
 .delete-btn:hover {
-  background-color: #ffe6e6;
+  background-color: #c0392b;
+}
+
+.submit-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.submit-btn:hover {
+  background-color: #45a049;
+}
+
+.close-btn {
+  background-color: #ccc;
+  color: #333;
+}
+
+.close-btn:hover {
+  background-color: #bbb;
 }
 
 .article-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
   max-width: 400px;
-  margin: 20px 0;
+  margin: 20px auto;
+}
+
+.article-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .article-form input,
@@ -78,6 +128,24 @@
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
+}
+
+.article-form .required {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.preview-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  margin-top: 10px;
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
 }
 
 .modal {
@@ -90,6 +158,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 1000;
 }
 
 .modal-content {
@@ -97,9 +166,59 @@
   padding: 20px;
   border-radius: 8px;
   min-width: 400px;
+  max-width: 500px;
 }
 
 .icon-code,
 .icon-product {
   color: #666;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .stock-container {
+    padding: 15px;
+  }
+
+  .stock-table {
+    font-size: 0.9rem;
+    width: 100%;
+  }
+
+  .add-btn,
+  .edit-btn,
+  .delete-btn,
+  .submit-btn,
+  .close-btn {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+  }
+
+  .modal-content {
+    min-width: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .stock-table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .stock-table thead,
+  .stock-table tbody {
+    display: table;
+    width: 100%;
+  }
+
+  .stock-table th,
+  .stock-table td {
+    min-width: 100px;
+  }
+
+  .article-form {
+    padding: 10px;
+  }
 }

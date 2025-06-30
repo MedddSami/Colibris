@@ -1,0 +1,169 @@
+.pd-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.pd-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.pd-left-section {
+  flex: 1;
+  min-width: 300px;
+}
+
+.pd-product-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.pd-image-container {
+  width: 100%;
+  max-width: 400px;
+}
+
+.pd-product-image {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.pd-right-section {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pd-price-section {
+  display: flex;
+  align-items: center;
+}
+
+.pd-price {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1e90ff;
+}
+
+.pd-currency {
+  font-size: 1.2rem;
+  color: #666;
+  margin-left: 5px;
+}
+
+.pd-points-section {
+  font-size: 1.1rem;
+  color: #666;
+}
+
+.pd-quantity-section,
+.pd-volume-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pd-quantity-label,
+.pd-volume-label {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.pd-quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pd-quantity-btn {
+  width: 40px;
+  height: 40px;
+  background-color: #1e90ff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.pd-quantity-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.pd-quantity-value {
+  font-size: 1.1rem;
+  min-width: 30px;
+  text-align: center;
+}
+
+.pd-volume-select {
+  padding: 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+  width: 100px;
+}
+
+.pd-description-section {
+  font-size: 1rem;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+.pd-cart-section {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pd-add-to-cart-btn {
+  padding: 12px 20px;
+  background-color: #1e90ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.pd-add-to-cart-btn:hover {
+  background-color: #1c86ee;
+}
+
+.pd-cart-icon {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+  .pd-content {
+    flex-direction: column;
+  }
+
+  .pd-image-container {
+    max-width: 100%;
+  }
+
+  .pd-product-title {
+    font-size: 1.8rem;
+  }
+
+  .pd-price {
+    font-size: 1.6rem;
+  }
+}

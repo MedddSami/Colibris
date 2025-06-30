@@ -6,6 +6,8 @@ import {
   FileText,
   CreditCard,
   Building2,
+  Droplet,
+  Package,
 } from "lucide-react";
 import "./admin.css";
 import UsersList from "./userList";
@@ -13,15 +15,19 @@ import CompanyManagement from "./companyManagement";
 import RdvManagement from "./rdvManagement";
 import BlogManagement from "./BlogManagement";
 import StockManagement from "./stockManagement";
+import RefillStockManagement from "./RefillStockManagement";
 import TransactionsList from "./transactionsList";
+import PackManagement from "./PackManagement";
+import OrdersManagement from "./OrdersManagement";
+import RefillOrdersManagement from "./RefillOrdersManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;
-
 const CompanyManagementContainer = () => <CompanyManagement />;
-
 const UsersListContainer = () => <UsersList />;
+const RefillStockManagementContainer = () => <RefillStockManagement />;
+const PackManagementContainer = () => <PackManagement />;
+const RefillOrdersManagementContainer = () => <RefillOrdersManagement />;
 
-// Composant principal de l'interface admin
 const Admin = () => {
   const [activeTab, setActiveTab] = useState("users");
 
@@ -45,6 +51,18 @@ const Admin = () => {
       component: <StockManagement />,
     },
     {
+      key: "refill-stock",
+      icon: <Droplet />,
+      label: "Refill Stock",
+      component: <RefillStockManagementContainer />,
+    },
+    {
+      key: "packs",
+      icon: <Package />,
+      label: "Packs",
+      component: <PackManagementContainer />,
+    },
+    {
       key: "blog",
       icon: <FileText />,
       label: "Blog",
@@ -61,6 +79,18 @@ const Admin = () => {
       icon: <Building2 />,
       label: "Entreprises",
       component: <CompanyManagementContainer />,
+    },
+    {
+      key: "orders",
+      icon: <Package />,
+      label: "Commandes Shop",
+      component: <OrdersManagement />,
+    },
+    {
+      key: "refill-orders",
+      icon: <Droplet />,
+      label: "Commandes Refill",
+      component: <RefillOrdersManagementContainer />,
     },
   ];
 

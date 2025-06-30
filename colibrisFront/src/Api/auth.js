@@ -1,4 +1,4 @@
-import axiosClient from "./axiosClinet";
+import axiosClient from "./axiosClient";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 

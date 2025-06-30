@@ -36,6 +36,10 @@ import VerifyCode from "./pages/VerifyCode/VerifyCode";
 import UserProfile from "./pages/UserProfile/UserProfile";
 import Admin from "./pages/Admin/admin";
 import Payment from "./pages/Payment/Payment";
+import RefillShop from "./pages/RefillShop";
+import RefillProductDetails from "./pages/RefillProductDetails/RefillProductDetails";
+import RefillCart from "./pages/RefillCart/RefillCart";
+import Packs from "./pages/Packs/Packs";
 
 function App() {
   const navigate = useNavigate();
@@ -57,7 +61,6 @@ function App() {
           path="/"
           element={
             <>
-              {/* Section 1: Hero Section */}
               <div className="sectionOne">
                 <Slider />
                 <h2 className="title">
@@ -70,17 +73,14 @@ function App() {
                 </button>
               </div>
 
-              {/* Section 2: Statistics */}
               <div className="sectionTwo">
                 <Statistics />
               </div>
 
-              {/* Section 3: Logo Slider */}
               <div className="sectionThree">
                 <LogoSlider />
               </div>
 
-              {/* Section 4: Comment ça marche */}
               <div className="fard">
                 <div className="sectionFour">
                   <div className="textQA">
@@ -99,7 +99,6 @@ function App() {
                   <img src={comment} alt="comment ça marche" />
                 </div>
 
-                {/* Section 5: Déchets Recyclables */}
                 <div className="sectionFive">
                   <img src={dechets} alt="déchets recy" />
                   <div className="textQA">
@@ -124,7 +123,6 @@ function App() {
                   </div>
                 </div>
 
-                {/* Section 6: Enseignes Partenaires */}
                 <div className="sectionSix">
                   <div className="textQA">
                     <h2>S’engager en</h2>
@@ -137,14 +135,13 @@ function App() {
                       assurée et se fait lors de la collecte des déchets, bien
                       sûr.
                     </p>
-                    <button onClick={handleClick}>
-                      VISITEZ notre boutique
+                    <button onClick={() => navigate("/packs")}>
+                      VISITEZ nos packs
                     </button>
                   </div>
                   <img src={enseignes} alt="enseignes" />
                 </div>
 
-                {/* Section 7: Blog */}
                 <div className="sectionSeven">
                   <h2 className="blogTitle">
                     Articles<span style={{ fontWeight: "bold" }}>Blog</span>
@@ -190,7 +187,6 @@ function App() {
           }
         />
 
-        {/* Autres Routes */}
         <Route path="/404" element={<Error404 />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/Apropos" element={<Apropos />} />
@@ -213,6 +209,10 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/payment" element={<Payment />} />
+        <Route path="/refill-shop" element={<RefillShop />} />
+        <Route path="/refill-product/:id" element={<RefillProductDetails />} />
+        <Route path="/refill-cart" element={<RefillCart />} />
+        <Route path="/packs" element={<Packs />} />
       </Routes>
 
       <ToastContainer

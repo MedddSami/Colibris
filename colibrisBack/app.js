@@ -10,6 +10,9 @@ const blogRoutes = require("./routes/blogRoutes");
 const notifRoutes = require("./routes/notificationRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
+const refillArticleRoutes = require("./routes/refillArticleRoutes");
+const refillCartRoutes = require("./routes/refillCartRoutes");
+const packRoutes = require("./routes/packRoutes");
 const passport = require("passport");
 const session = require("express-session");
 const dotenv = require("dotenv");
@@ -17,6 +20,9 @@ const cors = require("cors");
 const createAdmin = require("./createAdmin");
 require("./cron/sendReminderEmails");
 const contactRoutes = require("./routes/contactRoutes");
+const fs = require("fs");
+const path = require("path");
+const orderRoutes = require("./routes/orderRoutes");
 
 dotenv.config();
 
@@ -38,6 +44,17 @@ app.use(passport.session());
 connectDB();
 connectOauthDB();
 
+// Create uploads directories if they don't exist
+const uploadDirs = [
+  path.join(__dirname, "uploads/refill"),
+  path.join(__dirname, "Uploads/packs"),
+];
+uploadDirs.forEach((dir) => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+});
+
 app.use("/reg-auth", authRoutes);
 app.use("/auth", oauthRoutes);
 app.use("/", userRoutes);
@@ -48,8 +65,14 @@ app.use("/notification", notifRoutes);
 app.use("/cart", cartRoutes);
 app.use("/transaction", transactionRoutes);
 app.use("/contact", contactRoutes);
+app.use("/refill-articles", refillArticleRoutes);
+app.use("/refill-cart", refillCartRoutes);
+app.use("/packs", packRoutes);
+app.use("/orders", orderRoutes);
 
 app.use("/uploads", express.static("uploads"));
+app.use("/uploads/refill", express.static("uploads/refill"));
+app.use("/uploads/packs", express.static("uploads/packs"));
 
 createAdmin();
 
