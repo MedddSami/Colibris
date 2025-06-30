@@ -1,26 +1,28 @@
+/* Import Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
 /* Global styles */
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   margin: 0;
   padding: 0;
 }
 
-/* About Us */
+/* About Us - Améliorations subtiles */
 .about-us {
-  background: url('https://img.freepik.com/photos-gratuite/groupe-gestionnaires-joyeux-communiquant-pendant-reunion_74855-4273.jpg') no-repeat center center/cover;
+  background: linear-gradient(135deg, #2c8037 0%, #39a848 100%);
   text-align: center;
   padding: 100px 20px;
-  color: white;
-  height: 500px;
-  filter: brightness(65%);
+  color: #ffffff;
+  height: 400px;
 }
 
 .about-us h1 {
-  font-weight: bold;
+  font-weight: 700;
   font-size: 3.5rem;
   text-align: center;
-  margin-top: 70px;
-  margin-bottom: 20px;
+  margin-top: 50px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .about-us p {
@@ -29,55 +31,116 @@ body {
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
+  line-height: 1.6;
+  opacity: 0.95;
 }
 
-/* Our Services */
+.about-us-content {
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+
+/* Our Services - Améliorations subtiles */
+.section-header {
+  margin-bottom: 40px;
+}
+
+.section-divider {
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(135deg, #2c8037, #39a848);
+  margin: 15px auto;
+  border-radius: 2px;
+}
+
+.service-icon-container {
+  margin-bottom: 20px;
+}
+
+.service h3 {
+  color: #2c8037;
+  font-size: 1.5rem;
+  margin-bottom: 15px;
+  text-align: center;
+  margin-left: 0px;
+  font-weight: 600;
+}
+
+.service-description {
+  color: #4a5568;
+  line-height: 1.6;
+  font-size: 1.1rem;
+}
+
 .our-services {
-  background-color: white;
+  margin-top: 50px;
+  margin-bottom: 100px;
+  background-color: #f8fafb;
   padding: 40px 20px;
   text-align: center;
-  height: auto; /* Ajuster la hauteur automatiquement */
+  height: auto;
 }
 
 .our-services h2 {
-  color: #377d45;
-  margin-top: 30px;
+  color: #2d3748;
+  font-size: 30px;
+  font-weight: 700;
 }
 
 .services-container {
   display: flex;
   justify-content: space-around;
-  margin-top: 20px;
+  margin-top: 30px;
 }
 
 .service {
   width: 30%;
+  margin-top: 20px;
   text-align: center;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(44, 128, 55, 0.1);
+  background: white;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(44, 128, 55, 0.05);
+}
+
+.service:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(44, 128, 55, 0.15);
 }
 
 .service-icon {
-  font-size: 2.5rem;
-  color: #2b5934;
+  font-size: 4rem;
+  color: #2c8037;
+  transition: color 0.3s ease;
+}
+
+.service:hover .service-icon {
+  color: #39a848;
 }
 
 .service p {
-  color: #333;
+  color: #4a5568;
   margin-top: 30px;
   font-size: 1.2rem;
 }
 
-/* Our Staff */
+/* Our Staff - Améliorations subtiles */
 .our-staff {
-  background-color: #347541;
+  background: linear-gradient(135deg, #2c8037 0%, #39a848 100%);
   color: white;
   padding: 40px 20px;
   text-align: center;
-  height: auto; /* Ajuster la hauteur automatiquement */
+  height: auto;
 }
 
 .our-staff h2 {
   margin-bottom: 20px;
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .staff-container {
@@ -88,50 +151,72 @@ body {
 
 .staff-member {
   text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.staff-member:hover {
+  transform: translateY(-3px);
 }
 
 .staff-photo {
   width: 280px;
   height: 250px;
-  border-radius: 10px;
+  border-radius: 12px;
   margin-bottom: 30px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
 }
 
-/* Contact Us */
+.staff-member:hover .staff-photo {
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.staff-member p {
+  font-weight: 600;
+}
+
+/* Contact Us - Améliorations subtiles */
 .contact-us {
-  background-color: #f8f8f8;
+  background-color: #f8fafb;
   text-align: center;
   padding: 40px 20px;
 }
 
 .contact-us h2 {
-  color: #2b5934;
+  color: #2d3748;
+  font-weight: 700;
 }
 
 .contact-us p {
   max-width: 600px;
   margin: 10px auto;
-  color: #333;
+  color: #4a5568;
+  line-height: 1.6;
 }
 
 .contact-button {
-  background-color: #2b5934;
+  background: linear-gradient(135deg, #2c8037 0%, #39a848 100%);
   color: white;
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
   cursor: pointer;
   font-size: 1rem;
+  font-weight: 600;
   margin-top: 20px;
-  border-radius: 9px;
-  width:120px;
+  border-radius: 10px;
+  width: 140px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(44, 128, 55, 0.2);
 }
 
 .contact-button:hover {
-  background-color: #1e3d23;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(44, 128, 55, 0.3);
 }
 
 .contact-us a {
   color: white;
+  text-decoration: none;
 }
 
 .contact-us a:hover {
@@ -141,7 +226,7 @@ body {
 /* Responsive Design */
 @media (max-width: 900px) {
   .about-us {
-    height: 400px; /* Ajuster la hauteur pour les petits écrans */
+    height: 400px;
     padding: 50px 20px;
   }
 
@@ -184,7 +269,7 @@ body {
 
 @media (max-width: 480px) {
   .about-us {
-    height: 350px; /* Ajuster la hauteur pour les très petits écrans */
+    height: 350px;
     padding: 30px 20px;
   }
 

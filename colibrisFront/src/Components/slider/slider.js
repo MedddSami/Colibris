@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./slider.css";
 import Slide1 from "../../assets/images/Slide1.png";
 import Slide2 from "../../assets/images/Slide2.png";
@@ -8,11 +8,20 @@ import "../../fonts.css";
 import { useNavigate } from "react-router-dom";
 
 const Slider = () => {
-  const navigate = useNavigate(); 
-  const handleClick = () => {
-    navigate('/404');
-  }
+  const navigate = useNavigate();
+  const [isVisible, setIsVisible] = useState(false);
+
+  const handleLearnMore = () => {
+    navigate("/Apropos");
+  };
+
+  const handleSignUp = () => {
+    navigate("/signup");
+  };
+
   useEffect(() => {
+    setIsVisible(true);
+
     let counter = 1;
     const interval = setInterval(() => {
       document.getElementById("radio" + counter).checked = true;
@@ -20,7 +29,10 @@ const Slider = () => {
       if (counter > 4) {
         counter = 1;
       }
-    }, 5000);
+      setIsVisible(false);
+      setTimeout(() => setIsVisible(true), 100);
+    }, 3000);
+
     return () => clearInterval(interval);
   }, []);
 
@@ -33,34 +45,39 @@ const Slider = () => {
         <input type="radio" name="radio-btn" id="radio4" />
 
         <div className="slide first">
-          <img src={Slide1} alt="Slide 1" />
+          <img src={Slide1} alt="Slide 1" className="slide-img" />
         </div>
         <div className="slide">
-          <img src={Slide2} alt="Slide 2" />
+          <img src={Slide2} alt="Slide 2" className="slide-img" />
         </div>
         <div className="slide">
-          <img src={Slide3} alt="Slide 3" />
+          <img src={Slide3} alt="Slide 3" className="slide-img" />
         </div>
         <div className="slide">
-          <img src={Slideentreprises} alt="Slide 4" />
-        </div>
-
-        <div className="navigation-auto">
-          <div className="auto-btn1"></div>
-          <div className="auto-btn2"></div>
-          <div className="auto-btn3"></div>
-          <div className="auto-btn4"></div>
+          <img src={Slideentreprises} alt="Slide 4" className="slide-img" />
         </div>
       </div>
 
-      <div className="fixed-content">
-        <h2>
+      <div
+        className={`fixed-content left-aligned ${isVisible ? "visible" : ""}`}
+      >
+        <h2 className="title-animate">
           Votre engagement change{" "}
-          <span style={{ color: "#39A848" }}>des vies</span> et sauve{" "}
-          <span style={{ color: "#39A848" }}>la planète</span>
+          <span className="highlight-text">des vies</span> et sauve{" "}
+          <span className="highlight-text">la planète</span>
         </h2>
 
-        <button className="learn-more-btn" onClick={handleClick}>Apprendre plus</button>
+        <div className="cta-buttons">
+          <button
+            className="learn-more-btn btn-animate"
+            onClick={handleLearnMore}
+          >
+            Apprendre plus
+          </button>
+          <button className="sign-up-btn btn-animate" onClick={handleSignUp}>
+            Inscrivez-vous
+          </button>
+        </div>
       </div>
 
       <div className="navigation-manual">

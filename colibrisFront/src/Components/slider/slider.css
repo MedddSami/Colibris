@@ -42,7 +42,7 @@
   left: 25%;
   transform: translate(-50%, -50%);
   color: #39a848;
-  text-align: left;
+  text-align: CENTER;
   width: 600px;
   z-index: 10;
   font-family: "AmpleSoft", sans-serif;
@@ -53,8 +53,8 @@
 .fixed-content h2 {
   font-size: 2rem;
   margin-bottom: 20px;
-  margin-left:9px;
-  margin-right:7px;
+  margin-left: 9px;
+  margin-right: 7px;
 }
 
 .learn-more-btn {
@@ -70,7 +70,7 @@
   height: 60px;
   width: 280px;
   border: 3px solid #39a848;
-  margin:0;
+  margin: 0;
 }
 
 .learn-more-btn:hover {
@@ -152,6 +152,167 @@
 .auto-btn4 {
   animation: auto4 8s infinite;
 }
+/* Ajoutez ces styles à votre fichier slider.css */
+
+.cta-buttons {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.sign-up-btn {
+  background-color: #39a848;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 35px;
+  cursor: pointer;
+  color: white;
+  font-size: 28px;
+  font-family: "Gotham", sans-serif;
+  height: 60px;
+  width: 280px;
+  border: 3px solid white;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.sign-up-btn:hover {
+  background-color: #2d8a3a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ANIMATIONS */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Positionnement à gauche */
+.fixed-content.left-aligned {
+  left: 4%;
+  transform: translate(0, -50%);
+  text-align: left;
+  width: auto;
+  max-width: 600px;
+}
+
+/* Animations subtiles */
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translate(-20px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+.visible {
+  animation: fadeInLeft 0.8s ease-out forwards;
+}
+
+@keyframes subtlePulse {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.02) translateY(-2px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.highlight-text {
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.highlight-text:hover {
+  animation: subtlePulse 1.5s infinite;
+}
+
+.btn-animate {
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-animate:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .fixed-content.left-aligned {
+    left: 5%;
+    width: 90%;
+    transform: translate(0, -50%);
+    text-align: center;
+  }
+
+  .cta-buttons {
+    justify-content: center;
+  }
+}
+
+/* Responsive pour les boutons */
+@media (max-width: 768px) {
+  .cta-buttons {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .learn-more-btn,
+  .sign-up-btn {
+    width: 223px;
+    font-size: 23px;
+    margin: 0 !important;
+  }
+}
 
 @media (max-width: 480px) {
   .learn-more-btn {
@@ -166,25 +327,14 @@
     height: 60px;
     width: 223px;
     border: 3px solid #39a848;
-    
+
     /* Centrage */
-    display: block; 
+    display: block;
     margin: 71px auto; /* Centrage horizontal et conservation du margin-top */
-    margin-top:20px;
+    margin-top: 20px;
     transform: none; /* Supprime le décalage */
-}
+  }
 
-
-.fixed-content {
-  width: 98%;
-  max-width: 800px; /* Ajuste selon tes besoins */
-  margin: 0 auto;
-  text-align: center;
-  transform: translate(-25%, -30%);
-}
-}
-
-@media(max-width: 769px){
   .fixed-content {
     width: 98%;
     max-width: 800px; /* Ajuste selon tes besoins */
@@ -194,13 +344,23 @@
   }
 }
 
-@media(max-width: 1024px){
-.fixed-content {
-  width: 98%;
-  margin: 0 auto;
-  text-align: center;
-  transform: translate(-25%, -30%);
+@media (max-width: 769px) {
+  .fixed-content {
+    width: 98%;
+    max-width: 800px; /* Ajuste selon tes besoins */
+    margin: 0 auto;
+    text-align: center;
+    transform: translate(-25%, -30%);
+  }
 }
+
+@media (max-width: 1024px) {
+  .fixed-content {
+    width: 98%;
+    margin: 0 auto;
+    text-align: center;
+    transform: translate(-25%, -30%);
+  }
 }
 
 @keyframes auto1 {
@@ -244,4 +404,38 @@
   100% {
     background: none;
   }
+}
+.slide.first {
+  display: flex;
+  justify-content: flex-end; /* pushes image to the right */
+  align-items: center; /* centers it vertically */
+  height: 100%; /* or any specific height like 400px */
+  padding-right: 40px; /* optional spacing from the edge */
+}
+
+.slide.first img {
+  width: auto;
+  height: auto;
+  max-width: 100%; /* prevents it from overflowing */
+  object-fit: contain;
+}
+
+.child {
+  display: flex;
+  gap: 10px; /* Adjusts spacing between icons */
+  align-items: center; /* Ensures the icons are vertically centered */
+}
+
+#im1:hover,
+#im2:hover,
+#im3:hover,
+#im4:hover {
+  transform: scale(1.1); /* Makes the icons slightly bigger on hover */
+}
+.child #im1 {
+  margin-left: 10px;
+}
+
+.child #im3 {
+  margin-left: 7px;
 }
