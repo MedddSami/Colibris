@@ -150,6 +150,72 @@
   font-size: 1.2rem;
 }
 
+/* Confirmation Popup */
+.confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.confirmation-popup-content {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 8px; /* match --radius if you use CSS variables */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* match --shadow-md */
+  max-width: 400px;
+  width: 90%;
+}
+
+.confirmation-popup-message {
+  color: #4a5568; /* match --text-light */
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.confirmation-popup-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.confirmation-popup-confirm {
+  padding: 0.5rem 1rem;
+  background-color: #1e90ff; /* match --primary-color */
+  color: white;
+  border: none;
+  border-radius: 8px; /* match --radius */
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.confirmation-popup-confirm:hover {
+  background-color: #156fc1; /* darker blue for hover */
+}
+
+.confirmation-popup-cancel {
+  padding: 0.5rem 1rem;
+  background-color: #e2e8f0; /* match --border-color */
+  color: #2d3748; /* match --text-dark */
+  border: none;
+  border-radius: 8px; /* match --radius */
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.confirmation-popup-cancel:hover {
+  background-color: #cbd5e0;
+}
+
 @media (max-width: 768px) {
   .pd-content {
     flex-direction: column;

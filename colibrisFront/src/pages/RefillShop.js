@@ -8,6 +8,26 @@ import "./RefillShop.css";
 
 const BACKEND_URL = "http://localhost:5001";
 
+const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="confirmation-popup">
+      <div className="confirmation-popup-content">
+        <p className="confirmation-popup-message">{message}</p>
+        <div className="confirmation-popup-actions">
+          <button className="confirmation-popup-confirm" onClick={onConfirm}>
+            Confirm
+          </button>
+          <button className="confirmation-popup-cancel" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const RefillShop = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
@@ -31,6 +51,12 @@ const RefillShop = () => {
     indexOfFirstProduct,
     indexOfLastProduct
   );
+
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [confirmConfig, setConfirmConfig] = useState({
+    message: "",
+    onConfirm: () => {},
+  });
 
   useEffect(() => {
     const verifyAccess = async () => {
@@ -267,6 +293,21 @@ const RefillShop = () => {
                     category={product.category}
                     stock={product.stock}
                     isRefill={true}
+                    onAddToCart={(
+                      addToCartCallback,
+                      name,
+                      isRefill,
+                      volume
+                    ) => {
+                      setConfirmConfig({
+                        message: `Are you sure you want to add ${name} (${volume}) to your refill cart?`,
+                        onConfirm: () => {
+                          addToCartCallback();
+                          setShowConfirm(false);
+                        },
+                      });
+                      setShowConfirm(true);
+                    }}
                   />
                 </div>
               ))
@@ -312,6 +353,13 @@ const RefillShop = () => {
           )}
         </div>
       </div>
+
+      <ConfirmationPopup
+        isOpen={showConfirm}
+        message={confirmConfig.message}
+        onConfirm={confirmConfig.onConfirm}
+        onCancel={() => setShowConfirm(false)}
+      />
     </div>
   );
 };
