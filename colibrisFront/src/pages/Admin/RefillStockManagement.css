@@ -20,20 +20,20 @@
   margin-right: 10px;
 }
 
-.stock-table {
+.stock-table-refill-management {
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
 }
 
-.stock-table th,
-.stock-table td {
+.stock-table-refill-management th,
+.stock-table-refill-management td {
   border: 1px solid #ddd;
   padding: 12px;
   text-align: left;
 }
 
-.stock-table th {
+.stock-table-refill-management th {
   background-color: #f4f4f4;
   white-space: nowrap;
 }
@@ -122,12 +122,11 @@
   background-color: #e6f2ff;
 }
 
-.article-form {
+.article-form-refill-management-stock {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  max-width: 400px;
-  margin: 20px auto;
+  align-items: center;
 }
 
 .form-group {
@@ -141,15 +140,15 @@
   color: #333;
 }
 
-.article-form input,
-.article-form select {
+.article-form-refill-management-stock input,
+.article-form-refill-management-stock select {
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 1rem;
 }
 
-.article-form .required {
+.article-form-refill-management-stock .required {
   color: #e74c3c;
   font-weight: bold;
 }
@@ -193,12 +192,12 @@
   z-index: 1000;
 }
 
-.modal-content {
+.modal-content-refill-management {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  min-width: 400px;
-  max-width: 500px;
+  min-width: 600px;
+  max-width: 900px;
 }
 
 /* Responsive styles */
@@ -207,7 +206,7 @@
     padding: 15px;
   }
 
-  .stock-table {
+  .stock-table-refill-management {
     font-size: 0.9rem;
     width: 100%;
   }
@@ -233,25 +232,25 @@
 }
 
 @media (max-width: 640px) {
-  .stock-table {
+  .stock-table-refill-management {
     display: block;
     overflow-x: auto;
     width: 100%;
     box-sizing: border-box;
   }
 
-  .stock-table thead,
-  .stock-table tbody {
+  .stock-table-refill-management thead,
+  .stock-table-refill-management tbody {
     display: table;
     width: 100%;
   }
 
-  .stock-table th,
-  .stock-table td {
+  .stock-table-refill-management th,
+  .stock-table-refill-management td {
     min-width: 100px;
   }
 
-  .article-form {
+  .article-form-refill-management-stock {
     padding: 10px;
   }
 

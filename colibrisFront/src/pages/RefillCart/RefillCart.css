@@ -1,24 +1,24 @@
-.cart-container {
+.cart-container-refill {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
   font-family: Arial, sans-serif;
 }
 
-.cart-title {
+.cart-title-refill {
   font-size: 1.8rem;
   font-weight: 600;
   color: #333;
   margin-bottom: 20px;
 }
 
-.cart-table {
+.cart-table-refill {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.cart-product-row {
+.cart-product-row-refill {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
   align-items: center;
@@ -28,27 +28,27 @@
   background-color: #fff;
 }
 
-.cart-product {
+.cart-product-refill {
   display: flex;
   align-items: center;
   gap: 15px;
 }
 
-.cart-product-image {
+.cart-product-image-refill {
   width: 60px;
   height: 60px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-.cart-product-name {
+.cart-product-name-refill {
   font-size: 1.1rem;
   font-weight: 500;
   color: #333;
   margin: 0;
 }
 
-.cart-product-remove {
+.cart-product-remove-refill {
   background: none;
   border: none;
   color: #d32f2f;
@@ -57,33 +57,33 @@
   margin-top: 5px;
 }
 
-.cart-product-remove:hover {
+.cart-product-remove-refill:hover {
   text-decoration: underline;
 }
 
-.cart-product-price,
-.cart-product-total,
-.cart-product-points {
+.cart-product-price-refill,
+.cart-product-total-refill,
+.cart-product-points-refill {
   font-size: 1rem;
   color: #333;
   margin: 0;
 }
 
-.cart-product-quantity {
+.cart-product-quantity-refill {
   display: flex;
   justify-content: center;
 }
 
-.quantity-control {
+.quantity-control-refill {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.quantity-control button {
+.quantity-control-refill button {
   width: 30px;
   height: 30px;
-  background-color: #1e90ff;
+  background-color: #4488c7;
   color: white;
   border: none;
   border-radius: 4px;
@@ -91,18 +91,18 @@
   font-size: 1.2rem;
 }
 
-.quantity-control button:disabled {
+.quantity-control-refill button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
 }
 
-.quantity-control span {
+.quantity-control-refill span {
   font-size: 1rem;
   min-width: 30px;
   text-align: center;
 }
 
-.cart-final-total {
+.cart-final-total-refill {
   display: flex;
   justify-content: space-between;
   font-size: 1.2rem;
@@ -111,15 +111,15 @@
   margin-top: 20px;
 }
 
-.cart-summary {
+.cart-summary-refill {
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
 }
 
-.checkout-button {
+.checkout-button-refill {
   padding: 10px 20px;
-  background-color: #1e90ff;
+  background-color: #4488c7;
   color: white;
   border: none;
   border-radius: 6px;
@@ -128,16 +128,16 @@
   cursor: pointer;
 }
 
-.checkout-button:hover {
-  background-color: #1c86ee;
+.checkout-button-refill:hover {
+  background-color: #4488c7;
 }
 
-.checkout-button:disabled {
+.checkout-button-refill:disabled {
   background-color: #ccc;
   cursor: not-allowed;
 }
 
-.error-message {
+.error-message-refill {
   color: #d32f2f;
   background-color: #ffe6e6;
   padding: 10px;
@@ -145,7 +145,7 @@
   margin-bottom: 20px;
 }
 
-.success-message {
+.success-message-refill {
   color: #2e7d32;
   background-color: #e8f5e9;
   padding: 10px;
@@ -153,7 +153,7 @@
   margin-bottom: 20px;
 }
 
-.modal {
+.modal-refill {
   position: fixed;
   top: 0;
   left: 0;
@@ -166,7 +166,7 @@
   z-index: 1000;
 }
 
-.modal-content {
+.modal-content-refill {
   background: white;
   padding: 20px;
   border-radius: 8px;
@@ -174,29 +174,30 @@
   max-width: 500px;
 }
 
-.modal-content h2 {
-  margin-top: 0;
+.modal-content-refill h2 {
+  margin-top: 0 !important;
+  margin-bottom: 30px;
 }
 
-.article-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.article-form-refill {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
 }
 
-.article-form label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.article-form-refill label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
 
-.article-form input[type="date"] {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+.article-form-refill #input-refill-cart[type="date"] {
+  padding: 8px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
 }
 
-.submit-btn,
+.submit-btn-refill,
 .close-btn {
   padding: 8px 12px;
   border: none;
@@ -204,18 +205,19 @@
   cursor: pointer;
 }
 
-.submit-btn {
-  background-color: #1e90ff;
+.submit-btn-refill {
+  background-color: #4488c7;
   color: white;
 }
 
-.close-btn {
+.close-btn-refill {
   background-color: #d32f2f;
   color: white;
 }
 
-.action-buttons {
+.action-buttons-refill {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
+  margin-top: 20px;
 }

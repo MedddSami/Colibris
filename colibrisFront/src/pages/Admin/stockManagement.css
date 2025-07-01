@@ -42,6 +42,7 @@
   width: 50px;
   height: 50px;
   object-fit: cover;
+  border-radius: 4px;
 }
 
 .action-buttons {
@@ -54,14 +55,16 @@
 .edit-btn,
 .delete-btn,
 .submit-btn,
-.close-btn {
-  padding: 8px 12px;
+.cancel-btn {
+  padding: 8px 16px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 5px;
+  font-size: 14px;
+  transition: all 0.2s ease;
 }
 
 .add-btn {
@@ -70,21 +73,29 @@
 }
 
 .add-btn:hover {
-  background-color: #45a049;
+  background-color: #3d8b40;
 }
 
 .edit-btn {
   background-color: #2196f3;
   color: white;
+  width: 60px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 4px;
 }
 
 .edit-btn:hover {
-  background-color: #1e88e5;
+  background-color: #0b7dda;
 }
 
 .delete-btn {
   background-color: #e74c3c;
   color: white;
+  width: 60px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 4px;
 }
 
 .delete-btn:hover {
@@ -97,58 +108,84 @@
 }
 
 .submit-btn:hover {
-  background-color: #45a049;
+  background-color: #3d8b40;
 }
 
-.close-btn {
-  background-color: #ccc;
+.cancel-btn {
+  background-color: #f1f1f1;
   color: #333;
 }
 
-.close-btn:hover {
-  background-color: #bbb;
+.cancel-btn:hover {
+  background-color: #e0e0e0;
 }
 
-.article-form {
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  color: #666;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.article-form-stock-management {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  max-width: 400px;
-  margin: 20px auto;
 }
 
-.article-form label {
+.form-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.article-form input,
-.article-form select {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+.form-row {
+  display: flex;
+  gap: 15px;
 }
 
-.article-form .required {
+.form-row .form-group {
+  flex: 1;
+}
+
+.article-form-stock-management input,
+.article-form-stock-management select {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.article-form-stock-management .required {
   color: #e74c3c;
   font-weight: bold;
 }
 
 .preview-image {
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
-  margin-top: 10px;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid #eee;
 }
 
 .error-message {
   color: #e74c3c;
   font-size: 0.9rem;
-  margin-bottom: 10px;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #fdecea;
+  border-radius: 4px;
 }
 
-.modal {
+.modal-stock-management {
   position: fixed;
   top: 0;
   left: 0;
@@ -159,14 +196,87 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  width: 100%;
+  padding: 60px;
 }
 
-.modal-content {
+.modal-content-stock {
   background: white;
-  padding: 20px;
   border-radius: 8px;
-  min-width: 400px;
-  max-width: 500px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.modal-body-stock-management {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.image-upload-container {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.image-upload-label {
+  display: block;
+  cursor: pointer;
+}
+
+.image-upload-input {
+  display: none;
+}
+
+.image-upload-content {
+  border: 2px dashed #ddd;
+  border-radius: 4px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.image-upload-content:hover {
+  border-color: #aaa;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
 }
 
 .icon-code,
@@ -189,13 +299,14 @@
   .edit-btn,
   .delete-btn,
   .submit-btn,
-  .close-btn {
-    padding: 6px 10px;
+  .cancel-btn {
+    padding: 6px 12px;
     font-size: 0.9rem;
   }
 
-  .modal-content {
-    min-width: 300px;
+  .form-row {
+    flex-direction: column;
+    gap: 10px;
   }
 }
 
@@ -218,7 +329,8 @@
     min-width: 100px;
   }
 
-  .article-form {
-    padding: 10px;
+  .modal-content-stock {
+    width: 95%;
+    max-height: 95vh;
   }
 }

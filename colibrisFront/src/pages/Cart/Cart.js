@@ -957,12 +957,14 @@ const Cart = () => {
   }, 0);
 
   if (loading) return <p>Loading cart...</p>;
-  if (error) return <p className="error-message">{error}</p>;
+  if (error && productCartItem.length === 0)
+    return <p className="error-message-refill">{error}</p>;
 
   return (
-    <div className="cart-container">
-      <h2 className="cart-title">Your Cart Items</h2>
-      <div className="cart-table">
+    <div className="cart-container-refill">
+      <h2 className="cart-title-refill">Your Cart Items</h2>
+      {error && <p className="error-message-refill">{error}</p>}
+      <div className="cart-table-refill">
         {productCartItem.length === 0 ? (
           <p>Your cart is empty.</p>
         ) : (
@@ -976,37 +978,52 @@ const Cart = () => {
               (product.article?.prix ?? 0) * (product.quantity ?? 0);
 
             return (
-              <div className="cart-product-row" key={product.article._id}>
-                <div className="cart-product">
-                  <img src={imageUrl} alt={product.article.nom || "Product"} />
+              <div
+                className="cart-product-row-refill"
+                key={product.article._id}
+              >
+                <div className="cart-product-refill">
+                  <img
+                    src={imageUrl}
+                    alt={product.article.nom || "Product"}
+                    className="cart-product-image-refill"
+                  />
                   <div>
-                    <p className="cart-product-name">
+                    <p className="cart-product-name-refill">
                       {product.article.nom || "Unknown Product"}
                     </p>
                     <button
-                      className="cart-product-remove"
+                      className="cart-product-remove-refill"
                       onClick={() => handleRemove(product.article._id)}
                     >
                       Remove
                     </button>
                   </div>
                 </div>
-                <p className="cart-product-price">
+                <p className="cart-product-price-refill">
                   {formatCurrency(product.article?.prix || 0)}
                 </p>
-                <div className="cart-product-quantity">
-                  <div className="quantity-control">
-                    <button onClick={() => handleDecrease(product.article._id)}>
+                <div className="cart-product-quantity-refill">
+                  <div className="quantity-control-refill">
+                    <button
+                      onClick={() => handleDecrease(product.article._id)}
+                      disabled={product.quantity <= 1}
+                    >
                       -
                     </button>
                     <span>{product.quantity || 0}</span>
-                    <button onClick={() => handleIncrease(product.article._id)}>
+                    <button
+                      onClick={() => handleIncrease(product.article._id)}
+                      disabled={product.article.quantite < product.quantity + 1}
+                    >
                       +
                     </button>
                   </div>
                 </div>
-                <p className="cart-product-total">{formatCurrency(total)}</p>
-                <p className="cart-product-points">
+                <p className="cart-product-total-refill">
+                  {formatCurrency(total)}
+                </p>
+                <p className="cart-product-points-refill">
                   {formatNumber(product.article?.points || 0)} points
                 </p>
               </div>
@@ -1014,21 +1031,21 @@ const Cart = () => {
           })
         )}
 
-        <div className="cart-final-total">
+        <div className="cart-final-total-refill">
           <span>Final Total:</span>
           <span>{formatCurrency(finalTotal)}</span>
         </div>
-        <div className="cart-final-total">
+        <div className="cart-final-total-refill">
           <span>Total Points Required:</span>
           <span>{formatNumber(totalPointsRequired)}</span>
         </div>
-        <div className="cart-final-total">
+        <div className="cart-final-total-refill">
           <span>Your Points:</span>
           <span>{formatNumber(userPoints)}</span>
         </div>
-        <div className="cart-summary">
+        <div className="cart-summary-refill">
           <button
-            className="checkout-button"
+            className="checkout-button-refill"
             onClick={handleCheckout}
             disabled={productCartItem.length === 0}
           >
@@ -1038,11 +1055,11 @@ const Cart = () => {
       </div>
 
       {showDeliveryPopup && (
-        <div className="modal">
-          <div className="modal-content">
+        <div className="modal-refill">
+          <div className="modal-content-refill">
             <h2>Choose Delivery Option</h2>
-            {error && <p className="error-message">{error}</p>}
-            <div className="article-form">
+            {error && <p className="error-message-refill">{error}</p>}
+            <div className="article-form-refill">
               <label>
                 <input
                   type="checkbox"
@@ -1085,9 +1102,9 @@ const Cart = () => {
                   : "No upcoming collection"}
                 )
               </label>
-              <div className="action-buttons">
+              <div className="action-buttons-refill">
                 <button
-                  className="submit-btn"
+                  className="submit-btn-refill"
                   onClick={handleConfirmCheckout}
                   disabled={
                     (deliveryOption === "custom" && !deliveryDate) ||
@@ -1098,7 +1115,7 @@ const Cart = () => {
                   Confirm
                 </button>
                 <button
-                  className="close-btn"
+                  className="close-btn-refill"
                   onClick={() => {
                     setShowDeliveryPopup(false);
                     setError(null);

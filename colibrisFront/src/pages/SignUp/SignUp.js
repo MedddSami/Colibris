@@ -213,10 +213,11 @@ const SignUp = () => {
         <h2>Bonjour !</h2>
         <p>Inscrivez-vous pour commencer</p>
         {errors.server && <p className="error">{errors.server}</p>}
-        <form onSubmit={handleSubmit}>
+        <form id="signup-form" onSubmit={handleSubmit}>
           <div className="input-container">
             <FaUser className="icon" />
             <input
+              className="input-sign-up"
               type="text"
               name="name"
               placeholder="Nom d'utilisateur"
@@ -228,6 +229,7 @@ const SignUp = () => {
           <div className="input-container">
             <FaEnvelope className="icon" />
             <input
+              className="input-sign-up"
               type="email"
               name="email"
               placeholder="Email"
@@ -239,6 +241,7 @@ const SignUp = () => {
           <div className="input-container">
             <FaLock className="icon" />
             <input
+              className="input-sign-up"
               type="password"
               name="password"
               placeholder="Mot de passe"
@@ -250,6 +253,7 @@ const SignUp = () => {
           <div className="input-container">
             <FaPhone className="icon" />
             <input
+              className="input-sign-up"
               type="tel"
               name="number1"
               placeholder="Téléphone 1"
@@ -261,6 +265,7 @@ const SignUp = () => {
           <div className="input-container">
             <FaPhone className="icon" />
             <input
+              className="input-sign-up"
               type="tel"
               name="number2"
               placeholder="Téléphone 2 (facultatif)"
@@ -304,6 +309,7 @@ const SignUp = () => {
           </div>
           <div className="input-container">
             <input
+              className="input-sign-up"
               type="file"
               id="profileImage"
               name="profileImage"

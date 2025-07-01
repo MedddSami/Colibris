@@ -9,6 +9,9 @@
   width: 250px;
   background-color: white;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  min-height: 100vh; /* Ensure sidebar extends full viewport height */
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar-header {
@@ -24,6 +27,8 @@
 
 .sidebar nav {
   padding: 10px;
+  flex-grow: 1; /* Allow nav to take up remaining space */
+  padding-bottom: 20px; /* Add padding to prevent last item from sticking to bottom */
 }
 
 .nav-item {
@@ -31,21 +36,24 @@
   align-items: center;
   width: 100%;
   padding: 10px;
-  border: none;
-  background: none;
+  border: 1px solid #06b53a; /* Light green border */
+  border-radius: 8px; /* Rounded corners */
+  background-color: white; /* White background */
   color: black;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, color 0.2s;
+  margin-bottom: 10px; /* Space between menu items */
 }
 
 .nav-item:hover {
-  background-color: #f0f0f0;
-  opacity: 0.8;
+  background-color: #e6fff7; /* Light green background on hover */
+  color: #06b53a;
 }
 
 .nav-item.active {
-  background-color: #e6fff7;
+  background-color: #e6fff7; /* Light green background for active state */
   color: #06b53a;
+  border-color: #06b53a; /* Ensure border remains light green */
 }
 
 .nav-item svg {
@@ -69,4 +77,31 @@
   margin-top: 0;
   margin-bottom: 15px;
   font-size: 1.5rem;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 200px;
+  }
+
+  .sidebar-header h1 {
+    font-size: 1rem;
+  }
+
+  .nav-item {
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    width: 180px;
+  }
+
+  .nav-item {
+    padding: 6px;
+    font-size: 0.85rem;
+  }
 }

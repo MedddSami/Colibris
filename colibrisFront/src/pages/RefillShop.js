@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Card from "../Components/Card/Card";
-import Filter from "../Components/Filter/Filter";
+import Filter from "../Components/Filter-refill/Filter";
 import { getRefillArticles, checkShopAccess } from "../Api/api1";
 import { toast } from "react-toastify";
 import AccessDenied from "../Components/AccessDenied/AccessDenied";
@@ -184,16 +184,16 @@ const RefillShop = () => {
   }
 
   return (
-    <div className="shop-container">
-      <div className="shop-hero">
-        <h1 className="shop-title">Refill - Nos Liquides</h1>
-        <p className="shop-subtitle">
+    <div className="refill-shop-container">
+      <div className="refill-shop-hero">
+        <h1 className="refill-shop-title">Refill - Nos Liquides</h1>
+        <p className="refill-shop-subtitle">
           Découvrez notre sélection de produits liquides de qualité
         </p>
       </div>
 
-      <div className="shop-controls">
-        <div className="shop-search">
+      <div className="refill-shop-controls">
+        <div className="refill-shop-search">
           <input
             type="text"
             placeholder="Rechercher un produit liquide..."
@@ -273,15 +273,6 @@ const RefillShop = () => {
             ) : (
               <div className="no-results">
                 <p>Aucun produit liquide ne correspond à votre recherche.</p>
-                <button
-                  className="reset-search-btn"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setActiveFilters({ category: [], price: [] });
-                  }}
-                >
-                  Réinitialiser la recherche
-                </button>
               </div>
             )}
           </div>

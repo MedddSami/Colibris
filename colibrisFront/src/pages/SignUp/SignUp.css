@@ -74,7 +74,7 @@
 }
 
 /* Form */
-form {
+#signup-form {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -95,14 +95,15 @@ form {
 }
 
 /* Inputs */
-input {
+
+.input-sign-up {
   padding: 10px;
   padding-left: 30px;
   border: 1px solid #ccc;
   border-radius: 18px;
-  width: 100%;
   font-size: 1rem;
   font-family: inherit;
+  width: 100%;
 }
 
 input[type="file"] {
@@ -261,7 +262,7 @@ button.google-signin:hover {
     padding: 10px; /* Reduce padding for smaller screens */
   }
 
-  form {
+  #signup-form {
     max-width: 90%; /* Adjust form width */
   }
 

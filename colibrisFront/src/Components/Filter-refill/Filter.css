@@ -1,0 +1,251 @@
+/* Filter Component Styles */
+:root {
+  --primary-color: #39a848;
+  --primary-dark: #2c8037;
+  --primary-light: #4ebe5a;
+  --primary-lighter: #e6f7e8;
+  --text-dark: #2d3748;
+  --text-light: #4a5568;
+  --text-lighter: #718096;
+  --border-color: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --radius: 8px;
+  --transition: all 0.2s ease;
+}
+
+.filter-container {
+  width: 100%;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background-color: white;
+  height: auto;
+}
+
+.filter-header-refill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.filter-header-refill h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #4488c7;
+  margin: 0;
+}
+
+.clear-filters-btn {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  font-size: 0.875rem;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  transition: var(--transition);
+}
+
+.clear-filters-btn:hover {
+  color: var(--primary-color);
+}
+
+/* Filter Sections */
+.filter-section {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1.5rem;
+}
+
+.filter-section:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.filter-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 1rem;
+}
+
+.filter-section-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-right: 10px;
+}
+
+.chevron {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--text-light);
+  transition: transform 0.2s ease;
+}
+
+.chevron.down {
+  transform: rotate(90deg);
+}
+
+.chevron.right {
+  transform: rotate(0deg);
+}
+
+.filter-section-content {
+  margin-top: 0.5rem;
+}
+
+/* Filter Items */
+.filter-item {
+  margin-bottom: 0.75rem;
+}
+
+.filter-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Custom Checkbox */
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: 28px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 18px;
+  width: 18px;
+  background-color: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  transition: var(--transition);
+}
+
+.checkbox-container:hover .checkmark {
+  border-color: var(--primary-color);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.checkbox-container .checkmark:after {
+  left: 6px;
+  top: 2px;
+  width: 4px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.filter-label {
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.filter-count {
+  font-size: 0.8rem;
+  color: var(--text-lighter);
+  background-color: var(--border-color);
+  padding: 0.1rem 0.4rem;
+  border-radius: 9999px;
+  margin-left: 0.5rem;
+}
+
+/* Star Rating */
+.stars-container {
+  display: flex;
+  align-items: center;
+}
+
+.star {
+  color: #d1d5db;
+  font-size: 1rem;
+}
+
+.star.filled {
+  color: #facc15;
+}
+
+.rating-text {
+  font-size: 0.8rem;
+  color: var(--text-lighter);
+  margin-left: 0.5rem;
+}
+
+/* Apply Filters Button (Mobile) */
+.apply-filters-btn {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 1.5rem;
+  position: relative;
+}
+
+.apply-filters-btn:hover {
+  background-color: var(--primary-dark);
+}
+
+.filter-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background-color: #ef4444;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive styles */
+@media (min-width: 768px) {
+  .apply-filters-btn {
+    display: none; /* Hide on desktop */
+  }
+}

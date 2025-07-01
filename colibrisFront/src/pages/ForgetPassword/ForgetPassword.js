@@ -58,11 +58,12 @@ const ForgotPassword = () => {
           <br />
           <span>votre mot de passe</span>
         </p>
-        <form onSubmit={handleSubmit}>
-          <div className="input-container">
+        <form id="forget-pass-form" onSubmit={handleSubmit}>
+          <div className="input-container-forget-password">
             <label htmlFor="email">Email</label>
             <FaEnvelope className="icon2" />
             <input
+              className="input-forget-password"
               id="email"
               type="email"
               placeholder="Email"

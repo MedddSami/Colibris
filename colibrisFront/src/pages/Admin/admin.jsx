@@ -18,9 +18,9 @@ import BlogManagement from "./BlogManagement";
 import StockManagement from "./stockManagement";
 import RefillStockManagement from "./RefillStockManagement";
 import TransactionsList from "./transactionsList";
-import PackManagement from "./PackManagement";
+import PackManagement from "./PackManagement/PackManagement";
 import OrdersManagement from "./OrdersManagement";
-import RefillOrdersManagement from "./RefillOrdersManagement";
+import RefillOrdersManagement from "./RefillOrderManagement/RefillOrdersManagement";
 import ChiffreManagement from "./ChiffreManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;

@@ -344,7 +344,7 @@ const PackManagement = () => {
 export default PackManagement;*/
 import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload } from "lucide-react";
-import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../Api/api1";
+import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
 import "./PackManagement.css";
 import { toast } from "react-toastify";
 

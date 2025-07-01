@@ -1241,15 +1241,6 @@ const Shop = () => {
             ) : (
               <div className="no-results">
                 <p>Aucun produit ne correspond à votre recherche.</p>
-                <button
-                  className="reset-search-btn"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setActiveFilters({ category: [], price: [] });
-                  }}
-                >
-                  Réinitialiser la recherche
-                </button>
               </div>
             )}
           </div>

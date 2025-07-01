@@ -52,7 +52,7 @@
 .pd-price {
   font-size: 1.8rem;
   font-weight: 600;
-  color: #1e90ff;
+  color: #4488c7;
 }
 
 .pd-currency {
@@ -89,7 +89,7 @@
 .pd-quantity-btn {
   width: 40px;
   height: 40px;
-  background-color: #1e90ff;
+  background-color: #4488c7;
   color: white;
   border: none;
   border-radius: 4px;
@@ -129,7 +129,7 @@
 
 .pd-add-to-cart-btn {
   padding: 12px 20px;
-  background-color: #1e90ff;
+  background-color: #4488c7;
   color: white;
   border: none;
   border-radius: 6px;
@@ -143,7 +143,7 @@
 }
 
 .pd-add-to-cart-btn:hover {
-  background-color: #1c86ee;
+  background-color: #4488c7;
 }
 
 .pd-cart-icon {
