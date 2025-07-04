@@ -18,10 +18,10 @@ const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
         <p className="confirmation-popup-message">{message}</p>
         <div className="confirmation-popup-actions">
           <button className="confirmation-popup-confirm" onClick={onConfirm}>
-            Confirm
+            Confirmer
           </button>
           <button className="confirmation-popup-cancel" onClick={onCancel}>
-            Cancel
+            Annuler
           </button>
         </div>
       </div>
@@ -335,9 +335,9 @@ const Shop = () => {
                     ) => {
                       setConfirmConfig({
                         title: "Confirm Add to Cart",
-                        message: `Are you sure you want to add ${name} (${
-                          isRefill ? volume : "1 unit"
-                        }) to your ${isRefill ? "refill " : ""}cart?`,
+                        message: `Etes-vous sur d'ajouter ${name} (${
+                          isRefill ? volume : "1 entité"
+                        }) à votre ${isRefill ? "refill " : ""}panier?`,
                         onConfirm: () => {
                           addToCartCallback();
                           setShowConfirm(false);

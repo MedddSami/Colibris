@@ -38,14 +38,9 @@ exports.getUsersByRole = async (req, res) => {
 };
 
 exports.getAvailableCollections = async (req, res) => {
-  const currentDate = new Date();
-  const futureDate = new Date();
-  futureDate.setDate(currentDate.getDate() + 14);
-
   try {
-    const collections = await Collection.find({
-      date: { $gte: currentDate, $lte: futureDate },
-    });
+    // Fetch all collections without date restriction for admins
+    const collections = await Collection.find({});
 
     const formattedCollections = collections.map((collection) => ({
       ...collection._doc,

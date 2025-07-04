@@ -131,34 +131,55 @@
 }
 
 .auth-prompt-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  background-color: #f9f9f9;
-  font-family: "Roboto", Arial, sans-serif;
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 2.5rem;
+  text-align: center;
+  background: #39a84813;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  font-family: "Inter", -apple-system, sans-serif;
 }
 
 .auth-prompt-text {
-  font-size: 1.5em;
-  color: #333;
-  margin: 10px 0;
+  color: #4a5568;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+.auth-prompt-text-title {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(45deg, #2e8b3a, #39a848);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.auth-prompt-text:last-of-type {
+  margin-top: 1.8rem;
+  margin-bottom: 0;
 }
 
 .auth-button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 1em;
+  padding: 0.8rem 2rem;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 1rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.3s ease;
+  border: none;
+  display: inline-block;
 }
 
 .login-button {
-  background-color: #28a745;
+  background: linear-gradient(135deg, #2e8b3a 0%, #39a848 100%);
   color: white;
-  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(68, 136, 199, 0.25);
 }
 
 .login-button:hover {
@@ -166,14 +187,18 @@
 }
 
 .signup-button {
-  background-color: transparent;
-  color: #28a745;
-  border: 2px solid #28a745;
-  padding: 8px 18px;
+  background: none;
+  color: #39a848;
+  padding: 0;
+  margin-left: 0.3rem;
+  text-decoration: underline;
+  font-weight: 600;
+  font-size: 1.05rem;
 }
 
 .signup-button:hover {
-  background-color: #e7f8ec;
+  color: #39a848;
+  text-decoration: none;
 }
 
 @media (max-width: 768px) {
@@ -213,7 +238,8 @@
   }
 
   .auth-prompt-container {
-    padding: 20px;
+    padding: 1.8rem;
+    margin: 1.5rem;
   }
 
   .auth-prompt-text {
@@ -221,8 +247,7 @@
   }
 
   .auth-button {
-    width: 100%;
-    font-size: 0.9em;
+    padding: 0.7rem 1.5rem;
   }
 }
 

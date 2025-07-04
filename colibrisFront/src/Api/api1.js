@@ -42,7 +42,7 @@ export const deletePack = async (id, token) => {
 };
 
 export const purchasePack = async (packId, token) => {
-  console.log("Purchasing pack with ID:", packId, "Token:", token); // Debug log
+  console.log("Purchasing pack with ID:", packId, "Token:", token);
   try {
     const response = await axios.post(
       `${API_URL}/packs/purchase/${packId}`,
@@ -79,6 +79,13 @@ export const grantPackAccess = async (userId, packId, token) => {
   return response.data;
 };
 
+export const checkShopAccess = async (token) => {
+  const response = await axios.get(`${API_URL}/packs/check-access`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data;
+};
+
 export const getRefillArticles = async () => {
   const response = await axios.get(`${API_URL}/refill-articles`);
   return response.data;
@@ -106,6 +113,11 @@ export const deleteRefillArticle = async (id, token) => {
   const response = await axios.delete(`${API_URL}/refill-articles/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  return response.data;
+};
+
+export const getArticles = async () => {
+  const response = await axios.get(`${API_URL}/articles`);
   return response.data;
 };*/
 import axios from "axios";
@@ -151,12 +163,22 @@ export const deletePack = async (id, token) => {
   return response.data;
 };
 
-export const purchasePack = async (packId, token) => {
-  console.log("Purchasing pack with ID:", packId, "Token:", token);
+export const purchasePack = async (packId, purchaseData, token) => {
+  console.log(
+    "Purchasing pack with ID:",
+    packId,
+    "Data:",
+    purchaseData,
+    "Token:",
+    token
+  );
   try {
     const response = await axios.post(
       `${API_URL}/packs/purchase/${packId}`,
-      {},
+      {
+        ...purchaseData,
+        deliveryOption: purchaseData.deliveryOption || "custom",
+      }, // Ensure deliveryOption
       {
         headers: { Authorization: `Bearer ${token}` },
       }
@@ -187,6 +209,24 @@ export const grantPackAccess = async (userId, packId, token) => {
     }
   );
   return response.data;
+};
+
+export const deletePackPurchase = async (userId, packId, token) => {
+  try {
+    const response = await axios.delete(
+      `${API_URL}/packs/purchase/${userId}/${packId}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error(
+      "Delete pack purchase API error:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
 };
 
 export const checkShopAccess = async (token) => {

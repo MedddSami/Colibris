@@ -6,11 +6,11 @@ import { EditOutlined } from "@ant-design/icons"
 import "./ChiffreManagement.css"
 
 // Import des vraies images de votre projet
-import PickupIcon from "../../assets/images/pickups.png"
-import QuantityIcon from "../../assets/images/qtés.png"
-import HouseIcon from "../../assets/images/ménages.png"
-import EnterpriseIcon from "../../assets/images/entreprises.png"
-import RecycleIcon from "../../assets/images/taux.png"
+import PickupIcon from "../../../assets/images/pickups.png"
+import QuantityIcon from "../../../assets/images/qtés.png"
+import HouseIcon from "../../../assets/images/ménages.png"
+import EnterpriseIcon from "../../../assets/images/entreprises.png"
+import RecycleIcon from "../../../assets/images/taux.png"
 
 const ChiffreManagement = () => {
     const [chiffres, setChiffres] = useState([])

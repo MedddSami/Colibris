@@ -220,7 +220,7 @@ const SignUp = () => {
               className="input-sign-up"
               type="text"
               name="name"
-              placeholder="Nom d'utilisateur"
+              placeholder="Nom Prénom"
               value={formData.name}
               onChange={handleChange}
             />

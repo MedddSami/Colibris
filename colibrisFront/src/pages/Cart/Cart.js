@@ -203,7 +203,7 @@ const Cart = () => {
         setProductCartItem([]);
         setShowDeliveryPopup(false);
         setError(null);
-        toast.success("Order placed successfully!");
+        toast.success("Commande passée avec succès !");
       }
     } catch (error) {
       console.error("Error creating order:", error);
@@ -229,11 +229,11 @@ const Cart = () => {
 
   return (
     <div className="cart-container-refill">
-      <h2 className="cart-title-refill">Your Cart Items</h2>
+      <h2 className="cart-title-refill">Votre panier</h2>
       {error && <p className="error-message-refill">{error}</p>}
       <div className="cart-table-refill">
         {productCartItem.length === 0 ? (
-          <p>Your cart is empty.</p>
+          <p>Votre panier est vide.</p>
         ) : (
           productCartItem.map((product) => {
             if (!product.article) return null;
@@ -263,7 +263,7 @@ const Cart = () => {
                       className="cart-product-remove-refill"
                       onClick={() => handleRemove(product.article._id)}
                     >
-                      Remove
+                      Supprimer
                     </button>
                   </div>
                 </div>
@@ -299,15 +299,15 @@ const Cart = () => {
         )}
 
         <div className="cart-final-total-refill">
-          <span>Final Total:</span>
+          <span>Total finale:</span>
           <span>{formatCurrency(finalTotal)}</span>
         </div>
         <div className="cart-final-total-refill">
-          <span>Total Points Required:</span>
+          <span>Total des points à payer:</span>
           <span>{formatNumber(totalPointsRequired)}</span>
         </div>
         <div className="cart-final-total-refill">
-          <span>Your Points:</span>
+          <span>Vos points:</span>
           <span>{formatNumber(userPoints)}</span>
         </div>
         <div className="cart-summary-refill">
@@ -324,7 +324,7 @@ const Cart = () => {
       {showDeliveryPopup && (
         <div className="modal-refill">
           <div className="modal-content-refill">
-            <h2>Choose Delivery Option</h2>
+            <h2>Choisir les options de la commande</h2>
             {error && <p className="error-message-refill">{error}</p>}
             <div className="article-form-refill">
               <label>
@@ -334,8 +334,8 @@ const Cart = () => {
                   onChange={(e) => setUsePoints(e.target.checked)}
                   disabled={userPoints < totalPointsRequired}
                 />
-                Use Points ({formatNumber(totalPointsRequired)} required,{" "}
-                {formatNumber(userPoints)} available)
+                Utiliser les points ({formatNumber(totalPointsRequired)} à
+                payer, {formatNumber(userPoints)} valables)
               </label>
               <label>
                 <input
@@ -344,7 +344,7 @@ const Cart = () => {
                   checked={deliveryOption === "custom"}
                   onChange={() => setDeliveryOption("custom")}
                 />
-                Custom Delivery Date (+7 TND)
+                Date de livraison personalisée (+7 TND)
               </label>
               {deliveryOption === "custom" && (
                 <input
@@ -363,10 +363,10 @@ const Cart = () => {
                   onChange={() => setDeliveryOption("collection")}
                   disabled={!nextCollectionDate}
                 />
-                Next Collection Day (
+                Prochain jour de collecte (
                 {nextCollectionDate
                   ? new Date(nextCollectionDate).toLocaleDateString("fr-TN")
-                  : "No upcoming collection"}
+                  : "Pas de collecte disponible"}{" "}
                 )
               </label>
               <div className="action-buttons-refill">
@@ -379,7 +379,7 @@ const Cart = () => {
                     (usePoints && userPoints < totalPointsRequired)
                   }
                 >
-                  Confirm
+                  Confirmer
                 </button>
                 <button
                   className="close-btn-refill"
@@ -388,7 +388,7 @@ const Cart = () => {
                     setError(null);
                   }}
                 >
-                  Cancel
+                  Annuler
                 </button>
               </div>
             </div>

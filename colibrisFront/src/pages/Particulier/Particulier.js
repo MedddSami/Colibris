@@ -584,8 +584,8 @@ function Particulier() {
   );
 }
 
-export default Particulier;*/
-/*import React, { useState, useEffect } from "react";
+export default Particulier;
+import React, { useState, useEffect } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -1167,27 +1167,38 @@ function Particulier() {
       const collections = response.data;
       setAvailableCollectes(collections);
 
-      const formattedEvents = collections.map((event) => {
-        const parsedDate = moment(event.date, "DD/MM/YYYY").set({
-          hour: parseInt(event.time.split(":")[0]),
-          minute: parseInt(event.time.split(":")[1]),
-        });
+      const formattedEvents = collections
+        .map((event) => {
+          // Validate date format
+          const isValidDate = moment(event.date, "DD/MM/YYYY", true).isValid();
+          if (!isValidDate) {
+            console.warn(
+              `Invalid date format for collection ${event._id}: ${event.date}`
+            );
+            return null;
+          }
 
-        return {
-          id: event._id,
-          title: `Collecte à ${event.time}`,
-          start: parsedDate.toISOString(),
-          end: parsedDate.toISOString(),
-          description: `Collecte à ${event.location}`,
-          booked: false,
-          bookingsCount: event.maxCollection - event.maxCollection,
-          maxCapacity: event.maxCollection,
-          backgroundColor: "",
-          location: event.location,
-          originalDate: event.date,
-          originalTime: event.time,
-        };
-      });
+          const parsedDate = moment(event.date, "DD/MM/YYYY").set({
+            hour: parseInt(event.time.split(":")[0]),
+            minute: parseInt(event.time.split(":")[1]),
+          });
+
+          return {
+            id: event._id,
+            title: `Collecte à ${event.time}`,
+            start: parsedDate.toISOString(),
+            end: parsedDate.toISOString(),
+            description: `Collecte à ${event.location}`,
+            booked: false,
+            bookingsCount: event.booked || 0, // Use booked field if available, else 0
+            maxCapacity: event.maxCollection,
+            backgroundColor: "",
+            location: event.location,
+            originalDate: event.date,
+            originalTime: event.time,
+          };
+        })
+        .filter((event) => event !== null); // Remove invalid collections
 
       setEvents(formattedEvents);
     } catch (error) {
@@ -1436,7 +1447,7 @@ function Particulier() {
   if (!isAuthenticated) {
     return (
       <div className="auth-prompt-container">
-        <p className="auth-prompt-text">Connectez-vous pour réserver</p>
+        <p className="auth-prompt-text-title">Connectez-vous pour réserver</p>
         <button
           className="auth-button login-button"
           onClick={() => navigate("/login")}
@@ -1570,7 +1581,7 @@ function Particulier() {
 
       {showBookingModal && selectedDate && selectedCollecte && (
         <div className="modal-overlay">
-          <div className="modal-content-particluier">
+          <div className="modal-content-particulier">
             <h3>Confirmer la réservation</h3>
             <p>
               Vous êtes sur le point de réserver une collecte pour le{" "}
@@ -1602,7 +1613,7 @@ function Particulier() {
 
       {showFullModal && selectedDate && selectedCollecte && (
         <div className="modal-overlay">
-          <div className="modal-content-particluier">
+          <div className="modal-content-particulier">
             <h3>Collecte complète</h3>
             <p>
               La collecte du{" "}
@@ -1637,7 +1648,7 @@ function Particulier() {
 
       {showReportModal && selectedReservation && (
         <div className="modal-overlay">
-          <div className="modal-content-particluier">
+          <div className="modal-content-particulier">
             <h3>Suggérer une nouvelle date</h3>
             <p>
               Réservation actuelle: <strong>{selectedReservation.title}</strong>{" "}

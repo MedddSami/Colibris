@@ -72,12 +72,79 @@ const jwtUserSchema = new mongoose.Schema({
     type: String,
     default: "none",
   },
+  purchasedPacks: [
+    {
+      packId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Pack",
+      },
+      status: {
+        type: String,
+        enum: ["pending", "granted"],
+        default: "pending",
+      },
+      purchaseDate: {
+        type: Date,
+        default: Date.now,
+      },
+      location: {
+        type: String,
+        default: "none",
+      },
+      accessUntil: { type: Date },
+    },
+  ],
+  points: {
+    type: Number,
+    default: 0,
+  },
 });
 
 module.exports = mongoose.model("JWTUser", jwtUserSchema);*/
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const validator = require("validator");
+
+const purchasedPackSchema = new mongoose.Schema({
+  packId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Pack",
+    required: true,
+  },
+  status: {
+    type: String,
+    enum: ["pending", "granted"],
+    default: "pending",
+  },
+  purchaseDate: {
+    type: Date,
+    default: Date.now,
+  },
+  location: {
+    type: String,
+    default: "none",
+  },
+  deliveryOption: {
+    type: String,
+    enum: ["custom", "collection"],
+    required: false,
+  },
+  deliveryDate: {
+    type: Date,
+    required: function () {
+      return (
+        this.deliveryOption === "custom" || this.deliveryOption === "collection"
+      );
+    },
+  },
+  usePoints: {
+    type: Boolean,
+    default: false,
+  },
+  accessUntil: {
+    type: Date,
+  },
+});
 
 const jwtUserSchema = new mongoose.Schema({
   name: {
@@ -142,38 +209,18 @@ const jwtUserSchema = new mongoose.Schema({
     type: String,
   },
   profileImage: {
-    type: String, // Store the URL/path of the profile image
-    default: "", // Optional: default to empty string if no image is provided
+    type: String,
+    default: "",
   },
   location2: {
     type: String,
     default: "none",
   },
-  purchasedPacks: [
-    {
-      packId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Pack",
-      },
-      status: {
-        type: String,
-        enum: ["pending", "granted"],
-        default: "pending",
-      },
-      purchaseDate: {
-        type: Date,
-        default: Date.now,
-      },
-      location: {
-        type: String,
-        default: "none",
-      },
-      accessUntil: { type: Date },
-    },
-  ],
+  purchasedPacks: [purchasedPackSchema],
   points: {
     type: Number,
     default: 0,
+    min: 0,
   },
 });
 

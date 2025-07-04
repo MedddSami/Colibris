@@ -16,10 +16,10 @@
 }
 
 .pack-container {
+  background-color: white;
   padding: 1.5rem;
-  background-color: var(--primary-bg);
   min-height: 100vh;
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
   width: 100%; /* Ensure container takes full width */
   box-sizing: border-box; /* Prevent padding from affecting width */
@@ -164,8 +164,14 @@
   background-color: var(--primary-dark);
 }
 
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
 .pack-table {
   width: 100%;
+  min-width: 100%; /* Ensure table content takes full width */
   border-collapse: collapse;
   background: white;
   border-radius: var(--radius);
@@ -198,32 +204,10 @@
   border-radius: var(--radius);
 }
 
-.edit-btn,
-.delete-btn {
-  padding: 0.5rem;
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: var(--transition);
-  margin-right: 0.5rem;
-}
-
-.edit-btn {
-  background-color: var(--primary-light);
-  color: white;
-}
-
-.edit-btn:hover {
-  background-color: var(--primary-dark);
-}
-
-.delete-btn {
-  background-color: #e53e3e;
-  color: white;
-}
-
-.delete-btn:hover {
-  background-color: #c53030;
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 h3 {
@@ -231,6 +215,126 @@ h3 {
   font-weight: 600;
   color: var(--text-dark);
   margin-bottom: 1rem;
+}
+
+/* Confirmation Popup */
+.confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.confirmation-popup-content {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 90%;
+}
+
+.confirmation-popup-message {
+  color: #4a5568;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.confirmation-popup-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.confirmation-popup-confirm {
+  padding: 0.5rem 1rem;
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.confirmation-popup-confirm:hover {
+  background-color: #c0392b;
+}
+
+.confirmation-popup-cancel {
+  padding: 0.5rem 1rem;
+  background-color: #e2e8f0;
+  color: #2d3748;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.confirmation-popup-cancel:hover {
+  background-color: #cbd5e0;
+}
+
+/* Specific button class names for context */
+.pack-edit-btn,
+.pack-delete-btn {
+  /* Inherit base styles for consistent size and radius */
+  padding: 0.5rem 1rem; /* Unified padding for consistent size and height */
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+  margin-right: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5; /* Ensure consistent height */
+}
+
+/* Pack table edit button */
+.pack-edit-btn {
+  background-color: var(--primary-light);
+  color: white;
+}
+.pack-edit-btn:hover {
+  background-color: var(--primary-dark);
+}
+
+/* Pack table delete button */
+.pack-delete-btn {
+  background-color: #e53e3e;
+  color: white;
+}
+.pack-delete-btn:hover {
+  background-color: #c53030;
+}
+
+/* Pending requests grant button */
+.grant-access-btn {
+  background-color: var(--primary-color);
+  color: white;
+  font-weight: 500;
+  width: 120px; /* Fixed width for consistency */
+}
+.grant-access-btn:hover {
+  background-color: var(--primary-dark);
+}
+
+/* Pending requests reject button */
+.reject-access-btn {
+  background-color: #e53e3e;
+  color: white;
+  font-weight: 500;
+  width: 100px; /* Fixed width for consistency */
+}
+.reject-access-btn:hover {
+  background-color: #c53030;
 }
 
 /* Responsive styles */
@@ -247,7 +351,6 @@ h3 {
 
   .pack-table {
     font-size: 0.9rem;
-    width: 100%; /* Ensure full width in responsive view */
   }
 
   .table-image {
@@ -256,18 +359,23 @@ h3 {
 
   .edit-btn,
   .delete-btn,
-  .submit-btn {
+  .submit-btn,
+  .grant-access-btn,
+  .reject-access-btn {
     padding: 0.5rem;
     font-size: 0.9rem;
+    line-height: 1.5; /* Maintain consistent height */
   }
 }
 
 @media (max-width: 640px) {
+  .table-container {
+    overflow-x: auto;
+    width: 100%;
+  }
+
   .pack-table {
-    display: block;
-    overflow-x: auto; /* Enable horizontal scrolling for small screens */
-    width: 100%; /* Ensure full width */
-    box-sizing: border-box;
+    min-width: 100%; /* Ensure table content takes full width */
   }
 
   .pack-table thead,
@@ -282,5 +390,10 @@ h3 {
 
   .form-preview-image {
     max-width: 150px;
+  }
+
+  .action-buttons {
+    flex-direction: row;
+    gap: 0.5rem;
   }
 }

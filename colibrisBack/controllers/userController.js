@@ -36,13 +36,10 @@ const validGovernorates = [
 
 exports.getAvailableCollectionsByLocation = async (locations) => {
   const currentDate = new Date();
-  const futureDate = new Date();
-  futureDate.setDate(currentDate.getDate() + 14);
-
   try {
     const collections = await Collection.find({
       location: { $in: locations }, // Match any location in the array
-      date: { $gte: currentDate, $lte: futureDate },
+      date: { $gte: currentDate }, // Only future collections
     }).lean(); // Use lean for performance
     return collections;
   } catch (err) {

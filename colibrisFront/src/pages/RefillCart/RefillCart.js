@@ -335,7 +335,7 @@ const RefillCart = () => {
                       className="cart-product-remove-refill"
                       onClick={() => handleRemove(product.article._id)}
                     >
-                      Remove
+                      Supprimer
                     </button>
                   </div>
                 </div>
@@ -375,15 +375,15 @@ const RefillCart = () => {
         )}
 
         <div className="cart-final-total-refill">
-          <span>Final Total:</span>
+          <span>Total final:</span>
           <span>{formatCurrency(finalTotal)}</span>
         </div>
         <div className="cart-final-total-refill">
-          <span>Total Points Required:</span>
+          <span>Total des points à payer:</span>
           <span>{formatNumber(totalPoints)}</span>
         </div>
         <div className="cart-final-total-refill">
-          <span>Your Points:</span>
+          <span>Vos Points:</span>
           <span>{formatNumber(userPoints)}</span>
         </div>
         <div className="cart-summary-refill">
@@ -392,7 +392,7 @@ const RefillCart = () => {
             onClick={handleCheckout}
             disabled={productCartItem.length === 0}
           >
-            Finaliser la commande
+            Check-out
           </button>
         </div>
       </div>

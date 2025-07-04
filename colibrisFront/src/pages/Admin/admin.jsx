@@ -11,17 +11,17 @@ import {
   BarChart2
 } from "lucide-react";
 import "./admin.css";
-import UsersList from "./userList";
-import CompanyManagement from "./companyManagement";
-import RdvManagement from "./rdvManagement";
-import BlogManagement from "./BlogManagement";
-import StockManagement from "./stockManagement";
-import RefillStockManagement from "./RefillStockManagement";
-import TransactionsList from "./transactionsList";
+import UsersList from "./userList/userList";
+import CompanyManagement from "./CompanyManagement/companyManagement";
+import RdvManagement from "./rdvManagement/rdvManagement";
+import BlogManagement from "./BlogManagement/BlogManagement";
+import StockManagement from "./stockManagement/stockManagement";
+import RefillStockManagement from "./RefillStockManagement/RefillStockManagement";
+import TransactionsList from "./transactionsList/transactionsList";
 import PackManagement from "./PackManagement/PackManagement";
-import OrdersManagement from "./OrdersManagement";
+import OrdersManagement from "./OrdersManagement/OrdersManagement";
 import RefillOrdersManagement from "./RefillOrderManagement/RefillOrdersManagement";
-import ChiffreManagement from "./ChiffreManagement";
+import ChiffreManagement from "./ChiffreManagement/ChiffreManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;
 const CompanyManagementContainer = () => <CompanyManagement />;

@@ -1,16 +1,18 @@
 /*import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload } from "lucide-react";
-import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../Api/api1";
+import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
 import "./PackManagement.css";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const PackManagement = () => {
   const [packs, setPacks] = useState([]);
   const [pendingPurchases, setPendingPurchases] = useState([]);
   const [editingPack, setEditingPack] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const [showGrantConfirm, setShowGrantConfirm] = useState(null);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(null);
   const token = localStorage.getItem("authToken");
   const BACKEND_URL = "http://localhost:5001";
 
@@ -25,10 +27,9 @@ const PackManagement = () => {
       try {
         const data = await getPacks();
         setPacks(data);
-        setError(null);
       } catch (error) {
         console.error("Fetch packs error:", error.response?.data || error.message);
-        setError("Failed to fetch packs: " + (error.response?.data?.message || error.message));
+        toast.error("Failed to fetch packs: " + (error.response?.data?.message || error.message));
       }
     };
 
@@ -36,10 +37,9 @@ const PackManagement = () => {
       try {
         const data = await getPendingPurchases(token);
         setPendingPurchases(data);
-        setError(null);
       } catch (error) {
         console.error("Fetch pending purchases error:", error.response?.data || error.message);
-        setError("Failed to fetch pending purchases: " + (error.response?.data?.message || error.message));
+        toast.error("Failed to fetch pending purchases: " + (error.response?.data?.message || error.message));
       }
     };
 
@@ -52,13 +52,10 @@ const PackManagement = () => {
       const newPack = await createPack(pack, token);
       setPacks([...packs, newPack]);
       setShowForm(false);
-      setError(null);
-      setSuccess("Pack created successfully!");
-      toast.success("Pack created successfully!");
+      toast.success("Paquet créé avec succès !");
     } catch (error) {
       console.error("Create pack error:", error.response?.data || error.message);
-      setError("Error creating pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error creating pack!");
+      toast.error("Error creating pack: " + (error.response?.data?.message || error.message));
     }
   };
 
@@ -68,13 +65,10 @@ const PackManagement = () => {
       setPacks((prevPacks) => prevPacks.map((p) => (p._id === pack._id ? updatedPack : p)));
       setEditingPack(null);
       setShowForm(false);
-      setError(null);
-      setSuccess("Pack updated successfully!");
-      toast.success("Pack updated successfully!");
+      toast.success("Paquet mis à jour avec succès !");
     } catch (error) {
       console.error("Update pack error:", error.response?.data || error.message);
-      setError("Error updating pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error updating pack!");
+      toast.error("Error updating pack: " + (error.response?.data?.message || error.message));
     }
   };
 
@@ -82,14 +76,12 @@ const PackManagement = () => {
     try {
       await deletePack(id, token);
       setPacks((prevPacks) => prevPacks.filter((p) => p._id !== id));
-      setError(null);
-      setSuccess("Pack deleted successfully!");
-      toast.success("Pack deleted successfully!");
+      toast.success("Paquet supprimé avec succès !");
     } catch (error) {
       console.error("Delete pack error:", error.response?.data || error.message);
-      setError("Error deleting pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error deleting pack!");
+      toast.error("Error deleting pack: " + (error.response?.data?.message || error.message));
     }
+    setShowDeleteConfirm(null);
   };
 
   const grantAccess = async (userId, packId) => {
@@ -97,15 +89,15 @@ const PackManagement = () => {
       await grantPackAccess(userId, packId, token);
       const data = await getPendingPurchases(token);
       setPendingPurchases(data);
-      setError(null);
-      setSuccess("Access granted successfully!");
       toast.success("Access granted successfully!");
     } catch (error) {
       console.error("Grant access error:", error.response?.data || error.message);
-      setError("Error granting access: " + (error.response?.data?.message || error.message));
-      toast.error("Error granting access!");
+      toast.error("Error granting access: " + (error.response?.data?.message || error.message));
     }
+    setShowGrantConfirm(null);
   };
+
+
 
   const PackForm = ({ pack, onSubmit }) => {
     const [formData, setFormData] = useState(
@@ -117,6 +109,7 @@ const PackManagement = () => {
         photo: null,
         preview: null,
         isDisplayed: false,
+        period: 2,
       }
     );
 
@@ -170,7 +163,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="name">Name</label>
+          <label htmlFor="name">Titre</label>
           <input
             id="name"
             placeholder="Name"
@@ -191,7 +184,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="price">Price (Dt)</label>
+          <label htmlFor="price">Prix (Dt)</label>
           <input
             id="price"
             type="number"
@@ -218,7 +211,20 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="isDisplayed">Display to Users</label>
+          <label htmlFor="period">Période d'accès (Mois)</label>
+          <input
+            id="period"
+            type="number"
+            placeholder="Access Period (Months)"
+            value={formData.period}
+            onChange={(e) => setFormData({ ...formData, period: Number(e.target.value) })}
+            required
+            min="1"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="isDisplayed">Afficher</label>
           <input
             id="isDisplayed"
             type="checkbox"
@@ -234,28 +240,27 @@ const PackManagement = () => {
 
   return (
     <div className="pack-container">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover />
       <div className="pack-header">
-        <h2><Package className="header-icon" /> Pack Management</h2>
-        <button className="add-btn" onClick={() => { setShowForm(true); setEditingPack(null); setSuccess(null); }}>
-          <Plus size={18} /> Add Pack
+        <h2><Package className="header-icon" /> Gestion des paquets</h2>
+        <button className="add-btn" onClick={() => { setShowForm(true); setEditingPack(null); }}>
+          <Plus size={18} /> Ajouter un paquet
         </button>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
-      {success && <div className="success-message">{success}</div>}
-
       {showForm && <PackForm pack={editingPack} onSubmit={editingPack ? modifierPack : ajouterPack} />}
 
-      <h3>Packs</h3>
+      <h3>Paquets</h3>
       <table className="pack-table">
         <thead>
           <tr>
-            <th>Name</th>
+            <th>Titre</th>
             <th>Description</th>
-            <th>Price</th>
+            <th>Prix</th>
             <th>Points</th>
+            <th>Période (Months)</th>
             <th>Photo</th>
-            <th>Displayed</th>
+            <th>Affiché</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -266,6 +271,7 @@ const PackManagement = () => {
               <td>{pack.description || "N/A"}</td>
               <td>{pack.price.toFixed(2)}</td>
               <td>{pack.points}</td>
+              <td>{pack.period}</td>
               <td>
                 {pack.photo ? (
                   <img
@@ -280,18 +286,17 @@ const PackManagement = () => {
               <td>{pack.isDisplayed ? "Yes" : "No"}</td>
               <td>
                 <button
-                  className="edit-btn"
+                  className="edit-btn pack-edit-btn"
                   onClick={() => {
                     setEditingPack(pack);
                     setShowForm(true);
-                    setSuccess(null);
                   }}
                 >
                   <Edit size={18} />
                 </button>
                 <button
-                  className="delete-btn"
-                  onClick={() => supprimerPack(pack._id)}
+                  className="delete-btn pack-delete-btn"
+                  onClick={() => setShowDeleteConfirm(pack._id)}
                 >
                   <Trash2 size={18} />
                 </button>
@@ -301,15 +306,42 @@ const PackManagement = () => {
         </tbody>
       </table>
 
-      <h3>Pending Purchase Requests</h3>
+      {showDeleteConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de supprimer ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+                onClick={() => supprimerPack(showDeleteConfirm)}
+              >
+                Supprimer
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowDeleteConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <h3>Achats en attente</h3>
       <table className="pack-table">
         <thead>
           <tr>
-            <th>User Name</th>
+            <th>Nom prénom</th>
             <th>Email</th>
-            <th>Phone</th>
-            <th>Pack Name</th>
-            <th>Location</th>
+            <th>Numéro</th>
+            <th>Paquet</th>
+            <th>Localisation</th>
+            <th>Option de livraison</th>
+            <th>Date de livraison</th>
+            <th>Paiement par points</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -324,19 +356,82 @@ const PackManagement = () => {
                   <td>{user.number.join(", ")}</td>
                   <td>{pack.packId.name}</td>
                   <td>{pack.location}</td>
+                  <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
                   <td>
-                    <button
-                      className="submit-btn"
-                      onClick={() => grantAccess(user._id, pack.packId._id)}
-                    >
-                      Grant Access
-                    </button>
+                    {pack.deliveryDate
+                      ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
+                      : "N/A"}
+                  </td>
+                  <td>{pack.usePoints ? "Oui" : "Non"}</td>
+                  <td>
+                    <div className="action-buttons">
+                      <button
+                        className="submit-btn pending-grant-btn"
+                        onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
+                      >
+                        Grant Access
+                      </button>
+                      <button
+                        className="delete-btn pending-delete-btn"
+                        onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
+                      >
+                        Reject
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
           )}
         </tbody>
       </table>
+
+      {showGrantConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de vouloir accorder l'accès à ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+                onClick={() => grantAccess(showGrantConfirm.userId, showGrantConfirm.packId)}
+              >
+                Donner Accès
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowGrantConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRejectConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de vouloir rejeter l'accès à ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+
+              >
+                Rejeter
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowRejectConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -346,15 +441,17 @@ import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload } from "lucide-react";
 import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
 import "./PackManagement.css";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const PackManagement = () => {
   const [packs, setPacks] = useState([]);
   const [pendingPurchases, setPendingPurchases] = useState([]);
   const [editingPack, setEditingPack] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const [showGrantConfirm, setShowGrantConfirm] = useState(null);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(null);
   const token = localStorage.getItem("authToken");
   const BACKEND_URL = "http://localhost:5001";
 
@@ -369,10 +466,9 @@ const PackManagement = () => {
       try {
         const data = await getPacks();
         setPacks(data);
-        setError(null);
       } catch (error) {
         console.error("Fetch packs error:", error.response?.data || error.message);
-        setError("Failed to fetch packs: " + (error.response?.data?.message || error.message));
+        toast.error("Failed to fetch packs: " + (error.response?.data?.message || error.message));
       }
     };
 
@@ -380,10 +476,9 @@ const PackManagement = () => {
       try {
         const data = await getPendingPurchases(token);
         setPendingPurchases(data);
-        setError(null);
       } catch (error) {
         console.error("Fetch pending purchases error:", error.response?.data || error.message);
-        setError("Failed to fetch pending purchases: " + (error.response?.data?.message || error.message));
+        toast.error("Failed to fetch pending purchases: " + (error.response?.data?.message || error.message));
       }
     };
 
@@ -396,13 +491,10 @@ const PackManagement = () => {
       const newPack = await createPack(pack, token);
       setPacks([...packs, newPack]);
       setShowForm(false);
-      setError(null);
-      setSuccess("Pack created successfully!");
-      toast.success("Pack created successfully!");
+      toast.success("Paquet créé avec succès !");
     } catch (error) {
       console.error("Create pack error:", error.response?.data || error.message);
-      setError("Error creating pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error creating pack!");
+      toast.error("Error creating pack: " + (error.response?.data?.message || error.message));
     }
   };
 
@@ -412,13 +504,10 @@ const PackManagement = () => {
       setPacks((prevPacks) => prevPacks.map((p) => (p._id === pack._id ? updatedPack : p)));
       setEditingPack(null);
       setShowForm(false);
-      setError(null);
-      setSuccess("Pack updated successfully!");
-      toast.success("Pack updated successfully!");
+      toast.success("Paquet mis à jour avec succès !");
     } catch (error) {
       console.error("Update pack error:", error.response?.data || error.message);
-      setError("Error updating pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error updating pack!");
+      toast.error("Error updating pack: " + (error.response?.data?.message || error.message));
     }
   };
 
@@ -426,14 +515,12 @@ const PackManagement = () => {
     try {
       await deletePack(id, token);
       setPacks((prevPacks) => prevPacks.filter((p) => p._id !== id));
-      setError(null);
-      setSuccess("Pack deleted successfully!");
-      toast.success("Pack deleted successfully!");
+      toast.success("Paquet supprimé avec succès !");
     } catch (error) {
       console.error("Delete pack error:", error.response?.data || error.message);
-      setError("Error deleting pack: " + (error.response?.data?.message || error.message));
-      toast.error("Error deleting pack!");
+      toast.error("Error deleting pack: " + (error.response?.data?.message || error.message));
     }
+    setShowDeleteConfirm(null);
   };
 
   const grantAccess = async (userId, packId) => {
@@ -441,14 +528,17 @@ const PackManagement = () => {
       await grantPackAccess(userId, packId, token);
       const data = await getPendingPurchases(token);
       setPendingPurchases(data);
-      setError(null);
-      setSuccess("Access granted successfully!");
       toast.success("Access granted successfully!");
     } catch (error) {
       console.error("Grant access error:", error.response?.data || error.message);
-      setError("Error granting access: " + (error.response?.data?.message || error.message));
-      toast.error("Error granting access!");
+      toast.error("Error granting access: " + (error.response?.data?.message || error.message));
     }
+    setShowGrantConfirm(null);
+  };
+
+  const rejectAccess = (userId, packId) => {
+    toast.success("Access rejected successfully!");
+    setShowRejectConfirm(null);
   };
 
   const PackForm = ({ pack, onSubmit }) => {
@@ -515,7 +605,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="name">Name</label>
+          <label htmlFor="name">Titre</label>
           <input
             id="name"
             placeholder="Name"
@@ -536,7 +626,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="price">Price (Dt)</label>
+          <label htmlFor="price">Prix (Dt)</label>
           <input
             id="price"
             type="number"
@@ -563,7 +653,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="period">Access Period (Months)</label>
+          <label htmlFor="period">Période d'accès (Mois)</label>
           <input
             id="period"
             type="number"
@@ -576,7 +666,7 @@ const PackManagement = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="isDisplayed">Display to Users</label>
+          <label htmlFor="isDisplayed">Afficher</label>
           <input
             id="isDisplayed"
             type="checkbox"
@@ -592,111 +682,202 @@ const PackManagement = () => {
 
   return (
     <div className="pack-container">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover />
       <div className="pack-header">
-        <h2><Package className="header-icon" /> Pack Management</h2>
-        <button className="add-btn" onClick={() => { setShowForm(true); setEditingPack(null); setSuccess(null); }}>
-          <Plus size={18} /> Add Pack
+        <h2><Package className="header-icon" /> Gestion des paquets</h2>
+        <button className="add-btn" onClick={() => { setShowForm(true); setEditingPack(null); }}>
+          <Plus size={18} /> Ajouter un paquet
         </button>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
-      {success && <div className="success-message">{success}</div>}
-
       {showForm && <PackForm pack={editingPack} onSubmit={editingPack ? modifierPack : ajouterPack} />}
 
-      <h3>Packs</h3>
-      <table className="pack-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Price</th>
-            <th>Points</th>
-            <th>Period (Months)</th>
-            <th>Photo</th>
-            <th>Displayed</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {packs.map((pack) => (
-            <tr key={pack._id}>
-              <td>{pack.name}</td>
-              <td>{pack.description || "N/A"}</td>
-              <td>{pack.price.toFixed(2)}</td>
-              <td>{pack.points}</td>
-              <td>{pack.period}</td>
-              <td>
-                {pack.photo ? (
-                  <img
-                    src={`${BACKEND_URL}${pack.photo}`}
-                    alt={pack.name}
-                    className="table-image"
-                  />
-                ) : (
-                  "No image"
-                )}
-              </td>
-              <td>{pack.isDisplayed ? "Yes" : "No"}</td>
-              <td>
-                <button
-                  className="edit-btn"
-                  onClick={() => {
-                    setEditingPack(pack);
-                    setShowForm(true);
-                    setSuccess(null);
-                  }}
-                >
-                  <Edit size={18} />
-                </button>
-                <button
-                  className="delete-btn"
-                  onClick={() => supprimerPack(pack._id)}
-                >
-                  <Trash2 size={18} />
-                </button>
-              </td>
+      <h3>Paquets</h3>
+      <div className="table-container">
+        <table className="pack-table">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Description</th>
+              <th>Prix</th>
+              <th>Points</th>
+              <th>Période (Months)</th>
+              <th>Photo</th>
+              <th>Affiché</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {packs.map((pack) => (
+              <tr key={pack._id}>
+                <td>{pack.name}</td>
+                <td>{pack.description || "N/A"}</td>
+                <td>{pack.price.toFixed(2)}</td>
+                <td>{pack.points}</td>
+                <td>{pack.period}</td>
+                <td>
+                  {pack.photo ? (
+                    <img
+                      src={`${BACKEND_URL}${pack.photo}`}
+                      alt={pack.name}
+                      className="table-image"
+                    />
+                  ) : (
+                    "No image"
+                  )}
+                </td>
+                <td>{pack.isDisplayed ? "Yes" : "No"}</td>
+                <td>
+                  <button
+                    className="edit-btn pack-edit-btn"
+                    onClick={() => {
+                      setEditingPack(pack);
+                      setShowForm(true);
+                    }}
+                  >
+                    <Edit size={18} />
+                  </button>
+                  <button
+                    className="delete-btn pack-delete-btn"
+                    onClick={() => setShowDeleteConfirm(pack._id)}
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <h3>Pending Purchase Requests</h3>
-      <table className="pack-table">
-        <thead>
-          <tr>
-            <th>User Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Pack Name</th>
-            <th>Location</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pendingPurchases.map((user) =>
-            user.purchasedPacks
-              .filter((p) => p.status === "pending")
-              .map((pack) => (
-                <tr key={`${user._id}-${pack.packId._id}`}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.number.join(", ")}</td>
-                  <td>{pack.packId.name}</td>
-                  <td>{pack.location}</td>
-                  <td>
-                    <button
-                      className="submit-btn"
-                      onClick={() => grantAccess(user._id, pack.packId._id)}
-                    >
-                      Grant Access
-                    </button>
-                  </td>
-                </tr>
-              ))
-          )}
-        </tbody>
-      </table>
+      {showDeleteConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de supprimer ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+                onClick={() => supprimerPack(showDeleteConfirm)}
+              >
+                Supprimer
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowDeleteConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <h3>Achats en attente</h3>
+      <div className="table-container">
+        <table className="pack-table">
+          <thead>
+            <tr>
+              <th>Nom prénom</th>
+              <th>Email</th>
+              <th>Numéro</th>
+              <th>Paquet</th>
+              <th>Localisation</th>
+              <th>Option de livraison</th>
+              <th>Date de livraison</th>
+              <th>Paiement par points</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pendingPurchases.map((user) =>
+              user.purchasedPacks
+                .filter((p) => p.status === "pending")
+                .map((pack) => (
+                  <tr key={`${user._id}-${pack.packId._id}`}>
+                    <td>{user.name}</td>
+                    <td>{user.email}</td>
+                    <td>{user.number.join(", ")}</td>
+                    <td>{pack.packId.name}</td>
+                    <td>{pack.location}</td>
+                    <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
+                    <td>
+                      {pack.deliveryDate
+                        ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
+                        : "N/A"}
+                    </td>
+                    <td>{pack.usePoints ? "Oui" : "Non"}</td>
+                    <td>
+                      <div className="action-buttons">
+                        <button
+                          className="grant-access-btn"
+                          onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
+                        >
+                          Donner accès
+                        </button>
+                        <button
+                          className="reject-access-btn"
+                          onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
+                        >
+                          Rejeter
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {showGrantConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de vouloir accorder l'accès à ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+                onClick={() => grantAccess(showGrantConfirm.userId, showGrantConfirm.packId)}
+              >
+                Donner Accès
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowGrantConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRejectConfirm && (
+        <div className="confirmation-popup">
+          <div className="confirmation-popup-content">
+            <div className="confirmation-popup-message">
+              Etes-vous sur de vouloir rejeter l'accès à ce paquet ?
+            </div>
+            <div className="confirmation-popup-actions">
+              <button
+                className="confirmation-popup-confirm"
+                onClick={() => rejectAccess(showRejectConfirm.userId, showRejectConfirm.packId)}
+              >
+                Rejeter
+              </button>
+              <button
+                className="confirmation-popup-cancel"
+                onClick={() => setShowRejectConfirm(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

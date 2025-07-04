@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./style.css";
 import logo from "../assets/images/logo1.png";
-import { HiOutlineUserCircle } from "react-icons/hi";
+import { HiUserCircle } from "react-icons/hi";
 import { BsCartFill, BsBoxFill } from "react-icons/bs";
 
 const Header = () => {
@@ -111,7 +111,7 @@ const Header = () => {
             </div>
           </li>
           <li className="user-menu" onClick={toggleSubMenu}>
-            <HiOutlineUserCircle size={26} />
+            <HiUserCircle size={26} />
             {isSubMenuOpen && (
               <div className="submenu">
                 {isAuthenticated ? (
