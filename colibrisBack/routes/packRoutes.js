@@ -548,15 +548,6 @@ router.post("/purchase/:packId", auth, async (req, res) => {
       return res.status(400).json({ message: "Insufficient points" });
     }
 
-    // Check if pack is already purchased
-    const alreadyPurchased = user.purchasedPacks.some(
-      (p) => p.packId.toString() === packId
-    );
-    if (alreadyPurchased) {
-      console.error("Pack already purchased:", packId);
-      return res.status(400).json({ message: "Pack already purchased" });
-    }
-
     // Log the data being pushed
     const purchaseData = {
       packId,
