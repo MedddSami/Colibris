@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../OrdersManagement/OrdersManagement.css";
+import "./RefillOrdersManagement.css";
 import { Package, CheckCircle, XCircle, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -79,7 +79,7 @@ const RefillOrdersManagement = () => {
 
     return (
         <div className="orders-container">
-            <ToastContainer /> {/* Add this line */}
+            <ToastContainer position="top-right" autoClose={2500} />
             <div className="orders-header">
                 <h2>
                     <Package className="header-icon" /> Gestion des Commandes Refill
@@ -95,7 +95,8 @@ const RefillOrdersManagement = () => {
                             <th>Produits</th>
                             <th>Prix total</th>
                             <th>Points total</th>
-                            <th>Payé avec points</th>
+                            <th>Points utilisés</th>
+                            <th>Méthode de paiement</th>
                             <th>Livraison</th>
                             <th>Date de livraison</th>
                             <th>Informations d'utilisateur</th>
@@ -113,9 +114,10 @@ const RefillOrdersManagement = () => {
                                         </div>
                                     ))}
                                 </td>
-                                <td>{order.totalPrice.toFixed(2)} TND</td>
-                                <td>{order.totalPoints}</td>
-                                <td>{order.paidWithPoints ? "Oui" : "Non"}</td>
+                                <td>{(order.totalPrice || 0).toFixed(2)} TND</td>
+                                <td>{order.totalPoints || 0}</td>
+                                <td>{order.pointsUsed || 0}</td>
+                                <td>{order.paymentMethod || (order.paidWithPoints ? "Points" : "Argent")}</td>
                                 <td>{order.deliveryOption}</td>
                                 <td>{new Date(order.deliveryDate).toLocaleDateString()}</td>
                                 <td>
@@ -124,7 +126,7 @@ const RefillOrdersManagement = () => {
                                             className="dropdown-toggle"
                                             onClick={() => toggleDropdown(order._id)}
                                         >
-                                            Name: {order.userInfo.firstName} {order.userInfo.lastName}
+                                            Name: {order.userInfo.name}
                                             {isDropdownOpen[order._id] ? (
                                                 <ChevronUp size={18} />
                                             ) : (
@@ -134,8 +136,8 @@ const RefillOrdersManagement = () => {
                                         {isDropdownOpen[order._id] && (
                                             <div className="dropdown-content">
                                                 <div>Email: {order.userInfo.email}</div>
-                                                <div>Phone: {order.userInfo.phone}</div>
-                                                <div>Location1: {order.userInfo.location1}</div>
+                                                <div>Phone: {order.userInfo.number}</div>
+                                                <div>Location: {order.userInfo.location}</div>
                                                 <div>Location2: {order.userInfo.location2}</div>
                                             </div>
                                         )}
@@ -235,7 +237,7 @@ const RefillOrdersManagement = () => {
                 ))}
             </div>
 
-
+            <ToastContainer />
         </div>
     );
 };

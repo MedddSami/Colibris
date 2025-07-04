@@ -15,7 +15,8 @@ const RefillCart = () => {
   const [deliveryOption, setDeliveryOption] = useState("custom");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [nextCollectionDate, setNextCollectionDate] = useState(null);
-  const [usePoints, setUsePoints] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("money");
+  const [pointsToUse, setPointsToUse] = useState(0);
   const [userPoints, setUserPoints] = useState(0);
 
   const getPriceMultiplier = (volume) => {
@@ -113,25 +114,18 @@ const RefillCart = () => {
   const handleRemove = async (id) => {
     try {
       const authToken = localStorage.getItem("authToken");
-      const response = await axios.delete(
-        `${BACKEND_URL}/refill-cart/remove/${id}`,
-        {
-          headers: { Authorization: `Bearer ${authToken}` },
-        }
-      );
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          errorData.message || "Failed to remove item from refill cart"
-        );
-      }
+      await axios.delete(`${BACKEND_URL}/refill-cart/remove/${id}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
       setProductCartItem(
         productCartItem.filter((product) => product.article._id !== id)
       );
       setError(null);
+      toast.success("Article supprimé du panier !");
     } catch (error) {
       console.error("Error removing item from refill cart:", error);
       setError("Failed to remove item: " + error.message);
+      toast.error("Failed to remove item: " + error.message);
     }
   };
 
@@ -161,7 +155,7 @@ const RefillCart = () => {
       );
       setError(null);
 
-      const response = await axios.put(
+      await axios.put(
         `${BACKEND_URL}/refill-cart/update`,
         {
           articleId: id,
@@ -171,20 +165,10 @@ const RefillCart = () => {
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
-
-      if (!response.status === 200) {
-        setProductCartItem((prev) =>
-          prev.map((p) =>
-            p.article._id === id && p.volume === volume
-              ? { ...p, quantity: item.quantity }
-              : p
-          )
-        );
-        throw new Error("Failed to update refill cart quantity");
-      }
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
       setError("Failed to update quantity: " + error.message);
+      toast.error("Failed to update quantity: " + error.message);
     }
   };
 
@@ -209,7 +193,7 @@ const RefillCart = () => {
       );
       setError(null);
 
-      const response = await axios.put(
+      await axios.put(
         `${BACKEND_URL}/refill-cart/update`,
         {
           articleId: id,
@@ -219,20 +203,10 @@ const RefillCart = () => {
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
-
-      if (!response.status === 200) {
-        setProductCartItem((prev) =>
-          prev.map((p) =>
-            p.article._id === id && p.volume === volume
-              ? { ...p, quantity: item.quantity }
-              : p
-          )
-        );
-        throw new Error("Failed to update refill cart quantity");
-      }
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
       setError("Failed to update quantity: " + error.message);
+      toast.error("Failed to update quantity: " + error.message);
     }
   };
 
@@ -250,8 +224,15 @@ const RefillCart = () => {
         price: product.article.prix * getPriceMultiplier(product.volume),
       }));
 
-      if (usePoints && userPoints < totalPoints) {
-        setError("Insufficient points to complete this order.");
+      if (paymentMethod === "points" && userPoints < totalPointsRequired) {
+        setError("Points insuffisants pour compléter cette commande.");
+        toast.error("Points insuffisants pour compléter cette commande.");
+        return;
+      }
+
+      if (paymentMethod === "hybrid" && pointsToUse > userPoints) {
+        setError("Les points à utiliser dépassent les points disponibles.");
+        toast.error("Les points à utiliser dépassent les points disponibles.");
         return;
       }
 
@@ -264,7 +245,8 @@ const RefillCart = () => {
             deliveryOption === "custom"
               ? new Date(deliveryDate)
               : nextCollectionDate,
-          usePoints,
+          usePoints: paymentMethod === "points",
+          pointsToUse: paymentMethod === "hybrid" ? pointsToUse : 0,
           type: "refill",
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
@@ -273,12 +255,15 @@ const RefillCart = () => {
       if (response.status === 201) {
         setProductCartItem([]);
         setShowDeliveryPopup(false);
+        setPaymentMethod("money");
+        setPointsToUse(0);
         setError(null);
         toast.success("Commande passée avec succès !");
       }
     } catch (error) {
       console.error("Error creating refill order:", error);
-      setError(error.response?.data?.message || "Failed to place order.");
+      setError(error.response?.data?.message || "Échec de la commande.");
+      toast.error(error.response?.data?.message || "Échec de la commande.");
     }
   };
 
@@ -289,11 +274,15 @@ const RefillCart = () => {
     return acc + basePrice * quantity * multiplier;
   }, 0);
 
-  const totalPoints = productCartItem.reduce((acc, product) => {
+  const totalPointsRequired = productCartItem.reduce((acc, product) => {
     const points = product.article?.points ?? 0;
     const quantity = product.quantity ?? 0;
     return acc + points * quantity;
   }, 0);
+
+  const pointsValue = pointsToUse * 0.1; // 1 point = 0.1 TND
+  const adjustedTotal =
+    paymentMethod === "hybrid" ? finalTotal - pointsValue : finalTotal;
 
   if (loading) return <p>Loading refill cart...</p>;
   if (error && productCartItem.length === 0)
@@ -301,7 +290,7 @@ const RefillCart = () => {
 
   return (
     <div className="cart-container-refill">
-      <h2 className="cart-title-refill">Vos articles de recharge </h2>
+      <h2 className="cart-title-refill">Vos articles de recharge</h2>
       {error && <p className="error-message-refill">{error}</p>}
       <div className="cart-table-refill">
         {productCartItem.length === 0 ? (
@@ -376,11 +365,11 @@ const RefillCart = () => {
 
         <div className="cart-final-total-refill">
           <span>Total final:</span>
-          <span>{formatCurrency(finalTotal)}</span>
+          <span>{formatCurrency(adjustedTotal)}</span>
         </div>
         <div className="cart-final-total-refill">
           <span>Total des points à payer:</span>
-          <span>{formatNumber(totalPoints)}</span>
+          <span>{formatNumber(totalPointsRequired)}</span>
         </div>
         <div className="cart-final-total-refill">
           <span>Vos Points:</span>
@@ -400,33 +389,76 @@ const RefillCart = () => {
       {showDeliveryPopup && (
         <div className="modal-refill">
           <div className="modal-content-refill">
-            <h2>Choisissez l'option de livraison</h2>
+            <h2>Choisir les options de la commande</h2>
             {error && <p className="error-message-refill">{error}</p>}
             <div className="article-form-refill">
               <label>
                 <input
-                  id="input-refill-cart"
-                  type="checkbox"
-                  checked={usePoints}
-                  onChange={(e) => setUsePoints(e.target.checked)}
-                  disabled={userPoints < totalPoints}
+                  type="radio"
+                  value="money"
+                  checked={paymentMethod === "money"}
+                  onChange={() => {
+                    setPaymentMethod("money");
+                    setPointsToUse(0);
+                  }}
                 />
-                Use Points ({formatNumber(totalPoints)} requis,{" "}
-                {formatNumber(userPoints)} Disponible)
+                Payer avec argent
               </label>
               <label>
                 <input
-                  id="input-refill-cart"
+                  type="radio"
+                  value="points"
+                  checked={paymentMethod === "points"}
+                  onChange={() => {
+                    setPaymentMethod("points");
+                    setPointsToUse(0);
+                  }}
+                  disabled={userPoints < totalPointsRequired}
+                />
+                Payer avec points ({formatNumber(totalPointsRequired)} à payer,{" "}
+                {formatNumber(userPoints)} valables)
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  value="hybrid"
+                  checked={paymentMethod === "hybrid"}
+                  onChange={() => {
+                    setPaymentMethod("hybrid");
+                    setPointsToUse(0);
+                  }}
+                />
+                Payer avec points et argent
+              </label>
+              {paymentMethod === "hybrid" && (
+                <input
+                  type="number"
+                  value={pointsToUse}
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value) || 0;
+                    if (value <= userPoints && value >= 0) {
+                      setPointsToUse(value);
+                    } else if (value > userPoints) {
+                      setPointsToUse(userPoints);
+                    }
+                  }}
+                  min="0"
+                  max={userPoints}
+                  placeholder="Points à utiliser"
+                  className="points-input-refill"
+                />
+              )}
+              <label>
+                <input
                   type="radio"
                   value="custom"
                   checked={deliveryOption === "custom"}
                   onChange={() => setDeliveryOption("custom")}
                 />
-                Choix personnalisé de la date de livraison (+7 TND)
+                Date de livraison personnalisée (+7 TND)
               </label>
               {deliveryOption === "custom" && (
                 <input
-                  id="input-refill-cart"
                   type="date"
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
@@ -436,7 +468,6 @@ const RefillCart = () => {
               )}
               <label>
                 <input
-                  id="input-refill-cart"
                   type="radio"
                   value="collection"
                   checked={deliveryOption === "collection"}
@@ -446,7 +477,7 @@ const RefillCart = () => {
                 Prochain jour de collecte (
                 {nextCollectionDate
                   ? new Date(nextCollectionDate).toLocaleDateString("fr-TN")
-                  : "No upcoming collection"}
+                  : "Pas de collecte disponible"}
                 )
               </label>
               <div className="action-buttons-refill">
@@ -456,7 +487,9 @@ const RefillCart = () => {
                   disabled={
                     (deliveryOption === "custom" && !deliveryDate) ||
                     (deliveryOption === "collection" && !nextCollectionDate) ||
-                    (usePoints && userPoints < totalPoints)
+                    (paymentMethod === "points" &&
+                      userPoints < totalPointsRequired) ||
+                    (paymentMethod === "hybrid" && pointsToUse > userPoints)
                   }
                 >
                   Confirmer
@@ -466,6 +499,8 @@ const RefillCart = () => {
                   onClick={() => {
                     setShowDeliveryPopup(false);
                     setError(null);
+                    setPaymentMethod("money");
+                    setPointsToUse(0);
                   }}
                 >
                   Annuler
@@ -475,7 +510,7 @@ const RefillCart = () => {
           </div>
         </div>
       )}
-      <ToastContainer />
+      <ToastContainer position="top-right" autoClose={3000} />
     </div>
   );
 };
