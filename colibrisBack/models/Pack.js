@@ -32,6 +32,11 @@ const packSchema = new mongoose.Schema({
     default: Date.now,
   },
   period: { type: Number, required: true, default: 2 },
+  collecteNumber: {
+    type: Number,
+    required: true,
+    default: 1,
+  },
 });
 
 module.exports = mongoose.model("Pack", packSchema);

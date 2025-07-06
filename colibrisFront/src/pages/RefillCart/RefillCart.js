@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import "./RefillCart.css";
 import { ToastContainer, toast } from "react-toastify";
@@ -11,13 +12,16 @@ const RefillCart = () => {
   const [productCartItem, setProductCartItem] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showDetailsPopup, setShowDetailsPopup] = useState(false);
   const [showDeliveryPopup, setShowDeliveryPopup] = useState(false);
+  const [showNavigationPopup, setShowNavigationPopup] = useState(false);
   const [deliveryOption, setDeliveryOption] = useState("custom");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [nextCollectionDate, setNextCollectionDate] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("money");
   const [pointsToUse, setPointsToUse] = useState(0);
   const [userPoints, setUserPoints] = useState(0);
+  const navigate = useNavigate();
 
   const getPriceMultiplier = (volume) => {
     switch (volume) {
@@ -211,6 +215,11 @@ const RefillCart = () => {
   };
 
   const handleCheckout = () => {
+    setShowDetailsPopup(true);
+  };
+
+  const handleConfirmDetails = () => {
+    setShowDetailsPopup(false);
     setShowDeliveryPopup(true);
   };
 
@@ -255,6 +264,7 @@ const RefillCart = () => {
       if (response.status === 201) {
         setProductCartItem([]);
         setShowDeliveryPopup(false);
+        setShowNavigationPopup(true);
         setPaymentMethod("money");
         setPointsToUse(0);
         setError(null);
@@ -291,6 +301,9 @@ const RefillCart = () => {
   return (
     <div className="cart-container-refill">
       <h2 className="cart-title-refill">Vos articles de recharge</h2>
+      <div className="user-points-highlight">
+        Vos points: <span>{formatNumber(userPoints)}</span>
+      </div>
       {error && <p className="error-message-refill">{error}</p>}
       <div className="cart-table-refill">
         {productCartItem.length === 0 ? (
@@ -371,10 +384,6 @@ const RefillCart = () => {
           <span>Total des points à payer:</span>
           <span>{formatNumber(totalPointsRequired)}</span>
         </div>
-        <div className="cart-final-total-refill">
-          <span>Vos Points:</span>
-          <span>{formatNumber(userPoints)}</span>
-        </div>
         <div className="cart-summary-refill">
           <button
             className="checkout-button-refill"
@@ -385,6 +394,68 @@ const RefillCart = () => {
           </button>
         </div>
       </div>
+
+      {showDetailsPopup && (
+        <div className="modal-refill">
+          <div className="modal-content-refill">
+            <h2>Détails de la commande</h2>
+            <div className="order-details">
+              <h3>Articles</h3>
+              {productCartItem.map((product) => (
+                <div
+                  key={`${product.article._id}-${product.volume}`}
+                  className="order-item"
+                >
+                  <p>
+                    {product.article.nom} ({product.volume}) x{" "}
+                    {product.quantity} -{" "}
+                    {formatCurrency(
+                      (product.article?.prix ?? 0) *
+                        getPriceMultiplier(product.volume) *
+                        product.quantity
+                    )}{" "}
+                    ({formatNumber(product.article?.points ?? 0)} points)
+                  </p>
+                </div>
+              ))}
+              <p>
+                <strong>Total des points à payer:</strong>{" "}
+                {formatNumber(totalPointsRequired)}
+              </p>
+              <p>
+                <strong>Paiement:</strong>{" "}
+                {paymentMethod === "money"
+                  ? "Argent"
+                  : paymentMethod === "points"
+                  ? "Points"
+                  : `Hybride (${pointsToUse} points + ${formatCurrency(
+                      adjustedTotal
+                    )})`}
+              </p>
+              <p>
+                <strong>Total:</strong> {formatCurrency(adjustedTotal)}
+              </p>
+            </div>
+            <div className="action-buttons-refill">
+              <button
+                className="submit-btn-refill"
+                onClick={handleConfirmDetails}
+              >
+                Confirmer les détails
+              </button>
+              <button
+                className="close-btn-refill"
+                onClick={() => {
+                  setShowDetailsPopup(false);
+                  setError(null);
+                }}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showDeliveryPopup && (
         <div className="modal-refill">
@@ -506,6 +577,37 @@ const RefillCart = () => {
                   Annuler
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showNavigationPopup && (
+        <div className="modal-refill">
+          <div className="modal-content-refill">
+            <h2>Commande confirmée</h2>
+            <p>
+              Votre commande a été passée avec succès ! Où voulez-vous aller ?
+            </p>
+            <div className="action-buttons-refill">
+              <button
+                className="submit-btn-refill"
+                onClick={() => navigate("/refill-shop")}
+              >
+                Retour à la boutique de recharge
+              </button>
+              <button
+                className="submit-btn-refill"
+                onClick={() => navigate("/calendar")}
+              >
+                Réserver une collecte
+              </button>
+              <button
+                className="close-btn-refill"
+                onClick={() => setShowNavigationPopup(false)}
+              >
+                Fermer
+              </button>
             </div>
           </div>
         </div>

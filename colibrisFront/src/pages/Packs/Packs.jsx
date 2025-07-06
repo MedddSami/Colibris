@@ -1,163 +1,3 @@
-/*import React, { useState, useEffect } from "react";
-import { getDisplayedPacks, purchasePack } from "../../Api/api1";
-import { toast } from "react-toastify";
-import "./Packs.css";
-
-const BACKEND_URL = "http://localhost:5001";
-
-const Packs = () => {
-  const [packs, setPacks] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
-  const [selectedPack, setSelectedPack] = useState(null);
-  const token = localStorage.getItem("authToken");
-
-  useEffect(() => {
-    const fetchPacks = async () => {
-      try {
-        const data = await getDisplayedPacks();
-        setPacks(data);
-        setIsLoading(false);
-      } catch (error) {
-        console.error("Fetch packs error:", error.response?.data || error.message);
-        toast.error("Error fetching packs: " + (error.response?.data?.message || error.message));
-        setIsLoading(false);
-      }
-    };
-    fetchPacks();
-  }, []);
-
-  const handlePurchase = (pack) => {
-    if (!token) {
-      toast.error("Please log in to purchase a pack!");
-      window.location.href = "/login";
-      return;
-    }
-    setSelectedPack(pack);
-    setShowConfirmPopup(true);
-  };
-
-  const confirmPurchase = async () => {
-    try {
-      await purchasePack(selectedPack._id, token);
-      setShowConfirmPopup(false);
-      setShowSuccessPopup(true);
-    } catch (error) {
-      console.error("Purchase pack error:", error.response?.data || error.message);
-      toast.error("Error purchasing pack: " + (error.response?.data?.message || error.message));
-    }
-  };
-
-  return (
-    <div className="packs-container">
-      <div className="packs-hero">
-        <h1 className="packs-title">Nos Packs</h1>
-        <p className="packs-subtitle">
-          Découvrez nos packs exclusifs pour accéder à nos boutiques
-        </p>
-      </div>
-
-      <div className="packs-content">
-        <div className="packs-products">
-          {isLoading ? (
-            Array(3)
-              .fill(0)
-              .map((_, index) => (
-                <div key={`skeleton-${index}`} className="packs-card skeleton">
-                  <div className="skeleton-image"></div>
-                  <div className="skeleton-content">
-                    <div className="skeleton-title"></div>
-                    <div className="skeleton-text"></div>
-                    <div className="skeleton-price"></div>
-                  </div>
-                </div>
-              ))
-          ) : packs.length > 0 ? (
-            packs.map((pack) => (
-              <div key={pack._id} className="packs-card">
-                <div className="packs-card-inner">
-                  <img
-                    src={pack.photo ? `${BACKEND_URL}${pack.photo}` : "/default-image.jpg"}
-                    alt={pack.name}
-                    className="packs-card-image"
-                  />
-                  <div className="packs-card-content">
-                    <h3 className="packs-card-title">{pack.name}</h3>
-                    <p className="packs-card-description">{pack.description}</p>
-                    <p className="packs-card-price">
-                      {pack.price.toFixed(2)} Dt
-                    </p>
-                    <p className="packs-card-points">Points: {pack.points}</p>
-                    <button
-                      className="packs-buy-btn"
-                      onClick={() => handlePurchase(pack)}
-                    >
-                      Acheter le paquet
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="no-results">
-              <p>No packs available at the moment.</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      +
-      {showConfirmPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <h2 className="popup-title">Confirmer l'achat</h2>
-            <p>
-              Etes-vous sur d'acheter "{selectedPack?.name}" pour {selectedPack?.price.toFixed(2)} Dt?
-            </p>
-            <div className="popup-buttons">
-              <button
-                className="popup-cancel-btn"
-                onClick={() => setShowConfirmPopup(false)}
-              >
-                Annuler
-              </button>
-              <button
-                className="popup-confirm-btn"
-                onClick={confirmPurchase}
-              >
-                Confirmer
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      
-      {showSuccessPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <h2 className="popup-title">Purchase Requested</h2>
-            <p>
-              Your purchase request for the "{selectedPack?.name}" pack has been submitted.
-              An admin will grant you access after payment confirmation.
-            </p>
-            <div className="popup-buttons">
-              <button
-                className="popup-confirm-btn"
-                onClick={() => setShowSuccessPopup(false)}
-              >
-                OK
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default Packs;*/
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { getDisplayedPacks, purchasePack } from "../../Api/api1";
@@ -178,8 +18,6 @@ const Packs = () => {
   const [deliveryOption, setDeliveryOption] = useState("custom");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [nextCollectionDate, setNextCollectionDate] = useState(null);
-  const [usePoints, setUsePoints] = useState(false);
-  const [userPoints, setUserPoints] = useState(0);
   const [error, setError] = useState(null);
   const token = localStorage.getItem("authToken");
 
@@ -188,11 +26,6 @@ const Packs = () => {
       style: "currency",
       currency: "TND",
     }).format(isNaN(value) ? 0 : value);
-
-  const formatNumber = (value) =>
-    new Intl.NumberFormat("fr-TN", { maximumFractionDigits: 2 }).format(
-      isNaN(value) ? 0 : value
-    );
 
   useEffect(() => {
     const fetchPacks = async () => {
@@ -232,22 +65,9 @@ const Packs = () => {
       }
     };
 
-    const fetchUserPoints = async () => {
-      try {
-        const response = await axios.get("http://localhost:5001/orders/points", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setUserPoints(response.data.points || 0);
-      } catch (error) {
-        console.error("Error fetching user points:", error.response?.data || error);
-        setError("Failed to load user points.");
-      }
-    };
-
     fetchPacks();
     if (token) {
       fetchAvailableCollections();
-      fetchUserPoints();
     }
   }, [token]);
 
@@ -271,27 +91,20 @@ const Packs = () => {
       setError("No collection date available.");
       return;
     }
-    if (usePoints && userPoints < selectedPack.points) {
-      setError("Insufficient points to complete this purchase.");
-      return;
-    }
 
     const purchaseData = {
-      deliveryOption: deliveryOption || "custom", // Ensure deliveryOption is set
+      deliveryOption: deliveryOption || "custom",
       deliveryDate:
         deliveryOption === "custom"
           ? new Date(deliveryDate)
           : nextCollectionDate,
-      usePoints: usePoints || false,
       location: "none",
     };
-    console.log("Purchase payload:", purchaseData); // Debug log
     try {
-      console.log("Purchasing pack with ID:", selectedPack._id, "Token:", token);
       await purchasePack(selectedPack._id, purchaseData, token);
       setShowConfirmPopup(false);
       setShowSuccessPopup(true);
-      setError(null);
+      setSelectedPack(null);
     } catch (error) {
       console.error("Purchase pack error:", error.response?.data || error);
       toast.error("Error purchasing pack: " + (error.response?.data?.message || error.message));
@@ -336,7 +149,8 @@ const Packs = () => {
                     <h3 className="packs-card-title">{pack.name}</h3>
                     <p className="packs-card-description">{pack.description}</p>
                     <p className="packs-card-price">{formatCurrency(pack.price)}</p>
-                    <p className="packs-card-points">Points: {formatNumber(pack.points)}</p>
+                    <p className="packs-card-points">Points à gagner: {pack.points}</p>
+                    <p className="packs-card-points">Collectes gratuites: {pack.collecteNumber}</p>
                     <button
                       className="packs-buy-btn"
                       onClick={() => handlePurchase(pack)}
@@ -359,20 +173,13 @@ const Packs = () => {
         <div className="popup-overlay">
           <div className="popup-content">
             <h2 className="popup-title">Confirmer l'achat</h2>
-            {error && <p className="error-message-refill">{error}</p>}
+            {error && <p className="error-message">{error}</p>}
             <p>
               Etes-vous sur d'acheter "{selectedPack?.name}" pour {formatCurrency(selectedPack?.price)}?
+              <br />
+              Vous gagnerez {selectedPack?.points} points et {selectedPack?.collecteNumber} collectes gratuites après confirmation.
             </p>
             <div className="article-form-refill">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={usePoints}
-                  onChange={(e) => setUsePoints(e.target.checked)}
-                  disabled={userPoints < selectedPack.points}
-                />
-                Utiliser les points ({formatNumber(selectedPack.points)} à payer, {formatNumber(userPoints)} valables)
-              </label>
               <label>
                 <input
                   type="radio"
@@ -420,8 +227,7 @@ const Packs = () => {
                   onClick={handleConfirmPurchase}
                   disabled={
                     (deliveryOption === "custom" && !deliveryDate) ||
-                    (deliveryOption === "collection" && !nextCollectionDate) ||
-                    (usePoints && userPoints < selectedPack.points)
+                    (deliveryOption === "collection" && !nextCollectionDate)
                   }
                 >
                   Confirmer
@@ -439,6 +245,7 @@ const Packs = () => {
             <p>
               Your purchase request for the "{selectedPack?.name}" pack has been submitted.
               An admin will grant you access after payment confirmation.
+              Upon approval, you will receive {selectedPack?.points} points and {selectedPack?.collecteNumber} free collections.
             </p>
             <div className="popup-buttons">
               <button

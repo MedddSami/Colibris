@@ -9,7 +9,21 @@
   font-size: 1.8rem;
   font-weight: 600;
   color: #333;
+  margin-bottom: 10px;
+}
+
+.user-points-highlight {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #39a848;
+  background-color: #e8f5e9;
+  padding: 10px;
+  border-radius: 4px;
   margin-bottom: 20px;
+}
+
+.user-points-highlight span {
+  color: #1b5e20;
 }
 
 .cart-table-refill {
@@ -129,7 +143,7 @@
 }
 
 .checkout-button-refill:hover {
-  background-color: #4488c7;
+  background-color: #3a6ea5;
 }
 
 .checkout-button-refill:disabled {
@@ -176,7 +190,7 @@
 
 .modal-content-refill h2 {
   margin-top: 0 !important;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .article-form-refill {
@@ -202,6 +216,18 @@
   width: 100%;
 }
 
+.order-details {
+  margin-bottom: 20px;
+}
+
+.order-details h3 {
+  margin-bottom: 10px;
+}
+
+.order-item {
+  margin-bottom: 10px;
+}
+
 .submit-btn-refill,
 .close-btn-refill {
   padding: 8px 12px;
@@ -215,9 +241,17 @@
   color: white;
 }
 
+.submit-btn-refill:hover {
+  background-color: #3a6ea5;
+}
+
 .close-btn-refill {
   background-color: #d32f2f;
   color: white;
+}
+
+.close-btn-refill:hover {
+  background-color: #b71c1c;
 }
 
 .action-buttons-refill {

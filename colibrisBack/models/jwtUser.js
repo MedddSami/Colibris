@@ -222,6 +222,13 @@ const jwtUserSchema = new mongoose.Schema({
     default: 0,
     min: 0,
   },
+  freeCollectes: {
+    type: Number,
+  },
+  CO2Saved: {
+    type: Number,
+    default: 0,
+  },
 });
 
 module.exports = mongoose.model("JWTUser", jwtUserSchema);
