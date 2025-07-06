@@ -5,6 +5,7 @@ import "./Cart.css";
 import moment from "moment";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { GiLeafSwirl } from "react-icons/gi";
 
 const Cart = () => {
   const [productCartItem, setProductCartItem] = useState([]);
@@ -19,6 +20,7 @@ const Cart = () => {
   const [paymentMethod, setPaymentMethod] = useState("money");
   const [pointsToUse, setPointsToUse] = useState(0);
   const [userPoints, setUserPoints] = useState(0);
+  const [userCO2Saved, setUserCO2Saved] = useState(0);
   const navigate = useNavigate();
 
   const formatCurrency = (value) =>
@@ -90,6 +92,7 @@ const Cart = () => {
           }
         );
         setUserPoints(response.data.points || 0);
+        setUserCO2Saved(response.data.CO2Saved || 0);
       } catch (error) {
         console.error("Error fetching user points:", error);
         setError("Failed to load user points.");
@@ -240,7 +243,13 @@ const Cart = () => {
     return acc + points * quantity;
   }, 0);
 
-  const pointsValue = pointsToUse * 0.1; // 1 point = 0.1 TND
+  const totalCO2Saved = productCartItem.reduce((acc, product) => {
+    const CO2 = product.article?.CO2 ?? 0;
+    const quantity = product.quantity ?? 0;
+    return acc + CO2 * quantity;
+  }, 0);
+
+  const pointsValue = pointsToUse * 0.1;
   const adjustedTotal =
     paymentMethod === "hybrid" ? finalTotal - pointsValue : finalTotal;
 
@@ -253,6 +262,10 @@ const Cart = () => {
       <h2 className="cart-title-refill">Votre panier</h2>
       <div className="user-points-highlight">
         Vos points: <span>{formatNumber(userPoints)}</span>
+      </div>
+      <div className="user-points-highlight">
+        CO2 Économisé: <span>{formatNumber(userCO2Saved)}</span> kg{" "}
+        <GiLeafSwirl style={{ marginLeft: "5px", color: "#39a848" }} />
       </div>
       {error && <p className="error-message-refill">{error}</p>}
       <div className="cart-table-refill">
@@ -317,6 +330,9 @@ const Cart = () => {
                 <p className="cart-product-points-refill">
                   {formatNumber(product.article?.points || 0)} points
                 </p>
+                <p className="cart-product-co2-refill">
+                  {formatNumber(product.article?.CO2 || 0)} kg CO2
+                </p>
               </div>
             );
           })
@@ -329,6 +345,13 @@ const Cart = () => {
         <div className="cart-final-total-refill">
           <span>Total des points à payer:</span>
           <span>{formatNumber(totalPointsRequired)}</span>
+        </div>
+        <div className="cart-final-total-refill">
+          <span>Total CO2 Économisé:</span>
+          <span>
+            {formatNumber(totalCO2Saved)} kg{" "}
+            <GiLeafSwirl style={{ marginLeft: "5px", color: "#39a848" }} />
+          </span>
         </div>
         <div className="cart-summary-refill">
           <button
@@ -354,13 +377,18 @@ const Cart = () => {
                     {formatCurrency(
                       (product.article?.prix ?? 0) * product.quantity
                     )}{" "}
-                    ({formatNumber(product.article?.points ?? 0)} points)
+                    ({formatNumber(product.article?.points ?? 0)} points,{" "}
+                    {formatNumber(product.article?.CO2 ?? 0)} kg CO2)
                   </p>
                 </div>
               ))}
               <p>
                 <strong>Total des points à payer:</strong>{" "}
                 {formatNumber(totalPointsRequired)}
+              </p>
+              <p>
+                <strong>Total CO2 Économisé:</strong>{" "}
+                {formatNumber(totalCO2Saved)} kg
               </p>
               <p>
                 <strong>Paiement:</strong>{" "}

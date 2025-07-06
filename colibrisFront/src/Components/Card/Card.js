@@ -11,6 +11,7 @@ const Card = ({
   description,
   price,
   points,
+  CO2,
   image,
   stock,
   isRefill = false,
@@ -156,6 +157,9 @@ const Card = ({
         style={{ color: "#374151", fontSize: "1rem" }}
       >
         Points: {points || 0}
+      </p>
+      <p className="product-co2" style={{ color: "#374151", fontSize: "1rem" }}>
+        CO2 Saved: {CO2 || 0} kg
       </p>
       <p
         className="product-stock"

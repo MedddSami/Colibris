@@ -141,6 +141,9 @@ const ProductDetails = () => {
             <p className="pd-points">
               Points: {(article.points || 0) * quantity}
             </p>
+            <p className="pd-co2">
+              CO2 Saved: {(article.CO2 || 0) * quantity} kg
+            </p>
           </div>
 
           <div className="pd-quantity-section">

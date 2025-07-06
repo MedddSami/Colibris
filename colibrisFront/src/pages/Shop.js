@@ -14,7 +14,6 @@ const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
   return (
     <div className="confirmation-popup">
       <div className="confirmation-popup-content">
-        {/* Title removed */}
         <p className="confirmation-popup-message">{message}</p>
         <div className="confirmation-popup-actions">
           <button className="confirmation-popup-confirm" onClick={onConfirm}>
@@ -178,6 +177,7 @@ const Shop = () => {
             description: item.description,
             price: item.prix || 0,
             points: item.points || 0,
+            CO2: item.CO2 || 0, // Added CO2 field
             image: item.photo
               ? `${BACKEND_URL}${item.photo}`
               : "/default-image.jpg",
@@ -324,6 +324,7 @@ const Shop = () => {
                     description={product.description}
                     price={product.price}
                     points={product.points}
+                    CO2={product.CO2} // Pass CO2 to Card component
                     image={product.image}
                     category={product.category}
                     stock={product.stock}

@@ -6,7 +6,7 @@ const Cart = require("../models/Cart.js");
 // Configure multer for file storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/"); // Store images in "uploads" folder
+    cb(null, "uploads/"); // Store images in "Uploads" folder
   },
   filename: (req, file, cb) => {
     cb(null, Date.now() + path.extname(file.originalname));
@@ -31,8 +31,9 @@ exports.createArticle = async (req, res) => {
       plateforme,
       code,
       stock,
+      CO2,
     } = req.body;
-    const photo = req.file ? `/uploads/${req.file.filename}` : null; // Only add if a file is uploaded
+    const photo = req.file ? `/uploads/${req.file.filename}` : null;
 
     const article = new Article({
       nom,
@@ -44,6 +45,7 @@ exports.createArticle = async (req, res) => {
       plateforme,
       code,
       stock: stock ? Number(stock) : 0,
+      CO2: CO2 ? Number(CO2) : 0,
       ...(photo && { photo }),
     });
 
@@ -104,7 +106,12 @@ exports.updateArticleById = async (req, res) => {
     if (role !== "admin") {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
-    const article = await Article.findByIdAndUpdate(req.params.id, req.body, {
+    const { CO2, ...otherFields } = req.body;
+    const updateData = {
+      ...otherFields,
+      CO2: CO2 ? Number(CO2) : 0,
+    };
+    const article = await Article.findByIdAndUpdate(req.params.id, updateData, {
       new: true,
       runValidators: true,
     });

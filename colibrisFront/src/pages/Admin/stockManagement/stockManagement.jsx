@@ -29,7 +29,6 @@ const StockManagement = () => {
 
   const ajouterArticle = async (article) => {
     try {
-      // Validate required fields
       if (!article.nom || !article.quantite || !article.prix || (!article.photo && !editingArticle)) {
         setError("Name, quantity, price, and photo are required.");
         return;
@@ -63,7 +62,6 @@ const StockManagement = () => {
 
   const modifierArticle = async (article) => {
     try {
-      // Validate required fields
       if (!article.nom || !article.quantite || !article.prix) {
         setError("Name, quantity, and price are required.");
         return;
@@ -165,6 +163,7 @@ const StockManagement = () => {
         quantite: 0,
         prix: 0,
         points: 0,
+        CO2: 0,
         photo: null,
         preview: null,
         plateforme: "",
@@ -328,6 +327,18 @@ const StockManagement = () => {
                     min="0"
                   />
                 </div>
+
+                <div className="form-group">
+                  <label>CO2 (kg)</label>
+                  <input
+                    type="number"
+                    placeholder="CO2 (kg)"
+                    value={formData.CO2}
+                    onChange={(e) => setFormData({ ...formData, CO2: Number(e.target.value) })}
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
               </div>
 
               {formData.type === "code" && (
@@ -418,7 +429,6 @@ const StockManagement = () => {
 
       {error && !showForm && <p className="error-message">{error}</p>}
 
-      {/* Show form only when showForm is true */}
       {showForm && (
         <ArticleForm
           article={editingArticle}
@@ -435,6 +445,7 @@ const StockManagement = () => {
             <th>Quantité</th>
             <th>Prix</th>
             <th>Points</th>
+            <th>CO2 (kg)</th>
             <th>Photo</th>
             <th>Plateforme</th>
             <th>Code</th>
@@ -450,6 +461,7 @@ const StockManagement = () => {
               <td>{article.quantite}</td>
               <td>{article.prix.toFixed(2)} TND</td>
               <td>{article.points}</td>
+              <td>{article.CO2 || 0}</td>
               <td>
                 {article.photo && (
                   <img src={`${BACKEND_URL}${article.photo}`} alt="Article" className="table-image" />

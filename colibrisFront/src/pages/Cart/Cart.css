@@ -34,7 +34,7 @@
 
 .cart-product-row-refill {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
   align-items: center;
   padding: 15px;
   border: 1px solid #e0e0e0;
@@ -77,7 +77,8 @@
 
 .cart-product-price-refill,
 .cart-product-total-refill,
-.cart-product-points-refill {
+.cart-product-points-refill,
+.cart-product-co2-refill {
   font-size: 1rem;
   color: #333;
   margin: 0;
@@ -123,6 +124,12 @@
   font-weight: 600;
   color: #333;
   margin-top: 20px;
+}
+
+.cart-final-total-refill span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .cart-summary-refill {
