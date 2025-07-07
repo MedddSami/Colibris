@@ -7,7 +7,7 @@ const path = require("path");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "Uploads/refill/"); // Updated to match controller
+    cb(null, "Uploads/refill/");
   },
   filename: (req, file, cb) => {
     cb(null, `${Date.now()}-${file.originalname}`);
@@ -33,12 +33,13 @@ const upload = multer({
 router.get("/", async (req, res) => {
   try {
     const articles = await RefillArticle.find().lean();
-    // Ensure stock is defined
-    const articlesWithStock = articles.map((article) => ({
+    // Ensure stock and CO2_refill are defined
+    const articlesWithDefaults = articles.map((article) => ({
       ...article,
       stock: article.stock !== undefined ? article.stock : 0,
+      CO2_refill: article.CO2_refill !== undefined ? article.CO2_refill : 0,
     }));
-    res.status(200).json(articlesWithStock);
+    res.status(200).json(articlesWithDefaults);
   } catch (error) {
     console.error("Error fetching refill articles:", error);
     res.status(500).json({
@@ -54,8 +55,10 @@ router.get("/:id", async (req, res) => {
     if (!article) {
       return res.status(404).json({ message: "Refill article not found" });
     }
-    // Ensure stock is defined
+    // Ensure stock and CO2_refill are defined
     article.stock = article.stock !== undefined ? article.stock : 0;
+    article.CO2_refill =
+      article.CO2_refill !== undefined ? article.CO2_refill : 0;
     res.status(200).json(article);
   } catch (error) {
     console.error("Error fetching refill article:", error);
@@ -71,16 +74,20 @@ router.post("/", auth, upload.single("photo"), async (req, res) => {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
 
-    const { nom, description, prix, points, stock } = req.body;
+    const { nom, description, prix, points, stock, CO2_refill } = req.body;
     if (
       !nom ||
       prix === undefined ||
       points === undefined ||
-      stock === undefined
+      stock === undefined ||
+      CO2_refill === undefined
     ) {
       return res
         .status(400)
-        .json({ message: "Missing required fields: nom, prix, points, stock" });
+        .json({
+          message:
+            "Missing required fields: nom, prix, points, stock, CO2_refill",
+        });
     }
 
     const article = new RefillArticle({
@@ -89,6 +96,7 @@ router.post("/", auth, upload.single("photo"), async (req, res) => {
       stock: Number(stock) >= 0 ? Number(stock) : 0,
       prix: Number(prix),
       points: Number(points),
+      CO2_refill: Number(CO2_refill),
       photo: req.file ? `/Uploads/refill/${req.file.filename}` : null,
     });
 
@@ -110,16 +118,20 @@ router.patch("/:id", auth, upload.single("photo"), async (req, res) => {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
 
-    const { nom, description, prix, points, stock } = req.body;
+    const { nom, description, prix, points, stock, CO2_refill } = req.body;
     if (
       !nom ||
       prix === undefined ||
       points === undefined ||
-      stock === undefined
+      stock === undefined ||
+      CO2_refill === undefined
     ) {
       return res
         .status(400)
-        .json({ message: "Missing required fields: nom, prix, points, stock" });
+        .json({
+          message:
+            "Missing required fields: nom, prix, points, stock, CO2_refill",
+        });
     }
 
     const updateData = {
@@ -128,6 +140,7 @@ router.patch("/:id", auth, upload.single("photo"), async (req, res) => {
       stock: Number(stock) >= 0 ? Number(stock) : 0,
       prix: Number(prix),
       points: Number(points),
+      CO2_refill: Number(CO2_refill),
       ...(req.file && { photo: `/Uploads/refill/${req.file.filename}` }),
     };
 
@@ -177,16 +190,14 @@ router.post("/validate-order", auth, async (req, res) => {
 
     const { articleId, volume } = req.body;
     if (!articleId || !volume || ![1, 2, 5].includes(Number(volume))) {
-      return res
-        .status(400)
-        .json({
-          message: "Invalid article ID or volume (must be 1L, 2L, or 5L).",
-        });
+      return res.status(400).json({
+        message: "Invalid article ID or volume (must be 1L, 2L, or 5L).",
+      });
     }
 
     const article = await RefillArticle.findById(articleId);
     if (!article) {
-      return res.status(404).json({ message: "Refill article not found" });
+      return res.status(404).json({ maessage: "Refill article not found" });
     }
 
     if (article.stock === undefined) {

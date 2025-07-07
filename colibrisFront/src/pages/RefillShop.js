@@ -164,6 +164,7 @@ const RefillShop = () => {
             description: item.description,
             price: item.prix || 0,
             points: item.points || 0,
+            CO2_refill: item.CO2_refill || 0,
             image: item.photo
               ? `${BACKEND_URL}${item.photo}`
               : "/default-image.jpg",
@@ -289,6 +290,7 @@ const RefillShop = () => {
                     description={product.description}
                     price={product.price}
                     points={product.points}
+                    CO2={product.CO2_refill} // Changed from CO2_refill to CO2 to match Card component
                     image={product.image}
                     category={product.category}
                     stock={product.stock}

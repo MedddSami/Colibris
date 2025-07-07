@@ -5,6 +5,7 @@ import moment from "moment";
 import "./RefillCart.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { GiLeafSwirl } from "react-icons/gi";
 
 const BACKEND_URL = "http://localhost:5001";
 
@@ -21,6 +22,7 @@ const RefillCart = () => {
   const [paymentMethod, setPaymentMethod] = useState("money");
   const [pointsToUse, setPointsToUse] = useState(0);
   const [userPoints, setUserPoints] = useState(0);
+  const [userCO2Saved, setUserCO2Saved] = useState(0);
   const navigate = useNavigate();
 
   const getPriceMultiplier = (volume) => {
@@ -56,9 +58,19 @@ const RefillCart = () => {
         const response = await axios.get(`${BACKEND_URL}/refill-cart`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
-        const validItems = response.data.items.filter(
-          (item) => item.article && item.article.prix !== undefined
-        );
+        const validItems = response.data.items
+          .filter((item) => item.article && item.article.prix !== undefined)
+          .map((item) => ({
+            ...item,
+            article: {
+              ...item.article,
+              CO2: item.article.CO2_refill || 0, // Rename CO2_refill to CO2
+            },
+            CO2:
+              item.CO2_refill ||
+              item.article.CO2_refill * getPriceMultiplier(item.volume) ||
+              0, // Use CO2
+          }));
         setProductCartItem(validItems);
       } catch (err) {
         console.error("Error fetching refill cart:", err);
@@ -104,6 +116,7 @@ const RefillCart = () => {
           headers: { Authorization: `Bearer ${authToken}` },
         });
         setUserPoints(response.data.points || 0);
+        setUserCO2Saved(response.data.CO2Saved || 0);
       } catch (error) {
         console.error("Error fetching user points:", error);
         setError("Failed to load user points.");
@@ -149,11 +162,12 @@ const RefillCart = () => {
       const newQuantity = item.quantity + 1;
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = item.article.prix * multiplier;
+      const adjustedCO2 = item.article.CO2 * multiplier; // Use CO2
 
       setProductCartItem((prev) =>
         prev.map((p) =>
           p.article._id === id && p.volume === volume
-            ? { ...p, quantity: newQuantity }
+            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 } // Use CO2
             : p
         )
       );
@@ -166,6 +180,7 @@ const RefillCart = () => {
           quantity: newQuantity,
           volume,
           price: adjustedPrice,
+          CO2: adjustedCO2, // Use CO2
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
@@ -187,11 +202,12 @@ const RefillCart = () => {
       const newQuantity = item.quantity - 1;
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = item.article.prix * multiplier;
+      const adjustedCO2 = item.article.CO2 * multiplier; // Use CO2
 
       setProductCartItem((prev) =>
         prev.map((p) =>
           p.article._id === id && p.volume === volume
-            ? { ...p, quantity: newQuantity }
+            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 } // Use CO2
             : p
         )
       );
@@ -204,6 +220,7 @@ const RefillCart = () => {
           quantity: newQuantity,
           volume,
           price: adjustedPrice,
+          CO2: adjustedCO2, // Use CO2
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
@@ -231,6 +248,7 @@ const RefillCart = () => {
         quantity: product.quantity,
         volume: product.volume,
         price: product.article.prix * getPriceMultiplier(product.volume),
+        CO2: product.CO2, // Use CO2
       }));
 
       if (paymentMethod === "points" && userPoints < totalPointsRequired) {
@@ -290,6 +308,12 @@ const RefillCart = () => {
     return acc + points * quantity;
   }, 0);
 
+  const totalCO2Saved = productCartItem.reduce((acc, product) => {
+    const CO2 = product.CO2 ?? 0; // Use CO2
+    const quantity = product.quantity ?? 0;
+    return acc + CO2 * quantity;
+  }, 0);
+
   const pointsValue = pointsToUse * 0.1; // 1 point = 0.1 TND
   const adjustedTotal =
     paymentMethod === "hybrid" ? finalTotal - pointsValue : finalTotal;
@@ -303,6 +327,10 @@ const RefillCart = () => {
       <h2 className="cart-title-refill">Vos articles de recharge</h2>
       <div className="user-points-highlight">
         Vos points: <span>{formatNumber(userPoints)}</span>
+      </div>
+      <div className="user-points-highlight">
+        CO2 Économisé: <span>{formatNumber(userCO2Saved)}</span> kg{" "}
+        <GiLeafSwirl style={{ marginLeft: "5px", color: "#39a848" }} />
       </div>
       {error && <p className="error-message-refill">{error}</p>}
       <div className="cart-table-refill">
@@ -371,6 +399,9 @@ const RefillCart = () => {
                 <p className="cart-product-points-refill">
                   {formatNumber(product.article?.points || 0)} points
                 </p>
+                <p className="cart-product-co2-refill">
+                  {formatNumber(product.CO2 || 0)} kg CO2
+                </p>
               </div>
             );
           })
@@ -383,6 +414,13 @@ const RefillCart = () => {
         <div className="cart-final-total-refill">
           <span>Total des points à payer:</span>
           <span>{formatNumber(totalPointsRequired)}</span>
+        </div>
+        <div className="cart-final-total-refill">
+          <span>Total CO2 Économisé:</span>
+          <span>
+            {formatNumber(totalCO2Saved)} kg{" "}
+            <GiLeafSwirl style={{ marginLeft: "5px", color: "#39a848" }} />
+          </span>
         </div>
         <div className="cart-summary-refill">
           <button
@@ -414,13 +452,18 @@ const RefillCart = () => {
                         getPriceMultiplier(product.volume) *
                         product.quantity
                     )}{" "}
-                    ({formatNumber(product.article?.points ?? 0)} points)
+                    ({formatNumber(product.article?.points ?? 0)} points,{" "}
+                    {formatNumber(product.CO2 || 0)} kg CO2)
                   </p>
                 </div>
               ))}
               <p>
                 <strong>Total des points à payer:</strong>{" "}
                 {formatNumber(totalPointsRequired)}
+              </p>
+              <p>
+                <strong>Total CO2 Économisé:</strong>{" "}
+                {formatNumber(totalCO2Saved)} kg
               </p>
               <p>
                 <strong>Paiement:</strong>{" "}

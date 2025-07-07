@@ -37,12 +37,13 @@ const RefillStockManagement = () => {
                 setError(null);
                 const data = await getRefillArticles();
                 console.log("Fetched articles:", data); // Debug log
-                // Ensure stock is defined
-                const articlesWithStock = data.map(article => ({
+                // Ensure stock and CO2_refill are defined
+                const articlesWithDefaults = data.map(article => ({
                     ...article,
                     stock: article.stock !== undefined ? article.stock : 0,
+                    CO2_refill: article.CO2_refill !== undefined ? article.CO2_refill : 0,
                 }));
-                setArticles(articlesWithStock);
+                setArticles(articlesWithDefaults);
             } catch (error) {
                 setError("Failed to fetch refill articles: " + error.message);
                 console.error("Fetch error:", error);
@@ -57,8 +58,8 @@ const RefillStockManagement = () => {
     const ajouterArticle = async (article) => {
         try {
             // Validate required fields
-            if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.stock < 0 || (!article.photo && !editingArticle)) {
-                setError("Name, price, points, stock (non-negative), and photo are required.");
+            if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.CO2_refill === undefined || article.stock < 0 || (!article.photo && !editingArticle)) {
+                setError("Name, price, points, stock (non-negative), CO2 refill, and photo are required.");
                 return;
             }
 
@@ -68,13 +69,14 @@ const RefillStockManagement = () => {
             formData.append("stock", article.stock);
             formData.append("prix", article.prix);
             formData.append("points", article.points);
+            formData.append("CO2_refill", article.CO2_refill);
             if (article.photo instanceof File) {
                 formData.append("photo", article.photo);
             }
 
             const newArticle = await createRefillArticle(formData, token);
             console.log("Created article:", newArticle); // Debug log
-            setArticles([...articles, { ...newArticle, stock: newArticle.stock || 0 }]);
+            setArticles([...articles, { ...newArticle, stock: newArticle.stock || 0, CO2_refill: newArticle.CO2_refill || 0 }]);
             setShowForm(false);
             setError(null);
             toast.success("Article ajouté avec succès !");
@@ -89,8 +91,8 @@ const RefillStockManagement = () => {
     const modifierArticle = async (article) => {
         try {
             // Validate required fields
-            if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.stock < 0) {
-                setError("Name, price, points, and stock (non-negative) are required.");
+            if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.CO2_refill === undefined || article.stock < 0) {
+                setError("Name, price, points, stock (non-negative), and CO2 refill are required.");
                 return;
             }
 
@@ -100,6 +102,7 @@ const RefillStockManagement = () => {
             formData.append("stock", article.stock);
             formData.append("prix", article.prix);
             formData.append("points", article.points);
+            formData.append("CO2_refill", article.CO2_refill);
             if (article.photo instanceof File) {
                 formData.append("photo", article.photo);
             }
@@ -107,7 +110,7 @@ const RefillStockManagement = () => {
             const updatedArticle = await updateRefillArticle(article._id, formData, token);
             console.log("Updated article:", updatedArticle); // Debug log
             setArticles((prevArticles) =>
-                prevArticles.map((a) => (a._id === article._id ? { ...updatedArticle, stock: updatedArticle.stock || 0 } : a))
+                prevArticles.map((a) => (a._id === article._id ? { ...updatedArticle, stock: updatedArticle.stock || 0, CO2_refill: updatedArticle.CO2_refill || 0 } : a))
             );
             setEditingArticle(null);
             setShowForm(false);
@@ -162,6 +165,7 @@ const RefillStockManagement = () => {
                 stock: 0,
                 prix: 0,
                 points: 0,
+                CO2_refill: 0,
                 photo: null,
                 preview: null,
             }
@@ -173,6 +177,7 @@ const RefillStockManagement = () => {
                 setFormData({
                     ...article,
                     stock: article.stock !== undefined ? article.stock : 0,
+                    CO2_refill: article.CO2_refill !== undefined ? article.CO2_refill : 0,
                     preview: article.photo ? `${BACKEND_URL}${article.photo}` : null,
                 });
             }
@@ -294,6 +299,21 @@ const RefillStockManagement = () => {
                                 min="0"
                             />
                         </div>
+                        <div className="form-group">
+                            <label htmlFor="CO2_refill">
+                                CO2 Refill (kg) <span className="required">*</span>
+                            </label>
+                            <input
+                                id="CO2_refill"
+                                type="number"
+                                placeholder="CO2 Refill (kg)"
+                                value={formData.CO2_refill}
+                                onChange={(e) => setFormData({ ...formData, CO2_refill: Number(e.target.value) })}
+                                required
+                                min="0"
+                                step="0.01"
+                            />
+                        </div>
                         <div className="action-buttons">
                             <button type="submit" className="submit-btn">
                                 {article ? "Modifier" : "Ajouter"}
@@ -340,6 +360,7 @@ const RefillStockManagement = () => {
                         <th>Stock (L)</th>
                         <th>Prix</th>
                         <th>Points</th>
+                        <th>CO2 Refill (kg)</th>
                         <th>Photo</th>
                         <th>Actions</th>
                     </tr>
@@ -352,6 +373,7 @@ const RefillStockManagement = () => {
                             <td>{article.stock !== undefined ? article.stock : 0}</td>
                             <td>{article.prix.toFixed(2)} TND</td>
                             <td>{article.points}</td>
+                            <td>{article.CO2_refill !== undefined ? article.CO2_refill.toFixed(2) : "0.00"}</td>
                             <td>
                                 {article.photo ? (
                                     <img

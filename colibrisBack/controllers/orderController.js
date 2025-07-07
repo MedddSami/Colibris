@@ -52,19 +52,22 @@ const createOrder = async (req, res) => {
           .status(400)
           .json({ message: `Insufficient stock for ${article.nom}` });
 
+      const CO2Value =
+        type === "refill" ? article.CO2_refill || 0 : article.CO2 || 0; // Use CO2_refill for refill orders
+
       orderItems.push({
         article: article._id,
         modelType: type === "shop" ? "Article" : "RefillArticle",
         quantity: item.quantity,
         price: item.price || article.prix,
         points: article.points || 0,
-        CO2: article.CO2 || 0,
+        CO2: item.CO2 || CO2Value, // Use item.CO2 if provided, else fallback to article value
         volume: item.volume || null,
       });
 
       totalPrice += (item.price || article.prix) * item.quantity;
       totalPoints += (article.points || 0) * item.quantity;
-      totalCO2 += (article.CO2 || 0) * item.quantity;
+      totalCO2 += (item.CO2 || CO2Value) * item.quantity; // Use item.CO2 or CO2Value
     }
 
     if (deliveryOption === "custom") {

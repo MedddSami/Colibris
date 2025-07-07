@@ -32,7 +32,6 @@ const RefillProductDetails = () => {
   const [article, setArticle] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [volume, setVolume] = useState("1L");
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [confirmConfig, setConfirmConfig] = useState({
     message: "",
@@ -60,9 +59,13 @@ const RefillProductDetails = () => {
           throw new Error(errorData.message || "Refill article not found");
         }
         const data = await response.json();
-        setArticle(data);
+        setArticle({
+          ...data,
+          CO2_refill: data.CO2_refill || 0, // Default to 0 if undefined
+        });
       } catch (error) {
         console.error("Erreur lors du chargement de l'article:", error);
+        toast.error("Failed to load article: " + error.message);
       }
     };
     fetchArticle();
@@ -85,12 +88,15 @@ const RefillProductDetails = () => {
   const addToCartConfirmed = async () => {
     const authToken = localStorage.getItem("authToken");
     if (!authToken) {
-      toast.error("You must be logged in to add items to the cart.");
+      toast.error(
+        "Vous devez être connecté pour ajouter des articles au panier."
+      );
       return;
     }
     try {
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = article.prix * multiplier;
+      const adjustedCO2 = (article.CO2_refill || 0) * multiplier; // Adjust CO2_refill by volume
       const response = await fetch(`${BACKEND_URL}/refill-cart/add`, {
         method: "POST",
         headers: {
@@ -102,6 +108,7 @@ const RefillProductDetails = () => {
           quantity,
           volume,
           price: adjustedPrice,
+          CO2_refill: adjustedCO2, // Include CO2_refill in cart payload
         }),
       });
 
@@ -114,10 +121,10 @@ const RefillProductDetails = () => {
 
       const data = await response.json();
       console.log("Item added to refill cart:", data);
-      toast.success("Item added to refill cart successfully!");
+      toast.success("Article ajouté au panier de recharge avec succès !");
     } catch (error) {
       console.error("Error adding to refill cart:", error);
-      toast.error("Failed to add item to refill cart: " + error.message);
+      toast.error("Échec de l'ajout au panier de recharge : " + error.message);
     }
   };
 
@@ -125,6 +132,7 @@ const RefillProductDetails = () => {
 
   const multiplier = getPriceMultiplier(volume);
   const adjustedPrice = article.prix * multiplier;
+  const adjustedCO2 = (article.CO2_refill || 0) * multiplier * quantity;
 
   return (
     <div className="pd-container">
@@ -153,6 +161,10 @@ const RefillProductDetails = () => {
 
           <div className="pd-points-section">
             <p className="pd-points">Points: {article.points * quantity}</p>
+          </div>
+
+          <div className="pd-co2-section">
+            <p className="pd-co2">CO2 Économisé: {adjustedCO2.toFixed(2)} kg</p>
           </div>
 
           <div className="pd-quantity-section">
