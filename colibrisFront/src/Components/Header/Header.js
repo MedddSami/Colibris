@@ -4,6 +4,7 @@ import "./style.css";
 import logo from "../../assets/images/logo1.png";
 import { HiUserCircle } from "react-icons/hi";
 import { BsCartFill, BsBoxFill } from "react-icons/bs";
+import { FaSignOutAlt } from "react-icons/fa";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -123,7 +124,7 @@ const Header = () => {
                       Admin
                     </Link>
                     <button onClick={handleLogout} className="logout-btn">
-                      Logout
+                      <FaSignOutAlt size={20} />
                     </button>
                   </>
                 ) : (

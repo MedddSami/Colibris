@@ -9,8 +9,22 @@ const VerifyCode = () => {
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
+  const [toasts, setToasts] = useState([]);
   const navigate = useNavigate();
+
+  // Function to add a toast
+  const addToast = (message, type = "error") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 5000); // Auto-dismiss after 5 seconds
+  };
+
+  // Function to remove a toast
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -48,6 +62,9 @@ const VerifyCode = () => {
     }
 
     setErrors(newErrors);
+    if (!isValid) {
+      Object.values(newErrors).forEach((error) => addToast(error));
+    }
     return isValid;
   };
 
@@ -74,24 +91,38 @@ const VerifyCode = () => {
         throw new Error(data.msg || "Code de réinitialisation invalide.");
       }
 
-      setMessage("Mot de passe réinitialisé avec succès.");
+      addToast("Mot de passe réinitialisé avec succès.", "success");
       setTimeout(() => navigate("/login"), 2000);
     } catch (error) {
       console.error("Échec de la vérification :", error);
-      setErrors({ server: error.message });
+      addToast(error.message);
     }
   };
 
   return (
     <div className="verify-code-page">
+      <div className="verify-code-toast-container">
+        {toasts.map((toast) => (
+          <div
+            key={toast.id}
+            className={`verify-code-toast verify-code-toast-${toast.type}`}
+          >
+            <span>{toast.message}</span>
+            <button
+              className="verify-code-toast-close"
+              onClick={() => removeToast(toast.id)}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="verify-code-logo-wrapper">
         <img src={logo1} alt="Logo" className="verify-code-logo-image" />
       </div>
       <div className="verify-code-form-wrapper">
         <h2>Vérification du code</h2>
         <p>Entrez le code reçu et votre nouveau mot de passe</p>
-        {errors.server && <p className="verify-code-error">{errors.server}</p>}
-        {message && <p className="verify-code-message">{message}</p>}
         <form id="verify-code-form" onSubmit={handleSubmit}>
           <div className="verify-code-input-group">
             <FaEnvelope className="verify-code-icon" />

@@ -25,10 +25,24 @@ const SignUp = () => {
   });
 
   const [errors, setErrors] = useState({});
-  const [verificationMessage, setVerificationMessage] = useState("");
+  const [toasts, setToasts] = useState([]);
   const [selectedFileName, setSelectedFileName] = useState("");
   const [showMap, setShowMap] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Function to add a toast
+  const addToast = (message, type = "error") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 5000); // Auto-dismiss after 5 seconds
+  };
+
+  // Function to remove a toast
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
 
   useEffect(() => {
     if (showMap && mapContainerRef.current && !mapRef.current) {
@@ -79,7 +93,8 @@ const SignUp = () => {
           console.error("Error reverse geocoding:", error);
           setErrors((prev) => ({
             ...prev,
-            location: "Error fetching location. Please try again.",
+            location:
+              "Erreur lors de la récupération de la localisation. Veuillez réessayer.",
           }));
         }
       });
@@ -111,17 +126,11 @@ const SignUp = () => {
           "image/gif",
         ];
         if (!validTypes.includes(files[0].type)) {
-          setErrors((prev) => ({
-            ...prev,
-            profileImage: "Images uniquement (jpeg, jpg, png, gif)",
-          }));
+          addToast("Images uniquement (jpeg, jpg, png, gif)");
           return;
         }
         if (files[0].size > 5 * 1024 * 1024) {
-          setErrors((prev) => ({
-            ...prev,
-            profileImage: "L'image doit être inférieure à 5 Mo",
-          }));
+          addToast("L'image doit être inférieure à 5 Mo");
           return;
         }
       }
@@ -172,6 +181,9 @@ const SignUp = () => {
     }
 
     setErrors(newErrors);
+    if (!isValid) {
+      Object.values(newErrors).forEach((error) => addToast(error));
+    }
     return isValid;
   };
 
@@ -198,17 +210,19 @@ const SignUp = () => {
       });
       const result = await response.json();
       if (response.ok) {
-        setVerificationMessage(
-          "Vérification de l'email envoyée ! Veuillez vérifier votre boîte de réception."
+        addToast(
+          "Vérification de l'email envoyée ! Veuillez vérifier votre boîte de réception.",
+          "success"
         );
-        navigate("/login");
+        setTimeout(() => navigate("/login"), 2000);
       } else {
-        setErrors(result.errors || { server: result.message });
-        setVerificationMessage(result.message);
+        const errorMsg = result.errors
+          ? Object.values(result.errors).join(", ")
+          : result.message;
+        addToast(errorMsg);
       }
     } catch (err) {
-      setErrors({ server: "Erreur de connexion au serveur." });
-      setVerificationMessage("Erreur de connexion au serveur.");
+      addToast("Erreur de connexion au serveur.");
       console.error("Signup error:", err);
     } finally {
       setIsLoading(false);
@@ -221,16 +235,28 @@ const SignUp = () => {
 
   return (
     <div className="signup-page">
+      <div className="signup-toast-container">
+        {toasts.map((toast) => (
+          <div
+            key={toast.id}
+            className={`signup-toast signup-toast-${toast.type}`}
+          >
+            <span>{toast.message}</span>
+            <button
+              className="signup-toast-close"
+              onClick={() => removeToast(toast.id)}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="signup-logo-wrapper">
         <img src={logo1} alt="Logo" className="signup-logo-image" />
       </div>
       <div className="signup-form-wrapper">
         <h2>Bonjour !</h2>
         <p>Inscrivez-vous pour commencer</p>
-        {errors.server && <p className="signup-error">{errors.server}</p>}
-        {verificationMessage && (
-          <p className="signup-verification">{verificationMessage}</p>
-        )}
         <form id="signup-form" onSubmit={handleSubmit}>
           <div className="signup-input-group">
             <FaUser className="signup-icon" />

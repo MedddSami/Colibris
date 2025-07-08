@@ -57,6 +57,7 @@
 .add-cart-button:hover {
   background-color: #338a3f;
 }
+
 .logo img {
   max-height: 40px;
 }
@@ -68,15 +69,19 @@
   margin: 0;
   font-size: 18px;
   font-family: "Gotham", sans-serif;
+  font-weight: 600; /* Bold text for navigation links */
 }
 
 .nav li {
   margin: 0 15px;
+  display: flex;
+  align-items: center; /* Align items vertically */
 }
 
 .nav a {
   text-decoration: none;
   color: #000;
+  font-weight: 600; /* Ensure links are bold */
 }
 
 .nav a:hover {
@@ -88,6 +93,8 @@
 .user-menu {
   position: relative;
   cursor: pointer;
+  display: flex;
+  align-items: center; /* Align user icon with other nav items */
 }
 
 .client-submenu,
@@ -114,6 +121,7 @@
   padding: 0.5rem;
   color: black;
   text-decoration: none;
+  font-weight: 600; /* Bold submenu links */
 }
 
 .client-submenu a:hover,
@@ -121,16 +129,20 @@
   background-color: #f0f0f0;
   color: #39a848;
 }
+
 .logout-btn {
-  color: #000;
+  color: #b73737; /* Red for logout icon */
   text-align: left;
-  font-weight: 600;
-  background-color: white;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
 }
+
 .logout-btn:hover {
-  text-decoration: underline;
-  color: #39a848;
+  color: #922b2b; /* Darker red on hover */
 }
+
 /* Menu Toggle */
 .menu-toggle {
   display: none;
@@ -165,6 +177,7 @@
   height: 50px;
   border-radius: 50%;
 }
+
 .cart-badge {
   position: absolute;
   top: -10px;
@@ -284,11 +297,19 @@
 
   .nav li {
     margin: 15px 0;
+    align-items: flex-start; /* Align items for mobile view */
   }
 
   .cart-menu .cart-links {
     flex-direction: column;
     gap: 1rem; /* Adjusted spacing for mobile view */
+  }
+
+  .client-submenu,
+  .submenu {
+    position: static;
+    width: 100%;
+    box-shadow: none;
   }
 }
 
@@ -304,6 +325,18 @@
 
   .nav {
     width: 80%;
+  }
+}
+
+@media (max-width: 350px) {
+  .menu-toggle {
+    display: block;
+    margin-left: -90px;
+  }
+
+  .logo img {
+    max-height: 40px;
+    margin-left: -65%;
   }
 }
 
@@ -519,17 +552,5 @@ footer {
 
   .logo img {
     max-height: 40px;
-  }
-}
-
-@media (max-width: 350px) {
-  .menu-toggle {
-    display: block;
-    margin-left: -90px;
-  }
-
-  .logo img {
-    max-height: 40px;
-    margin-left: -65%;
   }
 }

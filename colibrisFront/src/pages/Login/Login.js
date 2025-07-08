@@ -15,6 +15,21 @@ const Login = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [toasts, setToasts] = useState([]);
+
+  // Function to add a toast
+  const addToast = (message, type = "error") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 5000); // Auto-dismiss after 5 seconds
+  };
+
+  // Function to remove a toast
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -42,6 +57,9 @@ const Login = () => {
     }
 
     setErrors(newErrors);
+    if (!isValid) {
+      Object.values(newErrors).forEach((error) => addToast(error));
+    }
     return isValid;
   };
 
@@ -66,32 +84,50 @@ const Login = () => {
       if (response.data.token) {
         localStorage.setItem("authToken", response.data.token);
         window.dispatchEvent(new Event("storage"));
-        navigate("/profile");
+        addToast(
+          "Connexion réussie ! Redirection vers le profil...",
+          "success"
+        );
+        setTimeout(() => navigate("/profile"), 2000);
       } else {
         console.error("Login failed: No token received");
-        setErrors({ server: "Échec de la connexion : aucun jeton reçu." });
+        addToast("Échec de la connexion : aucun jeton reçu.");
       }
     } catch (error) {
       console.error(
         "Login error:",
         error.response ? error.response.data : error.message
       );
-      setErrors({
-        server:
-          error.response?.data?.message || "Erreur de connexion au serveur.",
-      });
+      const errorMsg =
+        error.response?.data?.message || "Erreur de connexion au serveur.";
+      addToast(errorMsg);
     }
   };
 
   return (
     <div className="login-page">
+      <div className="login-toast-container">
+        {toasts.map((toast) => (
+          <div
+            key={toast.id}
+            className={`login-toast login-toast-${toast.type}`}
+          >
+            <span>{toast.message}</span>
+            <button
+              className="login-toast-close"
+              onClick={() => removeToast(toast.id)}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="login-logo-wrapper">
         <img src={logo1} alt="Logo" className="login-logo-image" />
       </div>
       <div className="login-form-wrapper">
         <h2>Bonjour à nouveau !</h2>
         <p>Content de vous revoir</p>
-        {errors.server && <p className="login-error">{errors.server}</p>}
         <form id="login-form" onSubmit={handleSubmit}>
           <div className="login-input-group">
             <FaEnvelope className="login-icon" />
@@ -123,7 +159,7 @@ const Login = () => {
           <button type="submit">Se connecter</button>
         </form>
         <a href="/forget-password">Mot de passe oublié ?</a>
-        <a href="/signUp">Pas de compte ? Créez-en un</a>
+        <a href="/signup">Pas de compte ? Créez-en un</a>
       </div>
     </div>
   );
