@@ -1,175 +1,206 @@
-.container {
+/* Main container with light green background */
+.verify-code-page {
+  background-color: #e7f5fd; /* Light green-blue from SignUp.css */
+  min-height: 100vh;
   display: flex;
-  flex-wrap: wrap;
-  height: 85vh;
-}
-
-/* Left section */
-.left-section {
-  flex: 1;
-  min-width: 300px;
- 
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  color: white;
+  align-items: center;
   padding: 20px;
-  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: left;
-  height:620px
+  overflow-y: auto; /* Scrollable */
 }
 
-.auth-logo {
-  width: 40% !important; /* Taille par défaut */
-  max-width: 400px; /* Limite la taille maximale */
-  min-width: 200px; /* Forcer une taille minimale */
+/* Logo container */
+.verify-code-logo-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+  width: 100%;
+  max-width: 400px; /* Align with form-container width */
+}
+
+/* Logo */
+.verify-code-logo-image {
+  width: 100%;
+  max-width: 350px; /* Slightly smaller for better alignment */
+  min-width: 200px;
   height: auto;
   object-fit: contain;
 }
 
-.logo-container {
+/* Centered white form container */
+.verify-code-form-wrapper {
+  background: white;
+  border-radius: 20px; /* Matches SignUp.css */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.295); /* Matches SignUp.css */
+  padding: 30px;
+  width: 100%;
+  max-width: 400px; /* Consistent width */
+  text-align: center;
+  margin: 20px auto;
+  transition: transform 0.3s ease-in-out; /* Smooth hover effect */
+}
+
+.verify-code-form-wrapper:hover {
+  transform: scale(1.02); /* Subtle zoom on hover */
+}
+
+.verify-code-form-wrapper h2 {
+  font-family: "AmpleSoft", sans-serif;
+  font-size: 27px; /* Matches SignUp.css */
+  color: #39a848; /* Green from SignUp.css */
+  margin-bottom: 10px;
+}
+
+.verify-code-form-wrapper p {
+  font-family: "GothamBook", sans-serif;
+  font-size: 16px;
+  color: #000000;
   margin-bottom: 20px;
 }
 
-
-
-.left-section h2 {
-  color: white;
-  font-size: 2rem;
-  margin: 20px 10px;
-}
-
-.left-section p {
-  color: black;
-  font-size: 1rem;
-  margin: 10px 10px;
-  line-height: 1.5;
-  max-width: 450px;
-}
-
-/* Right section */
-.right-section {
-  flex: 1;
-  min-width: 300px;
-  background: white;
+/* Form */
+#verify-code-form {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 30px;
-  box-sizing: border-box;
-  height:530px
+  width: 100%;
 }
 
-.right-section h2 {
-  margin: 0 0 10px 0;
-  font-size: 1.8rem;
-  color: #2e7d32;
-}
-
-.right-section p {
-  margin: 10px 0 20px 0;
-  font-size: 1rem;
-  color: #333;
-  text-align: center;
-}
-
-/* Code input form */
-.code-form {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+/* Input container */
+.verify-code-input-group {
+  position: relative;
   margin-bottom: 20px;
 }
 
-/* Code input fields */
-.code-input {
-  width: 50px;
-  height: 50px;
-  text-align: center;
-  font-size: 1.5rem;
-  border: 2px solid #ccc;
-  border-radius: 5px;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
-  outline: none;
-  transition: border-color 0.2s;
+.verify-code-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ccc;
 }
 
-.code-input:focus {
-  border-color: #2e7d32;
-}
-
-/* Container for the button (to make it centered below the inputs) */
-.button-container {
-  display: flex;
-  justify-content: center;
+/* Inputs */
+.verify-code-input-field {
+  padding: 12px 12px 12px 40px;
+  border: 1px solid #ccc;
+  border-radius: 20px; /* Matches SignUp.css */
+  font-size: 16px;
+  font-family: "GothamBook", sans-serif;
   width: 100%;
-  margin-top: 10px;
+  box-sizing: border-box;
 }
 
-/* Button styling */
-.reset-button {
-  padding: 10px;
-  background: #3e8e41;
+.verify-code-input-field#code {
+  padding-left: 12px; /* No icon for code input */
+}
+
+/* Submit button */
+button[type="submit"] {
+  padding: 12px;
+  background: #39a848; /* Green from SignUp.css */
   color: white;
   border: none;
-  border-radius: 18px;
+  border-radius: 20px;
   cursor: pointer;
-  font-size: 13px;
-  width: 150px;
-  display: block; /* Permet d'utiliser margin auto */
-  margin: -10px auto 0 auto; /* Centre horizontalement et applique la marge supérieure */
+  font-size: 16px;
+  font-family: "Gotham", sans-serif;
+  font-weight: bold;
+  text-transform: uppercase;
+  transition: background 0.3s ease;
 }
 
-.reset-button:hover {
-  background: #1b5e20;
+button[type="submit"]:hover {
+  background: #60965d; /* Hover color from SignUp.css */
 }
 
 /* Links */
 a {
-  color: #2e7d32;
+  color: #4488c7; /* Blue from SignUp.css */
+  font-family: "GothamBook", sans-serif;
   text-decoration: none;
-  font-weight: bold;
+  font-size: 14px;
+  display: block;
+  margin-top: 10px;
 }
 
 a:hover {
   text-decoration: underline;
 }
 
-/* Responsive design adjustments */
+/* Error and success messages */
+.verify-code-error {
+  color: #b73737; /* Red from SignUp.css */
+  font-size: 14px;
+  font-family: "GothamBook", sans-serif;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.verify-code-message {
+  color: #4caf50; /* Green from SignUp.css */
+  font-size: 14px;
+  font-family: "GothamBook", sans-serif;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Responsive design */
 @media (max-width: 768px) {
-  .container {
-    flex-direction: column;
-    height:620px;
+  .verify-code-logo-image {
+    width: 90%;
+    max-width: 350px;
+    min-width: 180px;
   }
 
-  .left-section,
-  .right-section {
-    flex: 1 1 auto;
+  .verify-code-form-wrapper {
+    max-width: 90%;
     padding: 20px;
-    text-align: center;
   }
 
-  .left-section p,
-  .left-section h2 {
-    margin-left: 0;
-    margin-right: 0;
+  .verify-code-form-wrapper h2 {
+    font-size: 22px;
   }
 
-  .auth-logo {
-    margin-left: auto;
-    margin-right: auto;
+  .verify-code-form-wrapper p {
+    font-size: 14px;
   }
 
-  .code-form {
-    gap: 8px;
+  .verify-code-input-field,
+  button[type="submit"] {
+    font-size: 14px;
+    padding: 10px;
   }
 
-  .code-input {
-    width: 40px;
-    height: 40px;
+  .verify-code-error,
+  .verify-code-message {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .verify-code-logo-image {
+    width: 100%;
+    max-width: 300px;
+    min-width: 150px;
   }
 
-  
+  .verify-code-form-wrapper h2 {
+    font-size: 20px;
+  }
+
+  .verify-code-form-wrapper p {
+    font-size: 12px;
+  }
+
+  .verify-code-input-field,
+  button[type="submit"] {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .verify-code-error,
+  .verify-code-message {
+    font-size: 10px;
+  }
 }

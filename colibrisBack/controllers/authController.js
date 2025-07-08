@@ -8,45 +8,10 @@ const crypto = require("crypto");
 const userController = require("./userController");
 
 dotenv.config();
-const validGovernorates = [
-  "Ariana",
-  "Béja",
-  "Ben Arous",
-  "Bizerte",
-  "Gabès",
-  "Gafsa",
-  "Jendouba",
-  "Kairouan",
-  "Kasserine",
-  "Kébili",
-  "Le Kef",
-  "Mahdia",
-  "Manouba",
-  "Médenine",
-  "Monastir",
-  "Nabeul",
-  "Sfax",
-  "Sidi Bouzid",
-  "Siliana",
-  "Sousse",
-  "Tataouine",
-  "Tozeur",
-  "Tunis",
-  "Zaghouan",
-];
 
 exports.register = async (req, res) => {
   let status = "accepted";
-  const {
-    name,
-    email,
-    number1,
-    number2,
-    password,
-    location1,
-    location2,
-    role,
-  } = req.body;
+  const { name, email, number1, number2, password, location, role } = req.body;
   const profileImage = req.file ? `/uploads/${req.file.filename}` : "";
 
   // Log incoming data for debugging
@@ -54,9 +19,9 @@ exports.register = async (req, res) => {
   console.log("Uploaded file:", req.file);
 
   // Input validation
-  if (!name || !email || !number1 || !password || !location1 || !role) {
+  if (!name || !email || !number1 || !password || !location || !role) {
     return res.status(400).json({
-      msg: "Please enter all required fields: name, email, number1, password, location1, role",
+      msg: "Please enter all required fields: name, email, number1, password, location, role",
     });
   }
 
@@ -65,8 +30,7 @@ exports.register = async (req, res) => {
   const trimmedEmail = email.trim();
   const trimmedNumber1 = number1.trim();
   const trimmedNumber2 = number2 ? number2.trim() : "";
-  const trimmedLocation1 = location1.trim();
-  const trimmedLocation2 = location2 ? location2.trim() : "";
+  const trimmedLocation = location.trim();
 
   if (!/^[a-zA-Z\s]+$/.test(trimmedName)) {
     return res
@@ -91,17 +55,6 @@ exports.register = async (req, res) => {
     return res
       .status(400)
       .json({ msg: "Invalid role: must be 'particulier' or 'entreprise'" });
-  }
-
-  if (
-    !validGovernorates.includes(trimmedLocation1) ||
-    (trimmedLocation2 && !validGovernorates.includes(trimmedLocation2))
-  ) {
-    return res.status(400).json({ msg: "Invalid governorate selected" });
-  }
-
-  if (trimmedLocation2 && trimmedLocation2 === trimmedLocation1) {
-    return res.status(400).json({ msg: "Locations must be different" });
   }
 
   try {
@@ -136,18 +89,13 @@ exports.register = async (req, res) => {
       status = "pending";
     }
 
-    // Prepare locations array
-    const locations = [trimmedLocation1];
-    if (trimmedLocation2 && trimmedLocation2 !== trimmedLocation1)
-      locations.push(trimmedLocation2);
-
     // Create new user
     const user = new JWTUser({
       name: trimmedName,
       email: trimmedEmail,
       number: numbers,
       password: hashedPassword,
-      location: locations,
+      location: trimmedLocation,
       role,
       status,
       verificationToken,
@@ -176,6 +124,7 @@ exports.register = async (req, res) => {
   }
 };
 
+// Other controller functions remain unchanged
 exports.verifyEmail = async (req, res) => {
   const { token } = req.params;
 
@@ -198,12 +147,11 @@ exports.verifyEmail = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body; // "email" here could be either an email or a number
+  const { email, password } = req.body;
 
   try {
     let user;
 
-    // Check if input is an email or a phone number
     if (validator.isEmail(email)) {
       user = await JWTUser.findOne({ email });
     } else if (/^\d{8}$/.test(email)) {
@@ -218,7 +166,6 @@ exports.login = async (req, res) => {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
-    // Check if email is verified
     if (!user.isVerified && user.role === "particulier") {
       return res
         .status(400)
@@ -286,7 +233,6 @@ exports.verifyResetCode = async (req, res) => {
       return res.status(400).json({ msg: "Invalid reset code or email" });
     }
 
-    // Hash the new password before saving to DB
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
     user.resetCode = undefined;
@@ -298,17 +244,13 @@ exports.verifyResetCode = async (req, res) => {
     res.json({ msg: "Password reset successfully" });
   } catch (err) {
     console.error(err.message);
-
     res.status(500).send("Server error");
   }
 };
 
 exports.getUserProfile = async (req, res) => {
   try {
-    // Get user ID from decoded JWT token (middleware should attach user to req)
     const userId = req.user.id;
-
-    // Fetch user from the database
     const user = await JWTUser.findById(userId).select("-password -resetCode");
 
     if (!user) {
@@ -324,13 +266,9 @@ exports.getUserProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    // Get user ID from decoded JWT token (middleware should attach user to req)
     const userId = req.user.id;
-
-    // Extract the fields that can be updated
     const { name, number, location } = req.body;
 
-    // Validate input
     if (name && !/^[a-zA-Z\s]+$/.test(name)) {
       return res
         .status(400)
@@ -341,11 +279,10 @@ exports.updateProfile = async (req, res) => {
       return res.status(400).json({ msg: "Number must be 8 digits" });
     }
 
-    // Find user and update fields (prevent role, email, and password change)
     const updatedUser = await JWTUser.findByIdAndUpdate(
       userId,
       { $set: { name, number, location } },
-      { new: true, runValidators: true, select: "-password -resetCode" } // Exclude sensitive fields
+      { new: true, runValidators: true, select: "-password -resetCode" }
     );
 
     if (!updatedUser) {
@@ -361,7 +298,7 @@ exports.updateProfile = async (req, res) => {
 
 exports.changePassword = async (req, res) => {
   const { actualPassword, newPassword, confirmNewPassword } = req.body;
-  const userId = req.user.id; // Get the authenticated user's ID from JWT
+  const userId = req.user.id;
 
   try {
     const user = await JWTUser.findById(userId);
@@ -369,18 +306,15 @@ exports.changePassword = async (req, res) => {
       return res.status(404).json({ msg: "User not found" });
     }
 
-    // ✅ Verify actual password
     const isMatch = await bcrypt.compare(actualPassword, user.password);
     if (!isMatch) {
       return res.status(400).json({ msg: "Incorrect actual password" });
     }
 
-    // ✅ Check if new passwords match
     if (newPassword !== confirmNewPassword) {
       return res.status(400).json({ msg: "New passwords do not match" });
     }
 
-    // ✅ Hash new password & update
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
     await user.save();
@@ -389,5 +323,40 @@ exports.changePassword = async (req, res) => {
   } catch (err) {
     console.error("Error changing password:", err.message);
     res.status(500).json({ error: "Server error" });
+  }
+};
+
+// authController.js
+const fetch = require("node-fetch"); // Ensure node-fetch is installed: npm install node-fetch@2
+
+exports.reverseGeocode = async (req, res) => {
+  const { lat, lng } = req.query;
+
+  if (!lat || !lng) {
+    return res.status(400).json({ msg: "Latitude and longitude are required" });
+  }
+
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
+      {
+        headers: {
+          "User-Agent": "YourAppName/1.0 (your.email@example.com)", // Replace with your app name and email
+        },
+      }
+    );
+
+    if (!response.ok) {
+      return res
+        .status(response.status)
+        .json({ msg: "Error fetching location" });
+    }
+
+    const data = await response.json();
+    const location = data.display_name || `${lat}, ${lng}`;
+    res.json({ location });
+  } catch (error) {
+    console.error("Reverse geocoding error:", error);
+    res.status(500).json({ msg: "Server error during reverse geocoding" });
   }
 };

@@ -24,5 +24,6 @@ router.post("/verify-reset-code", authController.verifyResetCode);
 router.get("/profile", auth, authController.getUserProfile);
 router.put("/profile", auth, authController.updateProfile);
 router.put("/update-password", auth, authController.changePassword);
+router.get("/reverse-geocode", authController.reverseGeocode);
 
 module.exports = router;

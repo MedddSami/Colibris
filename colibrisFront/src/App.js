@@ -3,7 +3,7 @@ import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
-import Header from "./Components/Header";
+import Header from "./Components/Header/Header";
 import Footer from "./Components/Footer";
 import Slider from "./Components/slider/slider";
 import Statistics from "./Components/colibrisEnChiffres/Statistics";
@@ -49,12 +49,22 @@ function App() {
     navigate("/404");
   };
 
-  const hideHeaderPaths = ["/profile", "/EditProfile", "/ChangePassword"];
-  const shouldHideHeader = hideHeaderPaths.includes(location.pathname);
+  // Extend hideHeaderPaths to include signup and login
+  const hideLayoutPaths = [
+    "/signup",
+    "/login",
+    "/verifier",
+    "/forget-password",
+    "/verify-code",
+    "/profile",
+    "/EditProfile",
+    "/ChangePassword",
+  ];
+  const shouldHideLayout = hideLayoutPaths.includes(location.pathname);
 
   return (
     <div className="App">
-      {!shouldHideHeader && <Header />}
+      {!shouldHideLayout && <Header />}
 
       <Routes>
         <Route
@@ -215,6 +225,8 @@ function App() {
         <Route path="/packs" element={<Packs />} />
       </Routes>
 
+      {!shouldHideLayout && <Footer />}
+
       <ToastContainer
         position="top-right"
         autoClose={5000}
@@ -225,8 +237,6 @@ function App() {
         draggable
         pauseOnHover
       />
-
-      <Footer />
     </div>
   );
 }

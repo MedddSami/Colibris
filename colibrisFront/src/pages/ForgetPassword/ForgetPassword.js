@@ -2,15 +2,30 @@ import React, { useState } from "react";
 import { FaEnvelope } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./ForgotPassword.css";
-import { forgetPassword } from "../../Api/auth";
 import logo1 from "../../assets/images/logo1.png";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Basic client-side validation
+    const newErrors = {};
+    if (!email) {
+      newErrors.email = "L'adresse e-mail est requise.";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Format d'e-mail invalide.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     try {
       const response = await fetch(
         "http://localhost:5001/reg-auth/send-reset-code",
@@ -24,62 +39,49 @@ const ForgotPassword = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.msg || "Something went wrong");
+        throw new Error(data.msg || "Une erreur s'est produite.");
       }
 
-      alert("Reset code sent to your email");
+      setMessage("Code de réinitialisation envoyé à votre email.");
       navigate("/verify-code");
     } catch (error) {
-      console.error("Failed to send reset code:", error);
-      alert(error.message);
+      console.error("Échec de l'envoi du code de réinitialisation :", error);
+      setErrors({ server: error.message });
     }
   };
 
   return (
-    <div className="container">
-      <div className="left-section">
-        <div className="logo-container">
-          <img src={logo1} alt="Logo" className="logo" />
-        </div>
-        <div className="text-container">
-          <h2>Rejoignez la communauté</h2>
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-            sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
-            elit. Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur
-            adipiscing elit. Donec sollicitudin.
-          </p>
-        </div>
+    <div className="forgot-password-page">
+      <div className="forgot-password-logo-wrapper">
+        <img src={logo1} alt="Logo" className="forgot-password-logo-image" />
       </div>
-      <div className="right-section">
+      <div className="forgot-password-form-wrapper">
         <h2>Mot de passe oublié ?</h2>
-        <p>
-          <span>Entrez votre email et réinitialisez</span>
-          <br />
-          <span>votre mot de passe</span>
-        </p>
-        <form id="forget-pass-form" onSubmit={handleSubmit}>
-          <div className="input-container-forget-password">
-            <label htmlFor="email">Email</label>
-            <FaEnvelope className="icon2" />
+        <p>Entrez votre email pour réinitialiser votre mot de passe</p>
+        {errors.server && (
+          <p className="forgot-password-error">{errors.server}</p>
+        )}
+        {message && <p className="forgot-password-message">{message}</p>}
+        <form id="forgot-password-form" onSubmit={handleSubmit}>
+          <div className="forgot-password-input-group">
+            <FaEnvelope className="forgot-password-icon" />
             <input
-              className="input-forget-password"
+              className="forgot-password-input-field"
               id="email"
               type="email"
-              placeholder="Email"
+              placeholder="Adresse e-mail"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value.trim())}
               required
             />
+            {errors.email && (
+              <p className="forgot-password-error">{errors.email}</p>
+            )}
           </div>
-          <button className="button" type="submit">
-            Envoyer le code de réinitialisation
-          </button>
+          <button type="submit">Envoyer le code de réinitialisation</button>
         </form>
-        <div className="reset-link">
-          <p>Code de réinitialisation non envoyé ?</p>
-          <a href="/forget-password">Essayez à nouveau !</a>
-        </div>
+        <a href="/login">Retour à la connexion</a>
+        <a href="/signUp">Pas de compte ? Créez-en un</a>
       </div>
     </div>
   );

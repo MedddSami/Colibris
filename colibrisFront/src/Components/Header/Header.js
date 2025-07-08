@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./style.css";
-import logo from "../assets/images/logo1.png";
+import logo from "../../assets/images/logo1.png";
 import { HiUserCircle } from "react-icons/hi";
 import { BsCartFill, BsBoxFill } from "react-icons/bs";
 

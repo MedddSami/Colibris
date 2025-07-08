@@ -1,165 +1,142 @@
-/* Container */
-.container {
-  display: flex;
-  height: 100vh;
-}
-
-/* Left section */
-.left-section {
-  flex: 3;
- 
-  flex-direction: column;
-  justify-content: center; /* Centrer verticalement */
-  align-items: center; /* Centrer horizontalement */
-  color: white;
-  padding: 20px;
-  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: center; /* Centrer le texte */
-  box-sizing: border-box;
-}
-
-.logo-container {
-  margin-bottom: 20px; /* Espacement entre le logo et le titre */
-}
-
-.logo {
-  max-width: 430px;
-  width: 43%;
-  height: auto;
-  object-fit: contain;
-}
-
-.container {
-  display: flex;
-  height: 100vh;
-  flex-wrap: wrap;
-}
-
-.left-section {
-  flex: 1;
+/* Main container with light green background */
+.email-verification-page {
+  background-color: #e7f5fd; /* Light green-blue from SignUp.css */
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  color: white;
   padding: 20px;
-  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: center;
-  box-sizing: border-box;
+  overflow-y: auto; /* Scrollable */
 }
 
-.logo-container {
+/* Logo container */
+.email-verification-logo-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
+  margin: 20px 0;
   width: 100%;
+  max-width: 400px; /* Align with content-container width */
 }
 
-.logo {
-  width: 60%; /* Taille par défaut */
-  max-width: 400px; /* Limite la taille maximale */
-  min-width: 200px; /* Forcer une taille minimale */
+/* Logo */
+.email-verification-logo-image {
+  width: 100%;
+  max-width: 350px; /* Slightly smaller for better alignment */
+  min-width: 200px;
   height: auto;
   object-fit: contain;
 }
 
-.text-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.text-container h2 {
-  color: white;
-  font-size: 2rem; /* Taille par défaut pour h2 */
-  margin: 0 0 20px 0;
-}
-
-.text-container p {
-  color: black;
-  font-size: 1rem; /* Taille par défaut pour p */
-  margin: 0;
-  padding: 0 20px;
-}
-/* Right section */
-.right-section {
-  flex: 2;
+/* Centered white content container */
+.email-verification-content-wrapper {
   background: white;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+  border-radius: 20px; /* Matches SignUp.css */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.295); /* Matches SignUp.css */
+  padding: 30px;
+  width: 100%;
+  max-width: 400px; /* Consistent width */
   text-align: center;
-  box-sizing: border-box;
+  margin: 20px auto;
+  transition: transform 0.3s ease-in-out; /* Smooth hover effect */
 }
 
-.right-section h2 {
-  color: green;
+.email-verification-content-wrapper:hover {
+  transform: scale(1.02); /* Subtle zoom on hover */
 }
 
-.right-section p:first-child {
-  color: black !important;
+.email-verification-content-wrapper h2 {
+  font-family: "AmpleSoft", sans-serif;
+  font-size: 27px; /* Matches SignUp.css */
+  color: #39a848; /* Green from SignUp.css */
+  margin-bottom: 10px;
+}
+
+.email-verification-content-wrapper p {
+  font-family: "GothamBook", sans-serif;
+  font-size: 16px;
+  color: #000000;
+  margin-bottom: 20px;
 }
 
 /* Message box */
-.message-box {
-  background-color: #d3f1dc;
-  color: rgb(53, 51, 51);
+.email-verification-message-box {
+  background-color: #d3f1dc; /* Light green from original EmailVerification.css */
+  color: #353333; /* Dark gray from original */
   padding: 15px;
-  border-radius: 18px;
+  border-radius: 18px; /* Matches button radius */
   margin-top: 15px;
-  font-size: 1rem;
-  max-width: 300px;
+  font-size: 16px;
+  font-family: "GothamBook", sans-serif;
+  max-width: 100%;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   word-wrap: break-word;
   overflow-wrap: break-word;
   text-align: left;
-  height: auto;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.message-box:hover {
+.email-verification-message-box:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Responsive Design */
-@media screen and (max-width: 768px) {
-  .container {
-    flex-direction: column;
+/* Links */
+a {
+  color: #4488c7; /* Blue from SignUp.css */
+  font-family: "GothamBook", sans-serif;
+  text-decoration: none;
+  font-size: 14px;
+  display: block;
+  margin-top: 10px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .email-verification-logo-image {
+    width: 90%;
+    max-width: 350px;
+    min-width: 180px;
   }
 
-  .left-section {
-    flex: unset;
-    padding: 15px;
-  }
-
-  .logo {
-    width: 60%; /* Taille réduite pour mobile */
-  }
-
-  .left-section h2 {
-    font-size: 1.8rem;
-    margin: 15px 0; /* Espacement ajusté */
-  }
-
-  .left-section p {
-    font-size: 1rem;
-    margin: 10px 0; /* Espacement ajusté */
+  .email-verification-content-wrapper {
     max-width: 90%;
+    padding: 20px;
   }
 
-  .right-section {
-    flex: unset;
-    padding: 15px;
+  .email-verification-content-wrapper h2 {
+    font-size: 22px;
   }
 
-  .message-box {
-    max-width: 90%;
+  .email-verification-content-wrapper p {
+    font-size: 14px;
+  }
+
+  .email-verification-message-box {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .email-verification-logo-image {
+    width: 100%;
+    max-width: 300px;
+    min-width: 150px;
+  }
+
+  .email-verification-content-wrapper h2 {
+    font-size: 20px;
+  }
+
+  .email-verification-content-wrapper p {
+    font-size: 12px;
+  }
+
+  .email-verification-message-box {
+    font-size: 12px;
   }
 }

@@ -1,76 +1,62 @@
-/* Container */
-.container {
+/* Main container with light green background */
+.signup-page {
+  background-color: #e7f5fd; /* Light green-blue from App.css */
+  min-height: 100vh;
   display: flex;
-  height: 100vh;
-  flex-wrap: wrap;
-}
-
-/* Left Section */
-.left-section {
-  flex: 1;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  color: white;
   padding: 20px;
-  background: linear-gradient(to bottom, #bfe7fd, #93c7d1, #6ec2b4, #4aa17a);
-  text-align: center;
-  box-sizing: border-box;
+  overflow-y: auto; /* Scrollable */
 }
 
-.logo-container {
+/* Logo container */
+.signup-logo-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
+  margin: 20px 0;
   width: 100%;
+  max-width: 400px; /* Align with form-container width */
 }
 
-.logo {
-  width: 80%; /* Default size */
-  max-width: 400px; /* Maximum size */
-  min-width: 200px; /* Minimum size */
+/* Logo */
+.signup-logo-image {
+  width: 100%;
+  max-width: 350px; /* Slightly smaller for better alignment */
+  min-width: 200px;
   height: auto;
   object-fit: contain;
 }
 
-.text-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.text-container h2 {
-  color: white;
-  font-size: 2rem; /* Default size for h2 */
-  margin: 0 0 20px 0;
-}
-
-.text-container p {
-  color: black;
-  font-size: 1rem; /* Default size for p */
-  margin: 0;
-  padding: 0 20px;
-}
-
-/* Right Section */
-.right-section {
-  flex: 1;
+/* Centered white form container */
+.signup-form-wrapper {
   background: white;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+  border-radius: 20px; /* Matches App.css button radius */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.295); /* Matches blogCard shadow */
+  padding: 30px;
+  width: 100%;
+  max-width: 400px; /* Consistent width */
   text-align: center;
-  box-sizing: border-box;
+  margin: 20px auto;
+  transition: transform 0.3s ease-in-out; /* Smooth hover effect */
 }
 
-.right-section h2 {
-  color: green;
+.signup-form-wrapper:hover {
+  transform: scale(1.02); /* Subtle zoom on hover */
+}
+
+.signup-form-wrapper h2 {
+  font-family: "AmpleSoft", sans-serif;
+  font-size: 27px; /* Matches App.css section headers */
+  color: #39a848; /* Green from Dorsey */
+  margin-bottom: 10px;
+}
+
+.signup-form-wrapper p {
+  font-family: "GothamBook", sans-serif;
+  font-size: 16px;
+  color: #000000;
+  margin-bottom: 20px;
 }
 
 /* Form */
@@ -78,243 +64,291 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 300px;
 }
 
-.input-container {
-  display: flex;
-  align-items: center;
+/* Input container */
+.signup-input-group {
   position: relative;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 
-.icon {
+.signup-icon {
   position: absolute;
-  left: 10px;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   color: #ccc;
 }
 
 /* Inputs */
-
-.input-sign-up {
-  padding: 10px;
-  padding-left: 30px;
+.signup-input-field {
+  padding: 12px 12px 12px 40px;
   border: 1px solid #ccc;
-  border-radius: 18px;
-  font-size: 1rem;
-  font-family: inherit;
+  border-radius: 20px; /* Matches App.css button radius */
+  font-size: 16px;
+  font-family: "GothamBook", sans-serif;
   width: 100%;
+  box-sizing: border-box;
 }
 
 input[type="file"] {
-  display: none; /* Hide the default file input */
+  display: none;
 }
 
-.file-label {
+.signup-file-button {
   display: flex;
   align-items: center;
-  padding: 10px;
-  background: #3e8e41;
+  justify-content: center;
+  padding: 12px;
+  background: #39a848; /* Green from App.css */
   color: white;
   border: none;
-  border-radius: 18px;
+  border-radius: 20px;
   cursor: pointer;
-  font-size: 1rem;
-  font-family: inherit;
+  font-size: 16px;
+  font-family: "Gotham", sans-serif;
   width: 100%;
   text-align: center;
   transition: background 0.3s ease;
 }
 
-.file-label:hover {
-  background: #2e6b31; /* Darker green on hover */
+.signup-file-button:hover {
+  background: #60965d; /* Hover color from App.css */
 }
 
-.file-label .icon {
+.signup-file-button .signup-icon {
   margin-right: 8px;
 }
 
-.file-name {
-  font-size: 0.9rem;
+.signup-selected-location {
+  font-size: 14px;
   color: #555;
-  margin-top: 5px;
+  font-family: "GothamBook", sans-serif;
+  margin-top: 8px;
   text-align: left;
-  word-break: break-all; /* Handle long filenames */
 }
 
-/* Select */
-select {
-  padding: 10px;
-  padding-left: 30px;
-  border: 1px solid #ccc;
-  border-radius: 18px;
+/* Map container */
+.signup-map-wrapper {
   width: 100%;
-  font-size: 1rem;
-  font-family: inherit;
-  color: #333; /* Main text */
-  background: white;
-  appearance: none;
-  color: #aaa;
+  height: 300px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  overflow: hidden;
 }
 
-select option:first-child {
-  color: #aaa; /* Placeholder-like color */
-}
-
-select:focus {
-  outline: none;
-  border-color: #3e8e41;
-  box-shadow: 0 0 3px #3e8e41;
-}
-
-option {
-  color: black;
-}
-
-/* Placeholder for Select */
-select:invalid {
-  color: #aaa; /* Placeholder color for invalid state */
-}
-
-/* Buttons */
-button {
-  padding: 10px;
-  background: #3e8e41;
+/* Map toggle button */
+.signup-map-button {
+  padding: 12px;
+  background: #39a848;
   color: white;
   border: none;
-  border-radius: 18px;
+  border-radius: 20px;
   cursor: pointer;
-  margin-bottom: 15px;
+  font-size: 16px;
+  font-family: "Gotham", sans-serif;
+  width: 100%;
+  text-align: center;
+  transition: background 0.3s ease;
 }
 
-button.google-signin {
+.signup-map-button:hover {
+  background: #60965d;
+}
+
+/* Role group */
+/* Role group */
+.signup-role-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Align items to the left */
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* Role label */
+.signup-role-label {
+  font-family: "GothamBook", sans-serif;
+  font-size: 16px;
+  color: #000000;
+  font-weight: bold; /* Fixed: Use font-weight for bold text */
+  margin-bottom: 8px;
+}
+
+/* Radio options container */
+.signup-radio-options {
+  display: flex;
+  flex-direction: row; /* Ensure horizontal layout */
+  gap: 20px; /* Space between radio buttons */
+  align-items: center;
+}
+
+/* Radio buttons */
+.signup-radio-option {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: white;
-  margin-top: 10px;
-  border-radius: 18px;
-  border: 1px solid #ccc;
-  color: black;
-  max-width: 200px;
-  margin: 0 auto; /* Center horizontally */
-  margin-top: 12px;
+  font-family: "GothamBook", sans-serif;
+  font-size: 16px;
+  color: #333;
 }
 
-.google-icon {
+.signup-radio-option input[type="radio"] {
   margin-right: 8px;
 }
 
-button.google-signin:hover {
-  background: none;
+/* Submit button */
+button[type="submit"] {
+  padding: 12px;
+  background: #39a848;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: "Gotham", sans-serif;
+  font-weight: bold;
+  text-transform: uppercase;
+  transition: background 0.3s ease;
 }
 
-/* Text and Links */
-.right-section p:first-child {
-  color: rgb(191, 55, 55) !important;
-  margin-top: 8px;
-  margin-bottom: 10px;
-  text-align: left;
+button[type="submit"]:hover {
+  background: #60965d;
 }
 
-.right-section a {
-  color: rgb(107, 104, 104);
+button[type="submit"]:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* Loading spinner */
+.signup-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #ffffff;
+  border-top: 3px solid #39a848;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Links */
+a {
+  color: #4488c7; /* Blue from App.css */
+  font-family: "GothamBook", sans-serif;
   text-decoration: none;
+  font-size: 14px;
 }
 
-.right-section a:hover {
+a:hover {
   text-decoration: underline;
 }
 
-.verification-message {
-  color: #4caf50; /* Green color */
+/* Error and verification messages */
+.signup-error {
+  color: #b73737; /* Red consistent with previous SignUp.css */
   font-size: 14px;
-  margin-top: 5px;
+  font-family: "GothamBook", sans-serif;
+  margin-top: 8px;
+  text-align: left;
 }
 
-/* Media Queries for Responsiveness */
+.signup-verification {
+  color: #4caf50; /* Green from previous SignUp.css */
+  font-size: 14px;
+  font-family: "GothamBook", sans-serif;
+  margin-top: 8px;
+}
+
+/* Responsive design */
 @media (max-width: 768px) {
-  .container {
-    flex-direction: column; /* Stack sections vertically */
+  .signup-logo-image {
+    width: 90%;
+    max-width: 350px;
+    min-width: 180px;
   }
 
-  .left-section {
-    padding: 10px; /* Reduce padding for smaller screens */
+  .signup-form-wrapper {
+    max-width: 90%;
+    padding: 20px;
   }
 
-  .logo {
-    width: 90%; /* Adjust logo size for tablets */
-    max-width: 350px; /* Maximum size */
-    min-width: 180px; /* Minimum size */
+  .signup-form-wrapper h2 {
+    font-size: 22px;
   }
 
-  .text-container h2 {
-    font-size: 1.5rem; /* Reduce title size */
-    margin-bottom: 10px; /* Adjust spacing */
+  .signup-form-wrapper p {
+    font-size: 14px;
   }
 
-  .text-container p {
-    font-size: 0.9rem; /* Reduce text size */
-    max-width: 90%; /* Adjust max width */
+  .signup-input-field,
+  .signup-file-button,
+  .signup-map-button,
+  button[type="submit"] {
+    font-size: 14px;
+    padding: 10px;
   }
 
-  .right-section {
-    padding: 10px; /* Reduce padding for smaller screens */
+  .signup-role-label,
+  .signup-radio-option {
+    font-size: 14px;
   }
 
-  #signup-form {
-    max-width: 90%; /* Adjust form width */
+  .signup-map-wrapper {
+    height: 250px;
   }
 
-  input,
-  select,
-  .file-label {
-    font-size: 0.9rem; /* Reduce input text size */
-  }
-
-  button {
-    font-size: 0.9rem; /* Reduce button text size */
-  }
-
-  .file-name {
-    font-size: 0.8rem;
+  .signup-selected-location,
+  .signup-error,
+  .signup-verification {
+    font-size: 12px;
   }
 }
 
 @media (max-width: 480px) {
-  .logo {
-    width: 100%; /* Adjust logo size for mobiles */
-    max-width: 300px; /* Maximum size */
-    min-width: 150px; /* Minimum size */
+  .signup-logo-image {
+    width: 100%;
+    max-width: 300px;
+    min-width: 150px;
   }
 
-  .text-container h2 {
-    font-size: 1.2rem; /* Reduce title size for mobiles */
+  .signup-form-wrapper h2 {
+    font-size: 20px;
   }
 
-  .text-container p {
-    font-size: 0.8rem; /* Reduce text size for mobiles */
+  .signup-form-wrapper p {
+    font-size: 12px;
   }
 
-  .right-section h2 {
-    font-size: 1.5rem; /* Reduce title size for mobiles */
+  .signup-input-field,
+  .signup-file-button,
+  .signup-map-button,
+  button[type="submit"] {
+    font-size: 12px;
+    padding: 8px;
   }
 
-  .right-section p {
-    font-size: 0.9rem; /* Reduce text size for mobiles */
+  .signup-role-label,
+  .signup-radio-option {
+    font-size: 12px;
   }
 
-  input,
-  select,
-  .file-label {
-    font-size: 0.8rem; /* Reduce input text size for mobiles */
+  .signup-map-wrapper {
+    height: 200px;
   }
 
-  button {
-    font-size: 0.8rem; /* Reduce button text size for mobiles */
-  }
-
-  .file-name {
-    font-size: 0.7rem;
+  .signup-selected-location,
+  .signup-error,
+  .signup-verification {
+    font-size: 10px;
   }
 }

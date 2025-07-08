@@ -1,25 +1,63 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { FaEnvelope, FaLock } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import "./VerifyCode.css";
-import { verifyResetCode } from "../../Api/auth";
 import logo1 from "../../assets/images/logo1.png";
 
 const VerifyCode = () => {
-  const [code, setCode] = useState(""); // Store the code as a single string
-  const [email, setEmail] = useState(""); // Assuming email is required
-  const [newPassword, setNewPassword] = useState(""); // Assuming a new password is required
+  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    const inputValue = e.target.value.replace(/[^0-9]/g, ""); // Allow only numeric values
-    if (inputValue.length <= 6) {
-      setCode(inputValue);
+    const { name, value } = e.target;
+    if (name === "code") {
+      const inputValue = value.replace(/[^0-9]/g, ""); // Allow only numeric values
+      if (inputValue.length <= 6) {
+        setCode(inputValue);
+      }
+    } else if (name === "email") {
+      setEmail(value.trim());
+    } else if (name === "newPassword") {
+      setNewPassword(value.trim());
     }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    let isValid = true;
+
+    if (!email) {
+      newErrors.email = "L'adresse e-mail est requise.";
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Format d'e-mail invalide.";
+      isValid = false;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      newErrors.newPassword =
+        "Le mot de passe doit comporter au moins 6 caractères.";
+      isValid = false;
+    }
+    if (!code || code.length !== 6) {
+      newErrors.code = "Le code doit comporter exactement 6 chiffres.";
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
     try {
       const response = await fetch(
         "http://localhost:5001/reg-auth/verify-reset-code",
@@ -33,79 +71,78 @@ const VerifyCode = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.msg || "Invalid reset code");
+        throw new Error(data.msg || "Code de réinitialisation invalide.");
       }
 
-      alert("Password reset successfully");
-      navigate("/login");
+      setMessage("Mot de passe réinitialisé avec succès.");
+      setTimeout(() => navigate("/login"), 2000);
     } catch (error) {
-      console.error("Verification failed:", error);
-      alert(error.message);
+      console.error("Échec de la vérification :", error);
+      setErrors({ server: error.message });
     }
   };
 
   return (
-    <div className="container">
-      <div className="left-section">
-        <div className="logo-container">
-          <img src={logo1} alt="Logo" className="logo" />
-        </div>
-        <div className="text-container">
-          <h2>Rejoignez la communauté</h2>
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec
-            sollicitudin. Lorem ipsum dolor sit amet, consectetur adipiscing
-            elit. Donec sollicitudin. Lorem ipsum dolor sit amet, consectetur
-            adipiscing elit. Donec sollicitudin.
-          </p>
-        </div>
+    <div className="verify-code-page">
+      <div className="verify-code-logo-wrapper">
+        <img src={logo1} alt="Logo" className="verify-code-logo-image" />
       </div>
-      <div className="right-section">
-        <h2>Vous avez le code ?</h2>
-        <p>Entrez-le ici !</p>
-        <form className="code-form" onSubmit={handleSubmit}>
-          <div className="input-container">
-            <FaEnvelope className="icon" />
-
+      <div className="verify-code-form-wrapper">
+        <h2>Vérification du code</h2>
+        <p>Entrez le code reçu et votre nouveau mot de passe</p>
+        {errors.server && <p className="verify-code-error">{errors.server}</p>}
+        {message && <p className="verify-code-message">{message}</p>}
+        <form id="verify-code-form" onSubmit={handleSubmit}>
+          <div className="verify-code-input-group">
+            <FaEnvelope className="verify-code-icon" />
             <input
+              className="verify-code-input-field"
               id="email"
               type="email"
-              placeholder="Email"
-              required
+              name="email"
+              placeholder="Adresse e-mail"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={handleChange}
+              required
             />
+            {errors.email && (
+              <p className="verify-code-error">{errors.email}</p>
+            )}
           </div>
-
-          <div className="input-container">
-            <FaLock className="icon" />
+          <div className="verify-code-input-group">
+            <FaLock className="verify-code-icon" />
             <input
+              className="verify-code-input-field"
               id="newPassword"
               type="password"
+              name="newPassword"
               placeholder="Nouveau mot de passe"
-              required
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={handleChange}
+              required
             />
+            {errors.newPassword && (
+              <p className="verify-code-error">{errors.newPassword}</p>
+            )}
           </div>
-
-          <div className="input-container">
+          <div className="verify-code-input-group">
             <input
+              className="verify-code-input-field"
               id="code"
               type="text"
+              name="code"
               maxLength="6"
               placeholder="Code (6 chiffres)"
-              required
               value={code}
               onChange={handleChange}
+              required
             />
+            {errors.code && <p className="verify-code-error">{errors.code}</p>}
           </div>
-
-          {/* Submit button */}
-          <div className="button-container">
-            <button className="reset-button">Suivant</button>
-          </div>
+          <button type="submit">Vérifier et réinitialiser</button>
         </form>
+        <a href="/forget-password">Code non reçu ? Renvoyer</a>
+        <a href="/login">Retour à la connexion</a>
       </div>
     </div>
   );
