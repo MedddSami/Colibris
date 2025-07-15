@@ -34,11 +34,10 @@ const validGovernorates = [
   "Zaghouan",
 ];
 
-exports.getAvailableCollectionsByLocation = async (locations) => {
+exports.getAvailableCollectionsByLocation = async () => {
   const currentDate = new Date();
   try {
     const collections = await Collection.find({
-      location: { $in: locations }, // Match any location in the array
       date: { $gte: currentDate }, // Only future collections
     }).lean(); // Use lean for performance
     return collections;
@@ -49,18 +48,9 @@ exports.getAvailableCollectionsByLocation = async (locations) => {
 };
 
 exports.getAvailableCollections = async (req, res) => {
-  const { location } = req.user; // location is an array, e.g., ["Tunis", "Sidi Bouzid"]
-
   try {
-    // Validate location array
-    if (!Array.isArray(location) || location.length === 0) {
-      return res.status(400).json({ msg: "User has no valid locations" });
-    }
-
-    // Fetch collections for all user locations
-    const collections = await exports.getAvailableCollectionsByLocation(
-      location
-    );
+    // Fetch all collections
+    const collections = await exports.getAvailableCollectionsByLocation();
 
     // Format the date for each collection
     const formattedCollections = collections.map((collection) => ({
@@ -77,6 +67,7 @@ exports.getAvailableCollections = async (req, res) => {
 
 exports.bookCollection = async (req, res) => {
   const { id: collectionId } = req.params;
+  const { tempLocation } = req.body; // New field for temporary location
   if (!req.user) {
     return res.status(401).json({ msg: "User not authenticated" });
   }
@@ -96,6 +87,7 @@ exports.bookCollection = async (req, res) => {
       collection: collectionId,
       status: isFull ? "pending" : "confirmed",
       isPaid: false,
+      tempLocation: tempLocation || null, // Store temporary location
     });
 
     await newReservation.save();
@@ -129,10 +121,14 @@ exports.bookCollection = async (req, res) => {
             collection.date
           ).format("DD/MM/YYYY")} à ${
             collection.time
-          } est en attente de confirmation.`
+          } est en attente de confirmation. Lieu temporaire: ${
+            tempLocation || "Non spécifié"
+          }`
         : `Votre réservation pour ${collection.title} le ${moment(
             collection.date
-          ).format("DD/MM/YYYY")} à ${collection.time} a été confirmée.`
+          ).format("DD/MM/YYYY")} à ${
+            collection.time
+          } a été confirmée. Lieu temporaire: ${tempLocation || "Non spécifié"}`
     );
 
     return res.status(201).json({
@@ -190,7 +186,6 @@ exports.reportReservation = async (req, res) => {
       return res.status(404).json({ msg: "Suggested collection not found" });
     }
 
-    // Validate required fields for the suggested collection
     if (
       !newCollection.title ||
       !newCollection.location ||
@@ -260,7 +255,7 @@ exports.respondToSuggestedCollection = async (req, res) => {
     }
 
     if (reservation.status !== "reported") {
-      return res.status(400).json({ msg: "No suggestion to respond to" });
+      return res.status(400).json({ msg: "No suggestion to to" });
     }
 
     if (decision === "accept") {
@@ -271,7 +266,6 @@ exports.respondToSuggestedCollection = async (req, res) => {
         return res.status(404).json({ msg: "Suggested collection not found" });
       }
 
-      // Validate required fields for the suggested collection
       if (
         !newCollection.title ||
         !newCollection.location ||
@@ -401,7 +395,7 @@ exports.cancelReservation = async (req, res) => {
 
 exports.updateUserInfo = async (req, res) => {
   const userId = req.params.userId;
-  const authUserId = req.user.id; // From authMiddleware
+  const authUserId = req.user.id; // Fromvair authMiddleware
   const { name, email, number1, number2, location1, location2 } = req.body;
   const profileImage = req.file;
 

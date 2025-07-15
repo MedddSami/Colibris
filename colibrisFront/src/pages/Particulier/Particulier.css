@@ -12,6 +12,83 @@
   background-color: #f8f9fa;
 }
 
+.reservations-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 10px;
+  margin-top: 10px;
+}
+
+.reservations-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.reservations-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.reservations-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.reservations-list::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.form-group .custom-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  width: auto;
+  max-width: 300px;
+  padding-left: 10px;
+}
+
+.form-group .custom-radio-label {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  text-align: left;
+  width: auto;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+
+.form-group .custom-radio-group input {
+  margin-right: 8px;
+}
+
+.form-group .radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  width: auto;
+  max-width: 300px;
+  padding-left: 10px;
+}
+
+.form-group .radio-label {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  text-align: left;
+  width: auto;
+  max-width: 100%;
+}
+
+.form-group .radio-label input {
+  margin-right: 8px;
+}
+
 .reservations-container h3 {
   font-size: 24px;
   margin-bottom: 10px;
@@ -53,14 +130,9 @@
 
 .calendar-container {
   width: 65%;
-}
-
-.calendar-container .fc .fc-daygrid-body {
-  height: 350px;
-}
-
-.calendar-container .fc .fc-daygrid-week {
-  height: 70px;
+  height: auto;
+  max-height: 500px;
+  overflow-y: hidden;
 }
 
 .payment-status {
@@ -99,19 +171,19 @@
   z-index: 1000;
 }
 
-.modal-content-particluier {
+.modal-content-particulier {
   background-color: white;
   padding: 25px;
   border-radius: 8px;
   width: 90%;
-  max-width: 500px;
+  max-width: 600px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.modal-content-particluier h3 {
+.modal-content-particulier h3 {
   margin-top: 0;
   color: #2c3e50;
-  font-size: 40px;
+  font-size: 24px;
 }
 
 .modal-actions {
@@ -148,6 +220,7 @@
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
+
 .auth-prompt-text-title {
   font-size: 3rem;
   font-weight: 800;
@@ -218,14 +291,13 @@
 
   .calendar-container {
     width: 100%;
+    height: auto;
+    max-height: 400px;
+    overflow-y: hidden;
   }
 
-  .calendar-container .fc .fc-daygrid-body {
-    height: 300px;
-  }
-
-  .calendar-container .fc .fc-daygrid-week {
-    height: 60px;
+  .reservations-list {
+    max-height: 300px;
   }
 
   .reservation-actions {
@@ -272,8 +344,39 @@
   background-color: #f9f9f9;
 }
 
+.fc-daygrid-day.full {
+  background-color: #ffe7e7 !important;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .fc-event {
   pointer-events: none; /* Disable clicking on events */
+}
+
+.fc-daygrid-day.booked {
+  background-color: #e7f1ff !important; /* Light blue for booked */
+}
+
+.fc-daygrid-day.available {
+  background-color: #e7f7e9 !important; /* Light green for available */
+}
+
+.modal-form .form-group {
+  margin-bottom: 15px;
+}
+
+.modal-form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.leaflet-container {
+  height: 200px;
+  width: 100%;
+  border-radius: 4px;
+  border: 2px solid #52c41a;
 }
 
 .Toastify__toast {

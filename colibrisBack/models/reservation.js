@@ -27,6 +27,10 @@ const reservationSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  tempLocation: {
+    type: String,
+    default: null,
+  },
 });
 
 module.exports = mongoose.model("Reservation", reservationSchema);

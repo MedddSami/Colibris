@@ -1,4 +1,4 @@
-/*import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
@@ -9,8 +9,10 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./rdvManagement.css";
 import axios from "axios";
 import moment from "moment";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
 
-// Date-fns localization setup for French
 const locales = {
   fr: fr,
 };
@@ -26,10 +28,11 @@ const localizer = dateFnsLocalizer({
 const RdvManagement = () => {
   const [collectes, setCollectes] = useState([]);
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
-  const [location, setLocation] = useState("");
+  const [timeInterval1, setTimeInterval1] = useState("");
+  const [timeInterval2, setTimeInterval2] = useState("");
   const [title, setTitle] = useState("");
   const [maxCollection, setMaxCollection] = useState("");
+  const [prix, setPrix] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isCollecteActionModalOpen, setIsCollecteActionModalOpen] = useState(false);
@@ -42,6 +45,14 @@ const RdvManagement = () => {
   const [sortOrder, setSortOrder] = useState("desc");
   const [editingReservation, setEditingReservation] = useState(null);
   const [newReservationDate, setNewReservationDate] = useState("");
+  const [activeTable, setActiveTable] = useState("confirmed");
+  const [confirmedDateFilter, setConfirmedDateFilter] = useState("");
+  const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
+  const [routeLocations, setRouteLocations] = useState([]);
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const markerRef = useRef(null);
+  const routingControlRef = useRef(null);
   const reservationsPerPage = 10;
 
   const token = localStorage.getItem("authToken");
@@ -60,8 +71,8 @@ const RdvManagement = () => {
       const calendarEvents = response.data.map((collecte) => {
         const dateParts = collecte.date.split('/');
         const [day, month, year] = dateParts;
-        const [hours, minutes] = collecte.time.split(":");
-        const startDate = new Date(year, month - 1, day, hours, minutes);
+        const startHour = collecte.time[0] ? collecte.time[0].split('-')[0].replace('h', '') : '0';
+        const startDate = new Date(year, month - 1, day, parseInt(startHour), 0);
         const endDate = new Date(startDate);
         endDate.setHours(endDate.getHours() + 2);
 
@@ -70,10 +81,10 @@ const RdvManagement = () => {
           title: collecte.title || "Collecte",
           start: startDate,
           end: endDate,
-          location: collecte.location,
           time: collecte.time,
           originalDate: `${year}-${month}-${day}`,
           maxCollection: collecte.maxCollection,
+          prix: collecte.prix,
           booked: collecte.booked,
         };
       });
@@ -97,7 +108,7 @@ const RdvManagement = () => {
           const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
           const momentDate = isDateObject ? moment(res.collection.date) : moment(res.collection.date, "DD/MM/YYYY");
           if (momentDate.isValid()) {
-            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time || "N/A"}`;
+            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time[0] || "N/A"}`;
           }
         }
 
@@ -106,11 +117,11 @@ const RdvManagement = () => {
           collecteId: res.collection?._id || "N/A",
           collecteTitle: res.collection?.title || "N/A",
           date: formattedDateTime,
-          time: res.collection?.time || "N/A",
+          time: res.collection?.time[0] || "N/A",
           userName: res.user?.name || "N/A",
           userEmail: res.user?.email || "N/A",
           userPhone: res.user?.number || "N/A",
-          userLocation: res.user?.location || "N/A",
+          userLocation: res.tempLocation || res.user?.location || "N/A",
           status: res.status || "pending",
           isPaid: res.isPaid || false,
           createdAt: res.createdAt || new Date(),
@@ -125,8 +136,19 @@ const RdvManagement = () => {
   };
 
   const ajouterCollecte = async () => {
-    if (!selectedDate || !selectedTime || !location || !title || !maxCollection) {
+    if (!selectedDate || !timeInterval1 || !timeInterval2 || !title || !maxCollection || !prix) {
       alert("Veuillez remplir tous les champs obligatoires");
+      return;
+    }
+
+    const timeRegex = /^\d{1,2}h-\d{1,2}h$/;
+    if (!timeRegex.test(timeInterval1) || !timeRegex.test(timeInterval2)) {
+      alert("Les intervalles horaires doivent être au format 'Xh-Yh' (ex: 8h-10h)");
+      return;
+    }
+
+    if (isNaN(prix) || parseFloat(prix) <= 0) {
+      alert("Le prix doit être un nombre positif");
       return;
     }
 
@@ -134,9 +156,9 @@ const RdvManagement = () => {
       const newCollecte = {
         title,
         date: moment(selectedDate).format("DD/MM/YYYY"),
-        time: selectedTime,
-        location,
+        time: [timeInterval1, timeInterval2],
         maxCollection: parseInt(maxCollection),
+        prix: parseFloat(prix),
       };
 
       let response;
@@ -155,8 +177,8 @@ const RdvManagement = () => {
       }
 
       const [year, month, day] = selectedDate.split("-");
-      const [hours, minutes] = selectedTime.split(":");
-      const startDate = new Date(year, month - 1, day, hours, minutes);
+      const startHour = timeInterval1.split('-')[0].replace('h', '');
+      const startDate = new Date(year, month - 1, day, parseInt(startHour), 0);
       const endDate = new Date(startDate);
       endDate.setHours(endDate.getHours() + 2);
 
@@ -165,10 +187,10 @@ const RdvManagement = () => {
         title: title,
         start: startDate,
         end: endDate,
-        location: location,
-        time: selectedTime,
+        time: [timeInterval1, timeInterval2],
         originalDate: selectedDate,
         maxCollection: parseInt(maxCollection),
+        prix: parseFloat(prix),
       };
 
       if (selectedCollecte) {
@@ -178,10 +200,11 @@ const RdvManagement = () => {
       }
 
       setSelectedDate("");
-      setSelectedTime("");
-      setLocation("");
+      setTimeInterval1("");
+      setTimeInterval2("");
       setTitle("");
       setMaxCollection("");
+      setPrix("");
       setIsModalOpen(false);
       setSelectedCollecte(null);
       alert("Collecte créée/modifiée avec succès");
@@ -229,9 +252,10 @@ const RdvManagement = () => {
 
     setTitle(selectedCollecte.title);
     setSelectedDate(selectedCollecte.originalDate);
-    setSelectedTime(selectedCollecte.time);
-    setLocation(selectedCollecte.location);
+    setTimeInterval1(selectedCollecte.time[0] || "");
+    setTimeInterval2(selectedCollecte.time[1] || "");
     setMaxCollection(selectedCollecte.maxCollection.toString());
+    setPrix(selectedCollecte.prix.toString());
     setIsCollecteActionModalOpen(false);
     setIsModalOpen(true);
   };
@@ -244,9 +268,7 @@ const RdvManagement = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // Refresh reservations to ensure latest state
       await fetchReservations();
-
       alert(`Réservation ${action === "accept" ? "acceptée" : "refusée"} avec succès`);
     } catch (error) {
       console.error("Error updating reservation status:", error);
@@ -262,9 +284,7 @@ const RdvManagement = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // Refresh reservations
       await fetchReservations();
-
       alert("Réservation marquée comme payée avec succès");
     } catch (error) {
       console.error("Error marking reservation as paid:", error);
@@ -278,7 +298,7 @@ const RdvManagement = () => {
       return;
     }
     setEditingReservation(reservation);
-    setNewReservationDate(reservation.date.split(" ")[0]); // Extract date part
+    setNewReservationDate(reservation.date.split(" ")[0]);
     setIsEditModalOpen(true);
   };
 
@@ -289,12 +309,10 @@ const RdvManagement = () => {
     }
 
     try {
-      // Fetch available collections
       const response = await axios.get("http://localhost:5001/admin/available-collections", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      // Find a collection matching the new date
       const matchingCollection = response.data.find((col) =>
         moment(col.date, "DD/MM/YYYY").isSame(moment(newReservationDate, "YYYY-MM-DD"), "day")
       );
@@ -310,13 +328,6 @@ const RdvManagement = () => {
         return;
       }
 
-      console.log("Suggesting new collection:", {
-        reservationId: editingReservation._id,
-        action: "suggest",
-        suggestedCollectionId: matchingCollection._id,
-      });
-
-      // Send PATCH request to suggest new collection
       await axios.patch(
         `http://localhost:5001/admin/reservations/${editingReservation._id}`,
         {
@@ -326,9 +337,7 @@ const RdvManagement = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // Refresh reservations
       await fetchReservations();
-
       alert("Nouvelle date suggérée avec succès");
       setIsEditModalOpen(false);
       setEditingReservation(null);
@@ -338,6 +347,54 @@ const RdvManagement = () => {
       alert(`Erreur lors de la suggestion de la nouvelle date: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
+
+  const handleGenerateRoute = async () => {
+    if (!confirmedDateFilter) {
+      alert("Veuillez sélectionner une date pour générer le chemin");
+      return;
+    }
+
+    try {
+      console.log("Fetching reservations for date:", confirmedDateFilter);
+      const response = await axios.get(
+        `http://localhost:5001/admin/reservations-by-date?date=${confirmedDateFilter}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      console.log("Generate Route Response:", response.data);
+
+      const locations = response.data.reservations
+        .filter((res) => res.status === "confirmed" && res.userLocation)
+        .map((res) => ({
+          location: res.userLocation,
+          userName: res.userName,
+          collectionTitle: res.collectionTitle,
+          collectionDate: res.collectionDate,
+          collectionTime: res.collectionTime,
+        }));
+
+      if (locations.length === 0) {
+        console.log(
+          "No confirmed reservations with valid locations found for date:",
+          confirmedDateFilter,
+          response.data
+        );
+        alert("Aucune réservation confirmée avec localisation pour cette date");
+        return;
+      }
+
+      console.log("Route locations:", locations);
+      setRouteLocations(locations);
+      setIsRouteModalOpen(true);
+    } catch (error) {
+      console.error("Error fetching reservation locations:", error.response?.data || error);
+      alert(
+        `Erreur lors de la récupération des localisations: ${error.response?.data?.msg || "Erreur serveur"
+        }`
+      );
+    }
+  };
+
+  console.log("Table Reservations:", reservations);
 
   const sortedReservations = [...reservations].sort((a, b) => {
     const dateA = new Date(a.createdAt || `${a.date.split(" ")[0]}T${a.time}`);
@@ -350,15 +407,43 @@ const RdvManagement = () => {
       !nameFilter ||
       (reservation.userName?.toLowerCase().includes(nameFilter.toLowerCase()));
 
-    const dateMatch = !dateFilter || (reservation.date.includes(dateFilter));
+    const dateMatch =
+      !dateFilter || (reservation.date.includes(dateFilter));
 
     return nameMatch && dateMatch;
   });
 
-  const indexOfLastReservation = currentPage * reservationsPerPage;
-  const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
-  const currentReservations = filteredReservations.slice(indexOfFirstReservation, indexOfLastReservation);
-  const totalPages = Math.max(1, Math.ceil(filteredReservations.length / reservationsPerPage));
+  const confirmedReservations = filteredReservations
+    .filter((res) => res.status === "confirmed")
+    .filter((res) =>
+      confirmedDateFilter
+        ? res.date.includes(moment(confirmedDateFilter).format("DD/MM/YYYY"))
+        : true
+    );
+
+  const pendingReservations = filteredReservations.filter((res) => res.status === "pending");
+  const cancelledReservations = filteredReservations.filter((res) => res.status === "cancelled");
+
+  const getCurrentReservations = () => {
+    let reservationsToShow = [];
+    if (activeTable === "confirmed") {
+      reservationsToShow = confirmedReservations;
+    } else if (activeTable === "pending") {
+      reservationsToShow = pendingReservations;
+    } else if (activeTable === "cancelled") {
+      reservationsToShow = cancelledReservations;
+    }
+
+    const indexOfLastReservation = currentPage * reservationsPerPage;
+    const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
+    return reservationsToShow.slice(indexOfFirstReservation, indexOfLastReservation);
+  };
+
+  const totalPages = Math.max(1, Math.ceil(
+    (activeTable === "confirmed" ? confirmedReservations.length :
+      activeTable === "pending" ? pendingReservations.length :
+        cancelledReservations.length) / reservationsPerPage
+  ));
 
   const paginate = (pageNumber) => {
     if (pageNumber >= 1 && pageNumber <= totalPages) {
@@ -390,13 +475,34 @@ const RdvManagement = () => {
               culture="fr"
               views={["month", "week", "day"]}
               defaultView="month"
-              tooltipAccessor={(event) => `${event.title} - ${event.location}`}
+              tooltipAccessor={(event) => `${event.title} - ${event.time.join(', ')} - Prix: ${event.prix} TND`}
             />
           </div>
         </div>
 
         <div className="section">
           <h3>Rendez-vous des utilisateurs</h3>
+
+          <div className="table-switcher">
+            <button
+              className={`table-switch-btn ${activeTable === "confirmed" ? "active" : ""}`}
+              onClick={() => { setActiveTable("confirmed"); setCurrentPage(1); }}
+            >
+              Confirmé
+            </button>
+            <button
+              className={`table-switch-btn ${activeTable === "pending" ? "active" : ""}`}
+              onClick={() => { setActiveTable("pending"); setCurrentPage(1); }}
+            >
+              En attente
+            </button>
+            <button
+              className={`table-switch-btn ${activeTable === "cancelled" ? "active" : ""}`}
+              onClick={() => { setActiveTable("cancelled"); setCurrentPage(1); }}
+            >
+              Annulé
+            </button>
+          </div>
 
           <div className="filter-container">
             <input
@@ -415,6 +521,31 @@ const RdvManagement = () => {
             <button className="sort-btn" onClick={toggleSortOrder}>
               {sortOrder === "desc" ? "Plus récent → Moins récent" : "Moins récent → Plus récent"}
             </button>
+            {activeTable === "confirmed" && (
+              <>
+                <input
+                  type="date"
+                  className="filter-date"
+                  value={confirmedDateFilter}
+                  onChange={(e) => setConfirmedDateFilter(e.target.value)}
+                  placeholder="Filtrer par date de collecte"
+                />
+                <button
+                  className="generate-route-btn"
+                  onClick={handleGenerateRoute}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#1890ff",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Générer chemin
+                </button>
+              </>
+            )}
           </div>
 
           <div className="table-container">
@@ -434,9 +565,9 @@ const RdvManagement = () => {
                 </tr>
               </thead>
               <tbody>
-                {currentReservations.map((reservation, index) => (
+                {getCurrentReservations().map((reservation, index) => (
                   <tr key={reservation._id}>
-                    <td>{indexOfFirstReservation + index + 1}</td>
+                    <td>{(currentPage - 1) * reservationsPerPage + index + 1}</td>
                     <td>{reservation.collecteTitle}</td>
                     <td>{reservation.date}</td>
                     <td>{reservation.userName}</td>
@@ -514,7 +645,7 @@ const RdvManagement = () => {
               className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
               aria-label="Page précédente"
             >
-              &lt;
+              ‹
             </button>
             <span className="pagination-info">
               Page {currentPage} sur {totalPages}
@@ -525,7 +656,7 @@ const RdvManagement = () => {
               className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
               aria-label="Page suivante"
             >
-              &gt;
+              ›
             </button>
             <button
               onClick={() => paginate(totalPages)}
@@ -540,7 +671,7 @@ const RdvManagement = () => {
 
         {isModalOpen && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content-rdv-management">
               <h3>{selectedCollecte ? "Modifier la collecte" : "Créer une nouvelle collecte"}</h3>
               {calendarDate && (
                 <p className="selected-date">Date sélectionnée: {calendarDate.toLocaleDateString("fr-FR")}</p>
@@ -557,31 +688,57 @@ const RdvManagement = () => {
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex: Collecte ..."
                     required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: "1px solid #d9d9d9",
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                    }}
                   />
                 </div>
 
                 <div className="form-group">
                   <label>
-                    Heure <span className="required">*</span>
-                  </label>
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Lieu exact <span className="required">*</span>
+                    Intervalle horaire 1 <span className="required">*</span>
                   </label>
                   <input
                     type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Ex: 15 Rue de Paris"
+                    value={timeInterval1}
+                    onChange={(e) => setTimeInterval1(e.target.value)}
+                    placeholder="Ex: 8h-10h"
                     required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: `1px solid ${timeInterval1.match(/^\d{1,2}h-\d{1,2}h$/) || !timeInterval1 ? "#d9d9d9" : "#ff4d4f"}`,
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                      backgroundColor: "#fff",
+                      color: "#333",
+                    }}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>
+                    Intervalle horaire 2 <span className="required">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={timeInterval2}
+                    onChange={(e) => setTimeInterval2(e.target.value)}
+                    placeholder="Ex: 14h-16h"
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: `1px solid ${timeInterval2.match(/^\d{1,2}h-\d{1,2}h$/) || !timeInterval2 ? "#d9d9d9" : "#ff4d4f"}`,
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                      backgroundColor: "#fff",
+                      color: "#333",
+                    }}
                   />
                 </div>
 
@@ -595,15 +752,76 @@ const RdvManagement = () => {
                     onChange={(e) => setMaxCollection(e.target.value)}
                     placeholder="Ex: 50"
                     required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: "1px solid #d9d9d9",
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                    }}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>
+                    Prix (TND) <span className="required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={prix}
+                    onChange={(e) => setPrix(e.target.value)}
+                    placeholder="Ex: 10.50"
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: `1px solid ${parseFloat(prix) > 0 || !prix ? "#d9d9d9" : "#ff4d4f"}`,
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                      backgroundColor: "#fff",
+                      color: "#333",
+                    }}
                   />
                 </div>
               </div>
 
               <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsModalOpen(false)}>
+                <button
+                  className="cancel-btn"
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setSelectedDate("");
+                    setTimeInterval1("");
+                    setTimeInterval2("");
+                    setTitle("");
+                    setMaxCollection("");
+                    setPrix("");
+                    setSelectedCollecte(null);
+                  }}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#f4f5f7",
+                    color: "#333",
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
                   Annuler
                 </button>
-                <button className="confirm-btn" onClick={ajouterCollecte}>
+                <button
+                  className="confirm-btn"
+                  onClick={ajouterCollecte}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#0052cc",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
                   {selectedCollecte ? "Modifier" : "Créer"}
                 </button>
               </div>
@@ -613,7 +831,7 @@ const RdvManagement = () => {
 
         {isEditModalOpen && editingReservation && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content-rdv-management">
               <h3>Suggérer une nouvelle date</h3>
               <p>
                 Réservation de {editingReservation.userName} pour{" "}
@@ -636,15 +854,44 @@ const RdvManagement = () => {
                     value={newReservationDate}
                     onChange={(e) => setNewReservationDate(e.target.value)}
                     required
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      border: "1px solid #d9d9d9",
+                      borderRadius: "4px",
+                      fontSize: "14px",
+                    }}
                   />
                 </div>
               </div>
 
               <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+                <button
+                  className="cancel-btn"
+                  onClick={() => setIsEditModalOpen(false)}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#f4f5f7",
+                    color: "#333",
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
                   Annuler
                 </button>
-                <button className="confirm-btn" onClick={saveEditedReservation}>
+                <button
+                  className="confirm-btn"
+                  onClick={saveEditedReservation}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#0052cc",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
                   Suggérer
                 </button>
               </div>
@@ -654,22 +901,105 @@ const RdvManagement = () => {
 
         {isCollecteActionModalOpen && selectedCollecte && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content-rdv-management">
               <h3>Actions pour la collecte</h3>
               <p><strong>{selectedCollecte.title}</strong></p>
-              <p>Date: {selectedCollecte.originalDate} à {selectedCollecte.time}</p>
-              <p>Lieu: {selectedCollecte.location}</p>
+              <p>Date: {selectedCollecte.originalDate}</p>
+              <p>Intervalles horaires: {selectedCollecte.time.join(', ')}</p>
               <p>Max Collectes: {selectedCollecte.maxCollection}</p>
+              <p>Prix: {selectedCollecte.prix} TND</p>
 
               <div className="modal-actions">
-                <button className="edit-btn" onClick={editCollecte}>
+                <button
+                  className="edit-btn"
+                  onClick={editCollecte}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#52c41a",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    marginRight: "10px",
+                  }}
+                >
                   Modifier
                 </button>
-                <button className="delete-btn" onClick={deleteCollecte}>
+                <button
+                  className="delete-btn"
+                  onClick={deleteCollecte}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#ff4d4f",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    marginRight: "10px",
+                  }}
+                >
                   Supprimer
                 </button>
-                <button className="cancel-btn" onClick={() => setIsCollecteActionModalOpen(false)}>
+                <button
+                  className="cancel-btn"
+                  onClick={() => setIsCollecteActionModalOpen(false)}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#f4f5f7",
+                    color: "#333",
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
                   Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isRouteModalOpen && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Générer le chemin optimal</h3>
+              <p>Choisissez un point de départ sur la carte pour générer le chemin.</p>
+              <div className="form-group">
+                <div
+                  ref={mapRef}
+                  className="leaflet-container"
+                  style={{ height: "400px", width: "100%" }}
+                ></div>
+                <RouteMapInitializer
+                  mapRef={mapRef}
+                  mapInstanceRef={mapInstanceRef}
+                  markerRef={markerRef}
+                  routingControlRef={routingControlRef}
+                  locations={routeLocations}
+                />
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="cancel-btn"
+                  onClick={() => {
+                    setIsRouteModalOpen(false);
+                    if (mapInstanceRef.current) {
+                      mapInstanceRef.current.remove();
+                      mapInstanceRef.current = null;
+                      markerRef.current = null;
+                      routingControlRef.current = null;
+                    }
+                  }}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#f4f5f7",
+                    color: "#333",
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Fermer
                 </button>
               </div>
             </div>
@@ -680,1365 +1010,130 @@ const RdvManagement = () => {
   );
 };
 
-export default RdvManagement;*/
-/*import { useState, useEffect } from "react";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
-import format from "date-fns/format";
-import parse from "date-fns/parse";
-import startOfWeek from "date-fns/startOfWeek";
-import getDay from "date-fns/getDay";
-import fr from "date-fns/locale/fr";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-import "./rdvManagement.css";
-import axios from "axios";
-import moment from "moment";
-
-// Date-fns localization setup for French
-const locales = {
-  fr: fr,
-};
-
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-});
-
-const RdvManagement = () => {
-  const [collectes, setCollectes] = useState([]);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
-  const [location, setLocation] = useState("");
-  const [title, setTitle] = useState("");
-  const [maxCollection, setMaxCollection] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isCollecteActionModalOpen, setIsCollecteActionModalOpen] = useState(false);
-  const [selectedCollecte, setSelectedCollecte] = useState(null);
-  const [calendarDate, setCalendarDate] = useState(null);
-  const [reservations, setReservations] = useState([]);
-  const [nameFilter, setNameFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sortOrder, setSortOrder] = useState("desc");
-  const [editingReservation, setEditingReservation] = useState(null);
-  const [newReservationDate, setNewReservationDate] = useState("");
-  const reservationsPerPage = 10;
-
-  const token = localStorage.getItem("authToken");
-
+function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControlRef, locations }) {
   useEffect(() => {
-    fetchCollectes();
-    fetchReservations();
-  }, []);
+    if (!mapRef.current) return;
 
-  const fetchCollectes = async () => {
-    try {
-      const response = await axios.get("http://localhost:5001/admin/available-collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+    Promise.all([
+      import("leaflet"),
+      import("leaflet-routing-machine")
+    ]).then(([LModule]) => {
+      const L = LModule.default || LModule;
 
-      const calendarEvents = response.data.map((collecte) => {
-        const dateParts = collecte.date.split('/');
-        const [day, month, year] = dateParts;
-        const [hours, minutes] = collecte.time.split(":");
-        const startDate = new Date(year, month - 1, day, hours, minutes);
-        const endDate = new Date(startDate);
-        endDate.setHours(endDate.getHours() + 2);
-
-        return {
-          id: collecte._id,
-          title: collecte.title || "Collecte",
-          start: startDate,
-          end: endDate,
-          location: collecte.location,
-          time: collecte.time,
-          originalDate: `${year}-${month}-${day}`,
-          maxCollection: collecte.maxCollection,
-          booked: collecte.booked,
-        };
-      });
-
-      setCollectes(calendarEvents);
-    } catch (error) {
-      console.error("Error fetching collections:", error);
-      alert("Erreur lors du chargement des collectes");
-    }
-  };
-
-  const fetchReservations = async () => {
-    try {
-      const response = await axios.get("http://localhost:5001/admin/reservations", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const formattedReservations = response.data.reservations.map((res) => {
-        const date = res.collection?.date
-          ? moment(res.collection.date, "DD/MM/YYYY").format("YYYY-MM-DD")
-          : "N/A";
-        return {
-          _id: res._id,
-          collecteId: res.collection?._id || "N/A",
-          collecteTitle: res.collection?.title || "N/A",
-          date,
-          time: res.collection?.time || "N/A",
-          userName: res.user?.name || "N/A",
-          userEmail: res.user?.email || "N/A",
-          userPhone: res.user?.number || "N/A",
-          userLocation: res.user?.location || "N/A",
-          status: res.status || "pending",
-          isPaid: res.isPaid || false,
-          createdAt: res.createdAt || new Date(),
-        };
-      });
-
-      setReservations(formattedReservations);
-    } catch (error) {
-      console.error("Error fetching reservations:", error);
-      alert("Erreur lors du chargement des réservations");
-    }
-  };
-
-  const ajouterCollecte = async () => {
-    if (!selectedDate || !selectedTime || !location || !title || !maxCollection) {
-      alert("Veuillez remplir tous les champs obligatoires");
-      return;
-    }
-
-    try {
-      const newCollecte = {
-        title,
-        date: moment(selectedDate).format("DD/MM/YYYY"),
-        time: selectedTime,
-        location,
-        maxCollection: parseInt(maxCollection),
-      };
-
-      let response;
-      if (selectedCollecte) {
-        response = await axios.put(
-          `http://localhost:5001/admin/collection/${selectedCollecte.id}`,
-          newCollecte,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      } else {
-        response = await axios.post(
-          "http://localhost:5001/admin/set-collection-dates",
-          newCollecte,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      }
-
-      const [year, month, day] = selectedDate.split("-");
-      const [hours, minutes] = selectedTime.split(":");
-      const startDate = new Date(year, month - 1, day, hours, minutes);
-      const endDate = new Date(startDate);
-      endDate.setHours(endDate.getHours() + 2);
-
-      const newCalendarEvent = {
-        id: response.data._id,
-        title: title,
-        start: startDate,
-        end: endDate,
-        location: location,
-        time: selectedTime,
-        originalDate: selectedDate,
-        maxCollection: parseInt(maxCollection),
-      };
-
-      if (selectedCollecte) {
-        setCollectes(collectes.map((c) => (c.id === selectedCollecte.id ? newCalendarEvent : c)));
-      } else {
-        setCollectes([...collectes, newCalendarEvent]);
-      }
-
-      setSelectedDate("");
-      setSelectedTime("");
-      setLocation("");
-      setTitle("");
-      setMaxCollection("");
-      setIsModalOpen(false);
-      setSelectedCollecte(null);
-      alert("Collecte créée/modifiée avec succès");
-    } catch (error) {
-      console.error("Error managing collection:", error);
-      alert(`Erreur lors de la gestion de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const handleSelectSlot = ({ start }) => {
-    const year = start.getFullYear();
-    const month = String(start.getMonth() + 1).padStart(2, "0");
-    const day = String(start.getDate()).padStart(2, "0");
-
-    setSelectedDate(`${year}-${month}-${day}`);
-    setCalendarDate(start);
-    setIsModalOpen(true);
-  };
-
-  const handleSelectEvent = (event) => {
-    setSelectedCollecte(event);
-    setIsCollecteActionModalOpen(true);
-  };
-
-  const deleteCollecte = async () => {
-    if (!selectedCollecte) return;
-
-    try {
-      await axios.delete(`http://localhost:5001/admin/collection/${selectedCollecte.id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setCollectes(collectes.filter((collecte) => collecte.id !== selectedCollecte.id));
-      setIsCollecteActionModalOpen(false);
-      setSelectedCollecte(null);
-      alert("Collecte supprimée avec succès");
-    } catch (error) {
-      console.error("Error deleting collection:", error);
-      alert(`Erreur lors de la suppression de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const editCollecte = () => {
-    if (!selectedCollecte) return;
-
-    setTitle(selectedCollecte.title);
-    setSelectedDate(selectedCollecte.originalDate);
-    setSelectedTime(selectedCollecte.time);
-    setLocation(selectedCollecte.location);
-    setMaxCollection(selectedCollecte.maxCollection.toString());
-    setIsCollecteActionModalOpen(false);
-    setIsModalOpen(true);
-  };
-
-  const updateReservationStatus = async (reservationId, action) => {
-    try {
-      const response = await axios.patch(
-        `http://localhost:5001/admin/reservations/${reservationId}`,
-        { action },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh reservations to ensure latest state
-      await fetchReservations();
-
-      alert(`Réservation ${action === "accept" ? "acceptée" : "refusée"} avec succès`);
-    } catch (error) {
-      console.error("Error updating reservation status:", error);
-      alert(`Erreur lors de la mise à jour du statut: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const markAsPaid = async (reservationId) => {
-    try {
-      await axios.patch(
-        `http://localhost:5001/admin/reservations/${reservationId}/mark-paid`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh reservations
-      await fetchReservations();
-
-      alert("Réservation marquée comme payée avec succès");
-    } catch (error) {
-      console.error("Error marking reservation as paid:", error);
-      alert(`Erreur lors du marquage comme payé: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const handleEditReservation = (reservation) => {
-    if (reservation.status !== "pending") {
-      alert("Les actions ne sont disponibles que pour les réservations en attente");
-      return;
-    }
-    setEditingReservation(reservation);
-    setNewReservationDate(reservation.date.split(" ")[0]); // Extract date part
-    setIsEditModalOpen(true);
-  };
-
-  const saveEditedReservation = async () => {
-    if (!newReservationDate) {
-      alert("Veuillez sélectionner une date");
-      return;
-    }
-
-    try {
-      // Fetch available collections
-      const response = await axios.get("http://localhost:5001/admin/available-collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      // Find a collection matching the new date
-      const matchingCollection = response.data.find((col) =>
-        moment(col.date, "DD/MM/YYYY").isSame(moment(newReservationDate, "YYYY-MM-DD"), "day")
-      );
-
-      if (!matchingCollection) {
-        alert("Aucune collecte disponible pour la date sélectionnée");
+      // leaflet-routing-machine extends L, so L.Routing should be available after import
+      if (!L.Routing) {
+        console.error("L.Routing is undefined. Leaflet module structure:", L);
+        alert("Erreur: Impossible de charger le module de routage. Vérifiez l'installation de leaflet-routing-machine.");
         return;
       }
 
-      if (!matchingCollection._id || !/^[0-9a-fA-F]{24}$/.test(matchingCollection._id)) {
-        console.error("Invalid collection ID:", matchingCollection._id);
-        alert("Erreur: ID de collecte invalide");
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize();
         return;
       }
 
-      console.log("Suggesting new collection:", {
-        reservationId: editingReservation._id,
-        action: "suggest",
-        suggestedCollectionId: matchingCollection._id,
+      mapInstanceRef.current = L.map(mapRef.current, {
+        center: [36.8065, 10.1815], // Default to Tunis, Tunisia
+        zoom: 8,
+        zoomControl: true,
       });
 
-      // Send PATCH request to suggest new collection
-      await axios.patch(
-        `http://localhost:5001/admin/reservations/${editingReservation._id}`,
-        {
-          action: "suggest",
-          suggestedCollectionId: matchingCollection._id,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(mapInstanceRef.current);
 
-      // Refresh reservations
-      await fetchReservations();
+      mapInstanceRef.current.on("click", async (e) => {
+        const { lat, lng } = e.latlng;
 
-      alert("Nouvelle date suggérée avec succès");
-      setIsEditModalOpen(false);
-      setEditingReservation(null);
-      setNewReservationDate("");
-    } catch (error) {
-      console.error("Error updating reservation date:", error);
-      alert(`Erreur lors de la suggestion de la nouvelle date: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
+        if (markerRef.current) {
+          markerRef.current.setLatLng([lat, lng]);
+        } else {
+          markerRef.current = L.marker([lat, lng], {
+            icon: L.icon({
+              iconUrl: "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon.png",
+              iconSize: [25, 41],
+              iconAnchor: [12, 41],
+            }),
+          }).addTo(mapInstanceRef.current);
+        }
 
-  const sortedReservations = [...reservations].sort((a, b) => {
-    const dateA = new Date(a.createdAt || `${a.date.split(" ")[0]}T${a.time}`);
-    const dateB = new Date(b.createdAt || `${b.date.split(" ")[0]}T${b.time}`);
-    return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
-  });
-
-  const filteredReservations = sortedReservations.filter((reservation) => {
-    const nameMatch =
-      !nameFilter ||
-      (reservation.userName?.toLowerCase().includes(nameFilter.toLowerCase()));
-
-    const dateMatch = !dateFilter || (reservation.date.includes(dateFilter));
-
-    return nameMatch && dateMatch;
-  });
-
-  const indexOfLastReservation = currentPage * reservationsPerPage;
-  const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
-  const currentReservations = filteredReservations.slice(indexOfFirstReservation, indexOfLastReservation);
-  const totalPages = Math.max(1, Math.ceil(filteredReservations.length / reservationsPerPage));
-
-  const paginate = (pageNumber) => {
-    if (pageNumber >= 1 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
-    }
-  };
-
-  const toggleSortOrder = () => {
-    setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-  };
-
-  return (
-    <div className="rdv-container">
-      <div className="main-content">
-        <h1 className="dashboard-title">Tableau de bord administrateur</h1>
-
-        <div className="section">
-          <h3>Calendrier des collectes</h3>
-          <div className="calendar-container">
-            <Calendar
-              localizer={localizer}
-              events={collectes}
-              startAccessor="start"
-              endAccessor="end"
-              style={{ height: 500 }}
-              selectable
-              onSelectSlot={handleSelectSlot}
-              onSelectEvent={handleSelectEvent}
-              culture="fr"
-              views={["month", "week", "day"]}
-              defaultView="month"
-              tooltipAccessor={(event) => `${event.title} - ${event.location}`}
-            />
-          </div>
-        </div>
-
-        <div className="section">
-          <h3>Rendez-vous des utilisateurs</h3>
-
-          <div className="filter-container">
-            <input
-              type="text"
-              placeholder="Filtrer par nom"
-              className="filter-input"
-              value={nameFilter}
-              onChange={(e) => setNameFilter(e.target.value)}
-            />
-            <input
-              type="date"
-              className="filter-date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-            />
-            <button className="sort-btn" onClick={toggleSortOrder}>
-              {sortOrder === "desc" ? "Plus récent → Moins récent" : "Moins récent → Plus récent"}
-            </button>
-          </div>
-
-          <div className="table-container">
-            <table className="rdv-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Titre</th>
-                  <th>Date et Heure</th>
-                  <th>Nom</th>
-                  <th>Email</th>
-                  <th>Téléphone</th>
-                  <th>Localisation</th>
-                  <th>Statut</th>
-                  <th>Actions</th>
-                  <th>Paiement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentReservations.map((reservation, index) => (
-                  <tr key={reservation._id}>
-                    <td>{indexOfFirstReservation + index + 1}</td>
-                    <td>{reservation.collecteTitle}</td>
-                    <td>{reservation.date}</td>
-                    <td>{reservation.userName}</td>
-                    <td>{reservation.userEmail}</td>
-                    <td>{reservation.userPhone}</td>
-                    <td>{reservation.userLocation}</td>
-                    <td>
-                      <span className={`status-badge ${reservation.status}`}>
-                        {reservation.status === "confirmed" ? "Confirmé" :
-                         reservation.status === "cancelled" ? "Annulé" :
-                         reservation.status === "reported" ? "Reporté" :
-                         "En attente"}
-                      </span>
-                    </td>
-                    <td className="actions">
-                      {reservation.status === "pending" ? (
-                        <>
-                          <button
-                            className="accept-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "accept")}
-                            title="Accepter"
-                          >
-                            ✓
-                          </button>
-                          <button
-                            className="reject-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "refuse")}
-                            title="Refuser"
-                          >
-                            ✗
-                          </button>
-                          <button
-                            className="report-btn"
-                            onClick={() => handleEditReservation(reservation)}
-                            title="Suggérer nouvelle date"
-                          >
-                            ✎
-                          </button>
-                        </>
-                      ) : (
-                        <span>-</span>
-                      )}
-                    </td>
-                    <td>
-                      {reservation.isPaid ? (
-                        <span className="paid">P ✓</span>
-                      ) : (
-                        <button
-                          className="mark-paid-btn"
-                          onClick={() => markAsPaid(reservation._id)}
-                          title="Marquer comme payé"
-                        >
-                          NP ✗
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pagination">
-            <button
-              onClick={() => paginate(1)}
-              disabled={currentPage === 1}
-              className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
-              aria-label="Première page"
-            >
-              «
-            </button>
-            <button
-              onClick={() => paginate(currentPage - 1)}
-              disabled={currentPage === 1}
-              className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
-              aria-label="Page précédente"
-            >
-              &lt;
-            </button>
-            <span className="pagination-info">
-              Page {currentPage} sur {totalPages}
-            </span>
-            <button
-              onClick={() => paginate(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
-              aria-label="Page suivante"
-            >
-              &gt;
-            </button>
-            <button
-              onClick={() => paginate(totalPages)}
-              disabled={currentPage === totalPages}
-              className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
-              aria-label="Dernière page"
-            >
-              »
-            </button>
-          </div>
-        </div>
-
-        {isModalOpen && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <h3>{selectedCollecte ? "Modifier la collecte" : "Créer une nouvelle collecte"}</h3>
-              {calendarDate && (
-                <p className="selected-date">Date sélectionnée: {calendarDate.toLocaleDateString("fr-FR")}</p>
-              )}
-
-              <div className="modal-form">
-                <div className="form-group">
-                  <label>
-                    Titre de la collecte <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Ex: Collecte ..."
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Heure <span className="required">*</span>
-                  </label>
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Lieu exact <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Ex: 15 Rue de Paris"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Nombre maximum de collectes <span className="required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    value={maxCollection}
-                    onChange={(e) => setMaxCollection(e.target.value)}
-                    placeholder="Ex: 50"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsModalOpen(false)}>
-                  Annuler
-                </button>
-                <button className="confirm-btn" onClick={ajouterCollecte}>
-                  {selectedCollecte ? "Modifier" : "Créer"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isEditModalOpen && editingReservation && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <h3>Suggérer une nouvelle date</h3>
-              <p>
-                Réservation de {editingReservation.userName} pour{" "}
-                {editingReservation.collecteTitle}
-              </p>
-
-              <div className="modal-form">
-                <div className="form-group">
-                  <label>
-                    Date actuelle: <strong>{editingReservation.date}</strong>
-                  </label>
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Nouvelle date <span className="required">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={newReservationDate}
-                    onChange={(e) => setNewReservationDate(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
-                  Annuler
-                </button>
-                <button className="confirm-btn" onClick={saveEditedReservation}>
-                  Suggérer
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isCollecteActionModalOpen && selectedCollecte && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <h3>Actions pour la collecte</h3>
-              <p><strong>{selectedCollecte.title}</strong></p>
-              <p>Date: {selectedCollecte.originalDate} à {selectedCollecte.time}</p>
-              <p>Lieu: {selectedCollecte.location}</p>
-              <p>Max Collectes: {selectedCollecte.maxCollection}</p>
-
-              <div className="modal-actions">
-                <button className="edit-btn" onClick={editCollecte}>
-                  Modifier
-                </button>
-                <button className="delete-btn" onClick={deleteCollecte}>
-                  Supprimer
-                </button>
-                <button className="cancel-btn" onClick={() => setIsCollecteActionModalOpen(false)}>
-                  Annuler
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default RdvManagement;*/
-
-import { useState, useEffect } from "react";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
-import format from "date-fns/format";
-import parse from "date-fns/parse";
-import startOfWeek from "date-fns/startOfWeek";
-import getDay from "date-fns/getDay";
-import fr from "date-fns/locale/fr";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-import "./rdvManagement.css";
-import axios from "axios";
-import moment from "moment";
-
-// Date-fns localization setup for French
-const locales = {
-  fr: fr,
-};
-
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-});
-
-const RdvManagement = () => {
-  const [collectes, setCollectes] = useState([]);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
-  const [location, setLocation] = useState("");
-  const [title, setTitle] = useState("");
-  const [maxCollection, setMaxCollection] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isCollecteActionModalOpen, setIsCollecteActionModalOpen] = useState(false);
-  const [selectedCollecte, setSelectedCollecte] = useState(null);
-  const [calendarDate, setCalendarDate] = useState(null);
-  const [reservations, setReservations] = useState([]);
-  const [nameFilter, setNameFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sortOrder, setSortOrder] = useState("desc");
-  const [editingReservation, setEditingReservation] = useState(null);
-  const [newReservationDate, setNewReservationDate] = useState("");
-  const reservationsPerPage = 10;
-
-  const token = localStorage.getItem("authToken");
-
-  useEffect(() => {
-    fetchCollectes();
-    fetchReservations();
-  }, []);
-
-  const fetchCollectes = async () => {
-    try {
-      const response = await axios.get("http://localhost:5001/admin/available-collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const calendarEvents = response.data.map((collecte) => {
-        const dateParts = collecte.date.split('/');
-        const [day, month, year] = dateParts;
-        const [hours, minutes] = collecte.time.split(":");
-        const startDate = new Date(year, month - 1, day, hours, minutes);
-        const endDate = new Date(startDate);
-        endDate.setHours(endDate.getHours() + 2);
-
-        return {
-          id: collecte._id,
-          title: collecte.title || "Collecte",
-          start: startDate,
-          end: endDate,
-          location: collecte.location,
-          time: collecte.time,
-          originalDate: `${year}-${month}-${day}`,
-          maxCollection: collecte.maxCollection,
-          booked: collecte.booked,
-        };
-      });
-
-      setCollectes(calendarEvents);
-    } catch (error) {
-      console.error("Error fetching collections:", error);
-      alert("Erreur lors du chargement des collectes");
-    }
-  };
-
-  const fetchReservations = async () => {
-    try {
-      const response = await axios.get("http://localhost:5001/admin/reservations", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const formattedReservations = response.data.reservations.map((res) => {
-        let formattedDateTime = "N/A";
-        if (res.collection?.date) {
-          const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
-          const momentDate = isDateObject ? moment(res.collection.date) : moment(res.collection.date, "DD/MM/YYYY");
-          if (momentDate.isValid()) {
-            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time || "N/A"}`;
+        // Fetch coordinates for reservation locations
+        const waypoints = [{ latLng: L.latLng(lat, lng), name: "Point de départ" }];
+        for (const loc of locations) {
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.location)}&addressdetails=1`,
+              {
+                headers: {
+                  "User-Agent": "YourAppName/1.0 (your.email@example.com)",
+                },
+              }
+            );
+            const data = await response.json();
+            if (data.length > 0) {
+              waypoints.push({
+                latLng: L.latLng(data[0].lat, data[0].lon),
+                name: loc.userName,
+              });
+            } else {
+              console.warn(`No geocoding results for location: ${loc.location}`);
+            }
+          } catch (error) {
+            console.error("Error geocoding location:", loc.location, error);
           }
         }
 
-        return {
-          _id: res._id,
-          collecteId: res.collection?._id || "N/A",
-          collecteTitle: res.collection?.title || "N/A",
-          date: formattedDateTime,
-          time: res.collection?.time || "N/A",
-          userName: res.user?.name || "N/A",
-          userEmail: res.user?.email || "N/A",
-          userPhone: res.user?.number || "N/A",
-          userLocation: res.user?.location || "N/A",
-          status: res.status || "pending",
-          isPaid: res.isPaid || false,
-          createdAt: res.createdAt || new Date(),
-        };
-      });
+        // Remove existing routing control if it exists
+        if (routingControlRef.current) {
+          mapInstanceRef.current.removeControl(routingControlRef.current);
+        }
 
-      setReservations(formattedReservations);
-    } catch (error) {
-      console.error("Error fetching reservations:", error);
-      alert("Erreur lors du chargement des réservations");
-    }
-  };
+        // Add routing control with waypoints using L.Routing.control
+        routingControlRef.current = L.Routing.control({
+          waypoints,
+          routeWhileDragging: true,
+          showAlternatives: true,
+          lineOptions: {
+            styles: [{ color: "#1890ff", weight: 4 }],
+          },
+          createMarker: (i, waypoint, n) => L.marker(waypoint.latLng, {
+            icon: L.icon({
+              iconUrl: i === 0
+                ? "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon.png"
+                : "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon-2x.png",
+              iconSize: i === 0 ? [25, 41] : [20, 32],
+              iconAnchor: i === 0 ? [12, 41] : [10, 32],
+            }),
+          }),
+        }).addTo(mapInstanceRef.current);
 
-  const ajouterCollecte = async () => {
-    if (!selectedDate || !selectedTime || !location || !title || !maxCollection) {
-      alert("Veuillez remplir tous les champs obligatoires");
-      return;
-    }
-
-    try {
-      const newCollecte = {
-        title,
-        date: moment(selectedDate).format("DD/MM/YYYY"),
-        time: selectedTime,
-        location,
-        maxCollection: parseInt(maxCollection),
-      };
-
-      let response;
-      if (selectedCollecte) {
-        response = await axios.put(
-          `http://localhost:5001/admin/collection/${selectedCollecte.id}`,
-          newCollecte,
-          { headers: { Authorization: `Bearer ${token}` } }
+        mapInstanceRef.current.fitBounds(
+          L.latLngBounds(waypoints.map((wp) => wp.latLng))
         );
-      } else {
-        response = await axios.post(
-          "http://localhost:5001/admin/set-collection-dates",
-          newCollecte,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      }
+      });
 
-      const [year, month, day] = selectedDate.split("-");
-      const [hours, minutes] = selectedTime.split(":");
-      const startDate = new Date(year, month - 1, day, hours, minutes);
-      const endDate = new Date(startDate);
-      endDate.setHours(endDate.getHours() + 2);
+      setTimeout(() => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize();
+        }
+      }, 0);
 
-      const newCalendarEvent = {
-        id: response.data._id,
-        title: title,
-        start: startDate,
-        end: endDate,
-        location: location,
-        time: selectedTime,
-        originalDate: selectedDate,
-        maxCollection: parseInt(maxCollection),
+      return () => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.remove();
+          mapInstanceRef.current = null;
+          markerRef.current = null;
+          routingControlRef.current = null;
+        }
       };
+    }).catch((error) => {
+      console.error("Error loading Leaflet or leaflet-routing-machine:", error);
+      alert("Erreur lors du chargement des bibliothèques de carte");
+    });
+  }, [mapRef, mapInstanceRef, markerRef, routingControlRef, locations]);
 
-      if (selectedCollecte) {
-        setCollectes(collectes.map((c) => (c.id === selectedCollecte.id ? newCalendarEvent : c)));
-      } else {
-        setCollectes([...collectes, newCalendarEvent]);
-      }
-
-      setSelectedDate("");
-      setSelectedTime("");
-      setLocation("");
-      setTitle("");
-      setMaxCollection("");
-      setIsModalOpen(false);
-      setSelectedCollecte(null);
-      alert("Collecte créée/modifiée avec succès");
-    } catch (error) {
-      console.error("Error managing collection:", error);
-      alert(`Erreur lors de la gestion de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const handleSelectSlot = ({ start }) => {
-    const year = start.getFullYear();
-    const month = String(start.getMonth() + 1).padStart(2, "0");
-    const day = String(start.getDate()).padStart(2, "0");
-
-    setSelectedDate(`${year}-${month}-${day}`);
-    setCalendarDate(start);
-    setIsModalOpen(true);
-  };
-
-  const handleSelectEvent = (event) => {
-    setSelectedCollecte(event);
-    setIsCollecteActionModalOpen(true);
-  };
-
-  const deleteCollecte = async () => {
-    if (!selectedCollecte) return;
-
-    try {
-      await axios.delete(`http://localhost:5001/admin/collection/${selectedCollecte.id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setCollectes(collectes.filter((collecte) => collecte.id !== selectedCollecte.id));
-      setIsCollecteActionModalOpen(false);
-      setSelectedCollecte(null);
-      alert("Collecte supprimée avec succès");
-    } catch (error) {
-      console.error("Error deleting collection:", error);
-      alert(`Erreur lors de la suppression de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const editCollecte = () => {
-    if (!selectedCollecte) return;
-
-    setTitle(selectedCollecte.title);
-    setSelectedDate(selectedCollecte.originalDate);
-    setSelectedTime(selectedCollecte.time);
-    setLocation(selectedCollecte.location);
-    setMaxCollection(selectedCollecte.maxCollection.toString());
-    setIsCollecteActionModalOpen(false);
-    setIsModalOpen(true);
-  };
-
-  const updateReservationStatus = async (reservationId, action) => {
-    try {
-      const response = await axios.patch(
-        `http://localhost:5001/admin/reservations/${reservationId}`,
-        { action },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh reservations to ensure latest state
-      await fetchReservations();
-
-      alert(`Réservation ${action === "accept" ? "acceptée" : "refusée"} avec succès`);
-    } catch (error) {
-      console.error("Error updating reservation status:", error);
-      alert(`Erreur lors de la mise à jour du statut: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const markAsPaid = async (reservationId) => {
-    try {
-      await axios.patch(
-        `http://localhost:5001/admin/reservations/${reservationId}/mark-paid`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh reservations
-      await fetchReservations();
-
-      alert("Réservation marquée comme payée avec succès");
-    } catch (error) {
-      console.error("Error marking reservation as paid:", error);
-      alert(`Erreur lors du marquage comme payé: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const handleEditReservation = (reservation) => {
-    if (reservation.status !== "pending") {
-      alert("Les actions ne sont disponibles que pour les réservations en attente");
-      return;
-    }
-    setEditingReservation(reservation);
-    setNewReservationDate(reservation.date.split(" ")[0]); // Extract date part
-    setIsEditModalOpen(true);
-  };
-
-  const saveEditedReservation = async () => {
-    if (!newReservationDate) {
-      alert("Veuillez sélectionner une date");
-      return;
-    }
-
-    try {
-      // Fetch available collections
-      const response = await axios.get("http://localhost:5001/admin/available-collections", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      // Find a collection matching the new date
-      const matchingCollection = response.data.find((col) =>
-        moment(col.date, "DD/MM/YYYY").isSame(moment(newReservationDate, "YYYY-MM-DD"), "day")
-      );
-
-      if (!matchingCollection) {
-        alert("Aucune collecte disponible pour la date sélectionnée");
-        return;
-      }
-
-      if (!matchingCollection._id || !/^[0-9a-fA-F]{24}$/.test(matchingCollection._id)) {
-        console.error("Invalid collection ID:", matchingCollection._id);
-        alert("Erreur: ID de collecte invalide");
-        return;
-      }
-
-      console.log("Suggesting new collection:", {
-        reservationId: editingReservation._id,
-        action: "suggest",
-        suggestedCollectionId: matchingCollection._id,
-      });
-
-      // Send PATCH request to suggest new collection
-      await axios.patch(
-        `http://localhost:5001/admin/reservations/${editingReservation._id}`,
-        {
-          action: "suggest",
-          suggestedCollectionId: matchingCollection._id,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // Refresh reservations
-      await fetchReservations();
-
-      alert("Nouvelle date suggérée avec succès");
-      setIsEditModalOpen(false);
-      setEditingReservation(null);
-      setNewReservationDate("");
-    } catch (error) {
-      console.error("Error updating reservation date:", error);
-      alert(`Erreur lors de la suggestion de la nouvelle date: ${error.response?.data?.msg || "Erreur serveur"}`);
-    }
-  };
-
-  const sortedReservations = [...reservations].sort((a, b) => {
-    const dateA = new Date(a.createdAt || `${a.date.split(" ")[0]}T${a.time}`);
-    const dateB = new Date(b.createdAt || `${b.date.split(" ")[0]}T${b.time}`);
-    return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
-  });
-
-  const filteredReservations = sortedReservations.filter((reservation) => {
-    const nameMatch =
-      !nameFilter ||
-      (reservation.userName?.toLowerCase().includes(nameFilter.toLowerCase()));
-
-    const dateMatch = !dateFilter || (reservation.date.includes(dateFilter));
-
-    return nameMatch && dateMatch;
-  });
-
-  const indexOfLastReservation = currentPage * reservationsPerPage;
-  const indexOfFirstReservation = indexOfLastReservation - reservationsPerPage;
-  const currentReservations = filteredReservations.slice(indexOfFirstReservation, indexOfLastReservation);
-  const totalPages = Math.max(1, Math.ceil(filteredReservations.length / reservationsPerPage));
-
-  const paginate = (pageNumber) => {
-    if (pageNumber >= 1 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
-    }
-  };
-
-  const toggleSortOrder = () => {
-    setSortOrder(sortOrder === "desc" ? "asc" : "desc");
-  };
-
-  return (
-    <div className="rdv-container">
-      <div className="main-content">
-        <h1 className="dashboard-title">Tableau de bord administrateur</h1>
-
-        <div className="section">
-          <h3>Calendrier des collectes</h3>
-          <div className="calendar-container">
-            <Calendar
-              localizer={localizer}
-              events={collectes}
-              startAccessor="start"
-              endAccessor="end"
-              style={{ height: 500 }}
-              selectable
-              onSelectSlot={handleSelectSlot}
-              onSelectEvent={handleSelectEvent}
-              culture="fr"
-              views={["month", "week", "day"]}
-              defaultView="month"
-              tooltipAccessor={(event) => `${event.title} - ${event.location}`}
-            />
-          </div>
-        </div>
-
-        <div className="section">
-          <h3>Rendez-vous des utilisateurs</h3>
-
-          <div className="filter-container">
-            <input
-              type="text"
-              placeholder="Filtrer par nom"
-              className="filter-input"
-              value={nameFilter}
-              onChange={(e) => setNameFilter(e.target.value)}
-            />
-            <input
-              type="date"
-              className="filter-date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-            />
-            <button className="sort-btn" onClick={toggleSortOrder}>
-              {sortOrder === "desc" ? "Plus récent → Moins récent" : "Moins récent → Plus récent"}
-            </button>
-          </div>
-
-          <div className="table-container">
-            <table className="rdv-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Titre</th>
-                  <th>Date et Heure</th>
-                  <th>Nom</th>
-                  <th>Email</th>
-                  <th>Téléphone</th>
-                  <th>Localisation</th>
-                  <th>Statut</th>
-                  <th>Actions</th>
-                  <th>Paiement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentReservations.map((reservation, index) => (
-                  <tr key={reservation._id}>
-                    <td>{indexOfFirstReservation + index + 1}</td>
-                    <td>{reservation.collecteTitle}</td>
-                    <td>{reservation.date}</td>
-                    <td>{reservation.userName}</td>
-                    <td>{reservation.userEmail}</td>
-                    <td>{reservation.userPhone}</td>
-                    <td>{reservation.userLocation}</td>
-                    <td>
-                      <span className={`status-badge ${reservation.status}`}>
-                        {reservation.status === "confirmed" ? "Confirmé" :
-                          reservation.status === "cancelled" ? "Annulé" :
-                            reservation.status === "reported" ? "Reporté" :
-                              "En attente"}
-                      </span>
-                    </td>
-                    <td className="actions">
-                      {reservation.status === "pending" ? (
-                        <>
-                          <button
-                            className="accept-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "accept")}
-                            title="Accepter"
-                          >
-                            ✓
-                          </button>
-                          <button
-                            className="reject-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "refuse")}
-                            title="Refuser"
-                          >
-                            ✗
-                          </button>
-                          <button
-                            className="report-btn"
-                            onClick={() => handleEditReservation(reservation)}
-                            title="Suggérer nouvelle date"
-                          >
-                            ✎
-                          </button>
-                        </>
-                      ) : (
-                        <span>-</span>
-                      )}
-                    </td>
-                    <td>
-                      {reservation.isPaid ? (
-                        <span className="paid">P ✓</span>
-                      ) : (
-                        <button
-                          className="mark-paid-btn"
-                          onClick={() => markAsPaid(reservation._id)}
-                          title="Marquer comme payé"
-                        >
-                          NP ✗
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pagination">
-            <button
-              onClick={() => paginate(1)}
-              disabled={currentPage === 1}
-              className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
-              aria-label="Première page"
-            >
-              «
-            </button>
-            <button
-              onClick={() => paginate(currentPage - 1)}
-              disabled={currentPage === 1}
-              className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
-              aria-label="Page précédente"
-            >
-              &lt;
-            </button>
-            <span className="pagination-info">
-              Page {currentPage} sur {totalPages}
-            </span>
-            <button
-              onClick={() => paginate(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
-              aria-label="Page suivante"
-            >
-              &gt;
-            </button>
-            <button
-              onClick={() => paginate(totalPages)}
-              disabled={currentPage === totalPages}
-              className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
-              aria-label="Dernière page"
-            >
-              »
-            </button>
-          </div>
-        </div>
-
-        {isModalOpen && (
-          <div className="modal-overlay">
-            <div className="modal-content-rdv-management">
-              <h3>{selectedCollecte ? "Modifier la collecte" : "Créer une nouvelle collecte"}</h3>
-              {calendarDate && (
-                <p className="selected-date">Date sélectionnée: {calendarDate.toLocaleDateString("fr-FR")}</p>
-              )}
-
-              <div className="modal-form">
-                <div className="form-group">
-                  <label>
-                    Titre de la collecte <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Ex: Collecte ..."
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Heure <span className="required">*</span>
-                  </label>
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Lieu exact <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Ex: 15 Rue de Paris"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Nombre maximum de collectes <span className="required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    value={maxCollection}
-                    onChange={(e) => setMaxCollection(e.target.value)}
-                    placeholder="Ex: 50"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsModalOpen(false)}>
-                  Annuler
-                </button>
-                <button className="confirm-btn" onClick={ajouterCollecte}>
-                  {selectedCollecte ? "Modifier" : "Créer"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isEditModalOpen && editingReservation && (
-          <div className="modal-overlay">
-            <div className="modal-content-rdv-management">
-              <h3>Suggérer une nouvelle date</h3>
-              <p>
-                Réservation de {editingReservation.userName} pour{" "}
-                {editingReservation.collecteTitle}
-              </p>
-
-              <div className="modal-form">
-                <div className="form-group">
-                  <label>
-                    Date actuelle: <strong>{editingReservation.date}</strong>
-                  </label>
-                </div>
-
-                <div className="form-group">
-                  <label>
-                    Nouvelle date <span className="required">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={newReservationDate}
-                    onChange={(e) => setNewReservationDate(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="modal-actions">
-                <button className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
-                  Annuler
-                </button>
-                <button className="confirm-btn" onClick={saveEditedReservation}>
-                  Suggérer
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isCollecteActionModalOpen && selectedCollecte && (
-          <div className="modal-overlay">
-            <div className="modal-content-rdv-management">
-              <h3>Actions pour la collecte</h3>
-              <p><strong>{selectedCollecte.title}</strong></p>
-              <p>Date: {selectedCollecte.originalDate} à {selectedCollecte.time}</p>
-              <p>Lieu: {selectedCollecte.location}</p>
-              <p>Max Collectes: {selectedCollecte.maxCollection}</p>
-
-              <div className="modal-actions">
-                <button className="edit-btn" onClick={editCollecte}>
-                  Modifier
-                </button>
-                <button className="delete-btn" onClick={deleteCollecte}>
-                  Supprimer
-                </button>
-                <button className="cancel-btn" onClick={() => setIsCollecteActionModalOpen(false)}>
-                  Annuler
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+  return null;
+}
 
 export default RdvManagement;

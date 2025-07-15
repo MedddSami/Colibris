@@ -15,7 +15,7 @@ router.post(
 
 // Route to get users by reservation date
 router.get(
-  "/users-by-date",
+  "/reservations-by-date",
   authMiddleware,
   adminController.getUsersByReservationDate
 );
@@ -27,7 +27,7 @@ router.patch(
   adminController.handleReservationDecision
 );
 
-// Route to refuse of accept an entreprise request
+// Route to refuse or accept an entreprise request
 router.put(
   "/accept-or-refuse",
   authMiddleware,
@@ -51,5 +51,11 @@ router.get(
 router.get("/all-users", authMiddleware, adminController.getAllUsers);
 router.get("/enterprises", authMiddleware, adminController.getEnterprises);
 router.get("/reservations", authMiddleware, adminController.getAllReservations);
+
+router.delete(
+  "/collection/:id",
+  authMiddleware,
+  adminController.deleteCollection
+);
 
 module.exports = router;
