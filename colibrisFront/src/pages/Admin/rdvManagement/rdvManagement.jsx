@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
@@ -12,6 +12,9 @@ import moment from "moment";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
+import { DndContext, closestCenter, useSensor, useSensors, PointerSensor } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 const locales = {
   fr: fr,
@@ -24,6 +27,37 @@ const localizer = dateFnsLocalizer({
   getDay,
   locales,
 });
+
+const SortableItem = ({ id, index, userName, location }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    userSelect: "none",
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={`location-item ${isDragging ? "dragging" : ""}`}
+    >
+      <span>{index + 1}. {userName} - {location}</span>
+      <span className="drag-handle" {...attributes} {...listeners}>
+        ☰
+      </span>
+    </li>
+  );
+};
 
 const RdvManagement = () => {
   const [collectes, setCollectes] = useState([]);
@@ -49,6 +83,7 @@ const RdvManagement = () => {
   const [confirmedDateFilter, setConfirmedDateFilter] = useState("");
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
   const [routeLocations, setRouteLocations] = useState([]);
+  const [orderedLocations, setOrderedLocations] = useState([]);
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
@@ -56,6 +91,15 @@ const RdvManagement = () => {
   const reservationsPerPage = 10;
 
   const token = localStorage.getItem("authToken");
+
+  // Setup dnd-kit sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
 
   useEffect(() => {
     fetchCollectes();
@@ -77,8 +121,8 @@ const RdvManagement = () => {
         endDate.setHours(endDate.getHours() + 2);
 
         return {
-          id: collecte._id,
-          title: collecte.title || "Collecte",
+          id: String(collecte._id),
+          title: collecte.title,
           start: startDate,
           end: endDate,
           time: collecte.time,
@@ -103,27 +147,31 @@ const RdvManagement = () => {
       });
 
       const formattedReservations = response.data.reservations.map((res) => {
-        let formattedDateTime = "N/A";
+        let formattedDateTime = "";
         if (res.collection?.date) {
           const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
           const momentDate = isDateObject ? moment(res.collection.date) : moment(res.collection.date, "DD/MM/YYYY");
           if (momentDate.isValid()) {
-            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time[0] || "N/A"}`;
+            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time[0] || ""}`;
           }
         }
 
+        if (!res._id) {
+          console.warn("Reservation missing _id:", res);
+        }
+
         return {
-          _id: res._id,
-          collecteId: res.collection?._id || "N/A",
-          collecteTitle: res.collection?.title || "N/A",
+          _id: res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`,
+          collecteId: res.collection?._id,
+          collecteTitle: res.collection?.title,
           date: formattedDateTime,
-          time: res.collection?.time[0] || "N/A",
-          userName: res.user?.name || "N/A",
-          userEmail: res.user?.email || "N/A",
-          userPhone: res.user?.number || "N/A",
-          userLocation: res.tempLocation || res.user?.location || "N/A",
-          status: res.status || "pending",
-          isPaid: res.isPaid || false,
+          time: res.collection?.time[0],
+          userName: res.user?.name || 'Unknown',
+          userEmail: res.user?.email,
+          userPhone: res.user?.number,
+          userLocation: res.tempLocation || res.user?.location,
+          status: res.status,
+          isPaid: res.isPaid,
           createdAt: res.createdAt || new Date(),
         };
       });
@@ -183,7 +231,7 @@ const RdvManagement = () => {
       endDate.setHours(endDate.getHours() + 2);
 
       const newCalendarEvent = {
-        id: response.data._id,
+        id: String(response.data._id),
         title: title,
         start: startDate,
         end: endDate,
@@ -262,7 +310,7 @@ const RdvManagement = () => {
 
   const updateReservationStatus = async (reservationId, action) => {
     try {
-      const response = await axios.patch(
+      await axios.patch(
         `http://localhost:5001/admin/reservations/${reservationId}`,
         { action },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -355,46 +403,88 @@ const RdvManagement = () => {
     }
 
     try {
-      console.log("Fetching reservations for date:", confirmedDateFilter);
       const response = await axios.get(
         `http://localhost:5001/admin/reservations-by-date?date=${confirmedDateFilter}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      console.log("Generate Route Response:", response.data);
 
       const locations = response.data.reservations
-        .filter((res) => res.status === "confirmed" && res.userLocation)
-        .map((res) => ({
-          location: res.userLocation,
-          userName: res.userName,
-          collectionTitle: res.collectionTitle,
-          collectionDate: res.collectionDate,
-          collectionTime: res.collectionTime,
-        }));
+        .filter((res) => res.status === "confirmed" && (res.userLocation || res.tempLocation))
+        .map((res) => {
+          const id = res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`;
+          return {
+            _id: id,
+            location: res.userLocation || res.tempLocation,
+            userName: res.user?.name || res.name || 'Unknown',
+            collectionTitle: res.collection?.title,
+            collectionDate: res.collection?.date ? moment(res.collection.date, "DD/MM/YYYY").format("DD/MM/YYYY") : undefined,
+            collectionTime: res.collection?.time?.[0],
+            userEmail: res.user?.email || res.email,
+            userPhone: res.user?.number || res.number,
+            status: res.status,
+            isPaid: res.isPaid,
+          };
+        });
 
       if (locations.length === 0) {
-        console.log(
-          "No confirmed reservations with valid locations found for date:",
-          confirmedDateFilter,
-          response.data
-        );
         alert("Aucune réservation confirmée avec localisation pour cette date");
         return;
       }
 
-      console.log("Route locations:", locations);
+      console.log("Generated locations:", locations.map(loc => ({ _id: loc._id, userName: loc.userName })));
+
       setRouteLocations(locations);
+      setOrderedLocations(locations);
       setIsRouteModalOpen(true);
     } catch (error) {
-      console.error("Error fetching reservation locations:", error.response?.data || error);
+      console.error("Error fetching reservation locations:", error);
       alert(
-        `Erreur lors de la récupération des localisations: ${error.response?.data?.msg || "Erreur serveur"
-        }`
+        `Erreur lors de la récupération des localisations: ${error.response?.data?.msg || "Erreur serveur"}`
       );
     }
   };
 
-  console.log("Table Reservations:", reservations);
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) return;
+
+    setOrderedLocations((prev) => {
+      const oldIndex = prev.findIndex((loc) => loc._id === active.id);
+      const newIndex = prev.findIndex((loc) => loc._id === over.id);
+      const newLocations = [...prev];
+      const [movedItem] = newLocations.splice(oldIndex, 1);
+      newLocations.splice(newIndex, 0, movedItem);
+      return newLocations;
+    });
+  };
+
+  const generateCSV = () => {
+    const headers = ["#", "Titre", "Date et Heure", "Nom", "Email", "Téléphone", "Localisation", "Statut", "Paiement"];
+    const rows = orderedLocations.map((loc, index) => [
+      index + 1,
+      loc.collectionTitle || '',
+      `${loc.collectionDate || ''} ${loc.collectionTime || ''}`,
+      loc.userName || '',
+      loc.userEmail || '',
+      loc.userPhone || '',
+      loc.location || '',
+      loc.status === 'confirmed' ? 'Confirmé' : loc.status || '',
+      loc.isPaid ? 'Payé' : 'Non payé',
+    ].map(field => {
+      const str = (field || '').toString();
+      return `"${str.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+    }).join(','));
+
+    const csvContent = `\uFEFF${[headers.join(','), ...rows].join('\n')}`;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `reservations_${confirmedDateFilter.replace(/-/g, '')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const sortedReservations = [...reservations].sort((a, b) => {
     const dateA = new Date(a.createdAt || `${a.date.split(" ")[0]}T${a.time}`);
@@ -406,10 +496,8 @@ const RdvManagement = () => {
     const nameMatch =
       !nameFilter ||
       (reservation.userName?.toLowerCase().includes(nameFilter.toLowerCase()));
-
     const dateMatch =
       !dateFilter || (reservation.date.includes(dateFilter));
-
     return nameMatch && dateMatch;
   });
 
@@ -454,6 +542,25 @@ const RdvManagement = () => {
   const toggleSortOrder = () => {
     setSortOrder(sortOrder === "desc" ? "asc" : "desc");
   };
+
+  // Memoize the location list to prevent unnecessary re-renders
+  const memoizedLocationList = useMemo(() => (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={orderedLocations.map(loc => loc._id)} strategy={verticalListSortingStrategy}>
+        <ul className="location-list">
+          {orderedLocations.map((loc, index) => (
+            <SortableItem
+              key={loc._id}
+              id={loc._id}
+              index={index}
+              userName={loc.userName}
+              location={loc.location}
+            />
+          ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  ), [orderedLocations, sensors]);
 
   return (
     <div className="rdv-container">
@@ -533,14 +640,6 @@ const RdvManagement = () => {
                 <button
                   className="generate-route-btn"
                   onClick={handleGenerateRoute}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#1890ff",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   Générer chemin
                 </button>
@@ -688,13 +787,6 @@ const RdvManagement = () => {
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex: Collecte ..."
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: "1px solid #d9d9d9",
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                    }}
                   />
                 </div>
 
@@ -708,15 +800,6 @@ const RdvManagement = () => {
                     onChange={(e) => setTimeInterval1(e.target.value)}
                     placeholder="Ex: 8h-10h"
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: `1px solid ${timeInterval1.match(/^\d{1,2}h-\d{1,2}h$/) || !timeInterval1 ? "#d9d9d9" : "#ff4d4f"}`,
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                      backgroundColor: "#fff",
-                      color: "#333",
-                    }}
                   />
                 </div>
 
@@ -730,15 +813,6 @@ const RdvManagement = () => {
                     onChange={(e) => setTimeInterval2(e.target.value)}
                     placeholder="Ex: 14h-16h"
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: `1px solid ${timeInterval2.match(/^\d{1,2}h-\d{1,2}h$/) || !timeInterval2 ? "#d9d9d9" : "#ff4d4f"}`,
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                      backgroundColor: "#fff",
-                      color: "#333",
-                    }}
                   />
                 </div>
 
@@ -752,13 +826,6 @@ const RdvManagement = () => {
                     onChange={(e) => setMaxCollection(e.target.value)}
                     placeholder="Ex: 50"
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: "1px solid #d9d9d9",
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                    }}
                   />
                 </div>
 
@@ -773,15 +840,6 @@ const RdvManagement = () => {
                     onChange={(e) => setPrix(e.target.value)}
                     placeholder="Ex: 10.50"
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: `1px solid ${parseFloat(prix) > 0 || !prix ? "#d9d9d9" : "#ff4d4f"}`,
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                      backgroundColor: "#fff",
-                      color: "#333",
-                    }}
                   />
                 </div>
               </div>
@@ -799,28 +857,12 @@ const RdvManagement = () => {
                     setPrix("");
                     setSelectedCollecte(null);
                   }}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#f4f5f7",
-                    color: "#333",
-                    border: "1px solid #d9d9d9",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   Annuler
                 </button>
                 <button
                   className="confirm-btn"
                   onClick={ajouterCollecte}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#0052cc",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   {selectedCollecte ? "Modifier" : "Créer"}
                 </button>
@@ -854,13 +896,6 @@ const RdvManagement = () => {
                     value={newReservationDate}
                     onChange={(e) => setNewReservationDate(e.target.value)}
                     required
-                    style={{
-                      width: "100%",
-                      padding: "8px",
-                      border: "1px solid #d9d9d9",
-                      borderRadius: "4px",
-                      fontSize: "14px",
-                    }}
                   />
                 </div>
               </div>
@@ -869,28 +904,12 @@ const RdvManagement = () => {
                 <button
                   className="cancel-btn"
                   onClick={() => setIsEditModalOpen(false)}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#f4f5f7",
-                    color: "#333",
-                    border: "1px solid #d9d9d9",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   Annuler
                 </button>
                 <button
                   className="confirm-btn"
                   onClick={saveEditedReservation}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#0052cc",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   Suggérer
                 </button>
@@ -913,44 +932,18 @@ const RdvManagement = () => {
                 <button
                   className="edit-btn"
                   onClick={editCollecte}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#52c41a",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    marginRight: "10px",
-                  }}
                 >
                   Modifier
                 </button>
                 <button
                   className="delete-btn"
                   onClick={deleteCollecte}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#ff4d4f",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                    marginRight: "10px",
-                  }}
                 >
                   Supprimer
                 </button>
                 <button
                   className="cancel-btn"
                   onClick={() => setIsCollecteActionModalOpen(false)}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#f4f5f7",
-                    color: "#333",
-                    border: "1px solid #d9d9d9",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   Annuler
                 </button>
@@ -961,46 +954,44 @@ const RdvManagement = () => {
 
         {isRouteModalOpen && (
           <div className="modal-overlay">
-            <div className="modal-content-rdv-management">
+            <div className="modal-content-route">
               <h3>Générer le chemin optimal</h3>
-              <p>Choisissez un point de départ sur la carte pour générer le chemin.</p>
-              <div className="form-group">
-                <div
-                  ref={mapRef}
-                  className="leaflet-container"
-                  style={{ height: "400px", width: "100%" }}
-                ></div>
-                <RouteMapInitializer
-                  mapRef={mapRef}
-                  mapInstanceRef={mapInstanceRef}
-                  markerRef={markerRef}
-                  routingControlRef={routingControlRef}
-                  locations={routeLocations}
-                />
-              </div>
-              <div className="modal-actions">
-                <button
-                  className="cancel-btn"
-                  onClick={() => {
-                    setIsRouteModalOpen(false);
-                    if (mapInstanceRef.current) {
-                      mapInstanceRef.current.remove();
-                      mapInstanceRef.current = null;
-                      markerRef.current = null;
-                      routingControlRef.current = null;
-                    }
-                  }}
-                  style={{
-                    padding: "8px 16px",
-                    backgroundColor: "#f4f5f7",
-                    color: "#333",
-                    border: "1px solid #d9d9d9",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
-                >
-                  Fermer
-                </button>
+              <div className="route-modal-content">
+                <div className="map-container">
+                  <p>Choisissez un point de départ sur la carte pour générer le chemin.</p>
+                  <div ref={mapRef} className="leaflet-container"></div>
+                  <RouteMapInitializer
+                    mapRef={mapRef}
+                    mapInstanceRef={mapInstanceRef}
+                    markerRef={markerRef}
+                    routingControlRef={routingControlRef}
+                    locations={orderedLocations}
+                  />
+                </div>
+                <div className="locations-container">
+                  <h4>Liste des emplacements</h4>
+                  {memoizedLocationList}
+                  <div className="modal-actions">
+                    <button className="generate-csv-btn" onClick={generateCSV}>
+                      Générer CSV
+                    </button>
+                    <button
+                      className="cancel-btn"
+                      onClick={() => {
+                        setIsRouteModalOpen(false);
+                        setOrderedLocations([]);
+                        if (mapInstanceRef.current) {
+                          mapInstanceRef.current.remove();
+                          mapInstanceRef.current = null;
+                          markerRef.current = null;
+                          routingControlRef.current = null;
+                        }
+                      }}
+                    >
+                      Fermer
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1020,7 +1011,6 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
     ]).then(([LModule]) => {
       const L = LModule.default || LModule;
 
-      // leaflet-routing-machine extends L, so L.Routing should be available after import
       if (!L.Routing) {
         console.error("L.Routing is undefined. Leaflet module structure:", L);
         alert("Erreur: Impossible de charger le module de routage. Vérifiez l'installation de leaflet-routing-machine.");
@@ -1043,6 +1033,65 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(mapInstanceRef.current);
 
+      const updateRoute = async () => {
+        if (!locations.length) return;
+
+        const waypoints = [];
+        for (const loc of locations) {
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.location)}&addressdetails=1`,
+              {
+                headers: {
+                  "User-Agent": "YourAppName/1.0 (your.email@example.com)",
+                },
+              }
+            );
+            const data = await response.json();
+            if (data.length > 0) {
+              waypoints.push({
+                latLng: L.latLng(data[0].lat, data[0].lon),
+                name: loc.userName,
+              });
+            } else {
+              console.warn(`No geocoding results for location: ${loc.location}`);
+            }
+          } catch (error) {
+            console.error("Error geocoding location:", loc.location, error);
+          }
+        }
+
+        if (waypoints.length > 0) {
+          if (routingControlRef.current) {
+            mapInstanceRef.current.removeControl(routingControlRef.current);
+          }
+
+          routingControlRef.current = L.Routing.control({
+            waypoints,
+            routeWhileDragging: true,
+            showAlternatives: true,
+            lineOptions: {
+              styles: [{ color: "#1890ff", weight: 4 }],
+            },
+            // Configure a custom OSRM service for production
+            // serviceUrl: 'http://your-osrm-server:5000/route/v1',
+            createMarker: (i, waypoint, n) => L.marker(waypoint.latLng, {
+              icon: L.icon({
+                iconUrl: i === 0
+                  ? "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon.png"
+                  : "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon-2x.png",
+                iconSize: i === 0 ? [25, 41] : [20, 32],
+                iconAnchor: i === 0 ? [12, 41] : [10, 32],
+              }),
+            }),
+          }).addTo(mapInstanceRef.current);
+
+          mapInstanceRef.current.fitBounds(
+            L.latLngBounds(waypoints.map((wp) => wp.latLng))
+          );
+        }
+      };
+
       mapInstanceRef.current.on("click", async (e) => {
         const { lat, lng } = e.latlng;
 
@@ -1058,7 +1107,6 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           }).addTo(mapInstanceRef.current);
         }
 
-        // Fetch coordinates for reservation locations
         const waypoints = [{ latLng: L.latLng(lat, lng), name: "Point de départ" }];
         for (const loc of locations) {
           try {
@@ -1084,12 +1132,10 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           }
         }
 
-        // Remove existing routing control if it exists
         if (routingControlRef.current) {
           mapInstanceRef.current.removeControl(routingControlRef.current);
         }
 
-        // Add routing control with waypoints using L.Routing.control
         routingControlRef.current = L.Routing.control({
           waypoints,
           routeWhileDragging: true,
@@ -1097,6 +1143,8 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           lineOptions: {
             styles: [{ color: "#1890ff", weight: 4 }],
           },
+          // Configure a custom OSRM service for production
+          // serviceUrl: 'http://your-osrm-server:5000/route/v1',
           createMarker: (i, waypoint, n) => L.marker(waypoint.latLng, {
             icon: L.icon({
               iconUrl: i === 0
@@ -1112,6 +1160,8 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           L.latLngBounds(waypoints.map((wp) => wp.latLng))
         );
       });
+
+      updateRoute();
 
       setTimeout(() => {
         if (mapInstanceRef.current) {

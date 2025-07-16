@@ -23,6 +23,7 @@ const contactRoutes = require("./routes/contactRoutes");
 const fs = require("fs");
 const path = require("path");
 const orderRoutes = require("./routes/orderRoutes");
+const pdfRouter = require("./routes/pdf");
 
 dotenv.config();
 
@@ -69,7 +70,7 @@ app.use("/refill-articles", refillArticleRoutes);
 app.use("/refill-cart", refillCartRoutes);
 app.use("/packs", packRoutes);
 app.use("/orders", orderRoutes);
-
+app.use("/api/pdf", pdfRouter);
 app.use("/uploads", express.static("uploads"));
 app.use("/uploads/refill", express.static("uploads/refill"));
 app.use("/uploads/packs", express.static("uploads/packs"));
