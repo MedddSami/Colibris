@@ -51,7 +51,7 @@ const SortableItem = ({ id, index, userName, location }) => {
       style={style}
       className={`location-item ${isDragging ? "dragging" : ""}`}
     >
-      <span>{index + 1}. {userName} - {location}</span>
+      <span>{index + 1}. {userName || "Utilisateur sans nom"} - {location}</span>
       <span className="drag-handle" {...attributes} {...listeners}>
         ☰
       </span>
@@ -92,7 +92,6 @@ const RdvManagement = () => {
 
   const token = localStorage.getItem("authToken");
 
-  // Setup dnd-kit sensors
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -162,16 +161,16 @@ const RdvManagement = () => {
 
         return {
           _id: res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`,
-          collecteId: res.collection?._id,
-          collecteTitle: res.collection?.title,
+          collecteId: res.collection?._id || '',
+          collecteTitle: res.collection?.title || '',
           date: formattedDateTime,
-          time: res.collection?.time[0],
-          userName: res.user?.name || 'Unknown',
-          userEmail: res.user?.email,
-          userPhone: res.user?.number,
-          userLocation: res.tempLocation || res.user?.location,
-          status: res.status,
-          isPaid: res.isPaid,
+          time: res.collection?.time[0] || '',
+          userName: res.user?.name || res.name || res.user?.email || 'Utilisateur sans nom',
+          userEmail: res.user?.email || res.email || '',
+          userPhone: res.user?.number || res.number || '',
+          userLocation: res.tempLocation || res.user?.location || '',
+          status: res.status || 'pending',
+          isPaid: res.isPaid || false,
           createdAt: res.createdAt || new Date(),
         };
       });
@@ -396,52 +395,38 @@ const RdvManagement = () => {
     }
   };
 
-  const handleGenerateRoute = async () => {
+  const handleGenerateRoute = () => {
     if (!confirmedDateFilter) {
       alert("Veuillez sélectionner une date pour générer le chemin");
       return;
     }
 
-    try {
-      const response = await axios.get(
-        `http://localhost:5001/admin/reservations-by-date?date=${confirmedDateFilter}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+    const formattedFilterDate = moment(confirmedDateFilter).format("DD/MM/YYYY");
+    const locations = confirmedReservations.filter(
+      (res) => res.date.includes(formattedFilterDate) && (res.userLocation || res.tempLocation)
+    );
 
-      const locations = response.data.reservations
-        .filter((res) => res.status === "confirmed" && (res.userLocation || res.tempLocation))
-        .map((res) => {
-          const id = res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`;
-          return {
-            _id: id,
-            location: res.userLocation || res.tempLocation,
-            userName: res.user?.name || res.name || 'Unknown',
-            collectionTitle: res.collection?.title,
-            collectionDate: res.collection?.date ? moment(res.collection.date, "DD/MM/YYYY").format("DD/MM/YYYY") : undefined,
-            collectionTime: res.collection?.time?.[0],
-            userEmail: res.user?.email || res.email,
-            userPhone: res.user?.number || res.number,
-            status: res.status,
-            isPaid: res.isPaid,
-          };
-        });
-
-      if (locations.length === 0) {
-        alert("Aucune réservation confirmée avec localisation pour cette date");
-        return;
-      }
-
-      console.log("Generated locations:", locations.map(loc => ({ _id: loc._id, userName: loc.userName })));
-
-      setRouteLocations(locations);
-      setOrderedLocations(locations);
-      setIsRouteModalOpen(true);
-    } catch (error) {
-      console.error("Error fetching reservation locations:", error);
-      alert(
-        `Erreur lors de la récupération des localisations: ${error.response?.data?.msg || "Erreur serveur"}`
-      );
+    if (locations.length === 0) {
+      alert("Aucune réservation confirmée avec localisation pour cette date");
+      return;
     }
+
+    console.log("Generated locations:", locations.map(loc => ({
+      _id: loc._id,
+      userName: loc.userName,
+      userEmail: loc.userEmail,
+      userPhone: loc.userPhone,
+      location: loc.userLocation,
+      collecteTitle: loc.collecteTitle,
+      date: loc.date,
+      time: loc.time,
+      status: loc.status,
+      isPaid: loc.isPaid,
+    })));
+
+    setRouteLocations(locations);
+    setOrderedLocations(locations);
+    setIsRouteModalOpen(true);
   };
 
   const handleDragEnd = (event) => {
@@ -460,16 +445,16 @@ const RdvManagement = () => {
   };
 
   const generateCSV = () => {
-    const headers = ["#", "Titre", "Date et Heure", "Nom", "Email", "Téléphone", "Localisation", "Statut", "Paiement"];
+    const headers = ["#", "Titre", "Date et Heure", "Nom Prénom", "Email", "Téléphone", "Localisation", "Statut", "Paiement"];
     const rows = orderedLocations.map((loc, index) => [
       index + 1,
-      loc.collectionTitle || '',
-      `${loc.collectionDate || ''} ${loc.collectionTime || ''}`,
-      loc.userName || '',
-      loc.userEmail || '',
-      loc.userPhone || '',
-      loc.location || '',
-      loc.status === 'confirmed' ? 'Confirmé' : loc.status || '',
+      loc.collecteTitle || 'N/A',
+      loc.date || 'N/A',
+      loc.userName || 'Utilisateur sans nom',
+      loc.userEmail || 'N/A',
+      loc.userPhone || 'N/A',
+      loc.userLocation || 'N/A',
+      loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
       loc.isPaid ? 'Payé' : 'Non payé',
     ].map(field => {
       const str = (field || '').toString();
@@ -481,7 +466,7 @@ const RdvManagement = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `reservations_${confirmedDateFilter.replace(/-/g, '')}.csv`;
+    link.download = `reservations_${confirmedDateFilter}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -543,7 +528,6 @@ const RdvManagement = () => {
     setSortOrder(sortOrder === "desc" ? "asc" : "desc");
   };
 
-  // Memoize the location list to prevent unnecessary re-renders
   const memoizedLocationList = useMemo(() => (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={orderedLocations.map(loc => loc._id)} strategy={verticalListSortingStrategy}>
@@ -554,7 +538,7 @@ const RdvManagement = () => {
               id={loc._id}
               index={index}
               userName={loc.userName}
-              location={loc.location}
+              location={loc.userLocation}
             />
           ))}
         </ul>
@@ -997,7 +981,7 @@ const RdvManagement = () => {
           </div>
         )}
       </div>
-    </div>
+    </div >
   );
 };
 
@@ -1040,7 +1024,7 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
         for (const loc of locations) {
           try {
             const response = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.location)}&addressdetails=1`,
+              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.userLocation)}&addressdetails=1`,
               {
                 headers: {
                   "User-Agent": "YourAppName/1.0 (your.email@example.com)",
@@ -1054,10 +1038,10 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
                 name: loc.userName,
               });
             } else {
-              console.warn(`No geocoding results for location: ${loc.location}`);
+              console.warn(`No geocoding results for location: ${loc.userLocation}`);
             }
           } catch (error) {
-            console.error("Error geocoding location:", loc.location, error);
+            console.error("Error geocoding location:", loc.userLocation, error);
           }
         }
 
@@ -1111,7 +1095,7 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
         for (const loc of locations) {
           try {
             const response = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.location)}&addressdetails=1`,
+              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.userLocation)}&addressdetails=1`,
               {
                 headers: {
                   "User-Agent": "YourAppName/1.0 (your.email@example.com)",
@@ -1125,10 +1109,10 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
                 name: loc.userName,
               });
             } else {
-              console.warn(`No geocoding results for location: ${loc.location}`);
+              console.warn(`No geocoding results for location: ${loc.userLocation}`);
             }
           } catch (error) {
-            console.error("Error geocoding location:", loc.location, error);
+            console.error("Error geocoding location:", loc.userLocation, error);
           }
         }
 
