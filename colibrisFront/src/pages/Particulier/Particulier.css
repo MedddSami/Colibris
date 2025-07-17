@@ -1,42 +1,45 @@
-.main-container {
+.particulier-main-container {
   display: flex;
   justify-content: space-between;
   width: 90%;
   margin: 0 auto;
   padding-top: 50px;
+  padding-bottom: 60px; /* Added to ensure space below the container */
   gap: 20px;
 }
 
-.reservations-container {
+.particulier-reservations-container {
   width: 30%;
   background-color: #f8f9fa;
+  padding-bottom: 20px; /* Added padding to ensure content is not cropped */
 }
 
-.reservations-list {
+.particulier-reservations-list {
   max-height: 400px;
   overflow-y: auto;
   padding-right: 10px;
   margin-top: 10px;
+  margin-bottom: 20px; /* Added to prevent cropping by footer */
 }
 
-.reservations-list::-webkit-scrollbar {
+.particulier-reservations-list::-webkit-scrollbar {
   width: 8px;
 }
 
-.reservations-list::-webkit-scrollbar-track {
+.particulier-reservations-list::-webkit-scrollbar-track {
   background: #f1f1f1;
 }
 
-.reservations-list::-webkit-scrollbar-thumb {
+.particulier-reservations-list::-webkit-scrollbar-thumb {
   background: #888;
   border-radius: 4px;
 }
 
-.reservations-list::-webkit-scrollbar-thumb:hover {
+.particulier-reservations-list::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
 
-.form-group .custom-radio-group {
+.particulier-form-group .particulier-custom-radio-group {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -49,7 +52,7 @@
   padding-left: 10px;
 }
 
-.form-group .custom-radio-label {
+.particulier-form-group .particulier-custom-radio-label {
   display: flex;
   align-items: center;
   font-size: 14px;
@@ -59,50 +62,24 @@
   margin-bottom: 8px;
 }
 
-.form-group .custom-radio-group input {
+.particulier-form-group .particulier-custom-radio-group input {
   margin-right: 8px;
 }
 
-.form-group .radio-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  justify-content: flex-start;
-  align-items: flex-start;
-  text-align: left;
-  width: auto;
-  max-width: 300px;
-  padding-left: 10px;
-}
-
-.form-group .radio-label {
-  display: flex;
-  align-items: center;
-  font-size: 14px;
-  text-align: left;
-  width: auto;
-  max-width: 100%;
-}
-
-.form-group .radio-label input {
-  margin-right: 8px;
-}
-
-.reservations-container h3 {
+.particulier-reservations-container h3 {
   font-size: 24px;
   margin-bottom: 10px;
   margin-left: 3px;
 }
 
-.reservations-container h4 {
+.particulier-reservations-container h4 {
   font-size: 16px;
   color: #6c757d;
   margin-bottom: 20px;
   margin-left: 3px;
 }
 
-.reservation-item {
+.particulier-reservation-item {
   background-color: white;
   padding: 15px;
   margin-bottom: 10px;
@@ -110,55 +87,70 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.reservation-actions {
+.particulier-reservation-actions {
   display: flex;
   justify-content: space-between;
   margin-top: 10px;
 }
 
-.cancel-button {
+.particulier-cancel-button {
   background-color: #dc3545;
   color: white;
   padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
-.reschedule-button {
+.particulier-reschedule-button {
   background-color: #3f70a4;
   color: white;
   padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
-.calendar-container {
+.particulier-confirm-button {
+  background-color: #28a745;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.particulier-calendar-container {
   width: 65%;
   height: auto;
-  max-height: 500px;
+  max-height: max-content;
   overflow-y: hidden;
 }
 
-.payment-status {
+.particulier-payment-status {
   margin: 8px 0;
   font-size: 0.9rem;
   color: #555;
 }
 
-.payment-status span {
+.particulier-payment-status span {
   padding: 3px 8px;
   border-radius: 4px;
   font-weight: bold;
   display: inline-block;
 }
 
-.paid {
+.particulier-paid {
   color: #068022;
   background-color: #e6f7e9;
 }
 
-.unpaid {
+.particulier-unpaid {
   color: #bc1223;
   background-color: #fce8e8;
 }
 
-.modal-overlay {
+.particulier-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -171,7 +163,7 @@
   z-index: 1000;
 }
 
-.modal-content-particulier {
+.particulier-modal-content {
   background-color: white;
   padding: 25px;
   border-radius: 8px;
@@ -180,29 +172,20 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.modal-content-particulier h3 {
+.particulier-modal-content h3 {
   margin-top: 0;
   color: #2c3e50;
   font-size: 24px;
 }
 
-.modal-actions {
+.particulier-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 20px;
 }
 
-.confirm-button {
-  background-color: #28a745;
-  color: white;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.auth-prompt-container {
+.particulier-auth-prompt-container {
   max-width: 900px;
   margin: 2rem auto;
   padding: 2.5rem;
@@ -214,14 +197,14 @@
   font-family: "Inter", -apple-system, sans-serif;
 }
 
-.auth-prompt-text {
+.particulier-auth-prompt-text {
   color: #4a5568;
   font-size: 1.1rem;
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
 
-.auth-prompt-text-title {
+.particulier-auth-prompt-text-title {
   font-size: 3rem;
   font-weight: 800;
   background: linear-gradient(45deg, #2e8b3a, #39a848);
@@ -233,12 +216,12 @@
   letter-spacing: -0.03em;
 }
 
-.auth-prompt-text:last-of-type {
+.particulier-auth-prompt-text:last-of-type {
   margin-top: 1.8rem;
   margin-bottom: 0;
 }
 
-.auth-button {
+.particulier-auth-button {
   padding: 0.8rem 2rem;
   border-radius: 10px;
   font-weight: 500;
@@ -249,17 +232,17 @@
   display: inline-block;
 }
 
-.login-button {
+.particulier-login-button {
   background: linear-gradient(135deg, #2e8b3a 0%, #39a848 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(68, 136, 199, 0.25);
 }
 
-.login-button:hover {
-  background-color: #1f7a34;
+.particulier-login-button:hover {
+  background: #1f7a34;
 }
 
-.signup-button {
+.particulier-signup-button {
   background: none;
   color: #39a848;
   padding: 0;
@@ -269,56 +252,60 @@
   font-size: 1.05rem;
 }
 
-.signup-button:hover {
+.particulier-signup-button:hover {
   color: #39a848;
   text-decoration: none;
 }
 
 @media (max-width: 768px) {
-  .main-container {
+  .particulier-main-container {
     flex-direction: column;
     width: calc(100% - 32px);
     padding-top: 20px;
+    padding-bottom: 80px; /* Increased for mobile to ensure space */
     margin-left: 16px;
     margin-right: 16px;
     box-sizing: border-box;
   }
 
-  .reservations-container {
+  .particulier-reservations-container {
     width: 100%;
     margin-top: 20px;
+    padding-bottom: 30px; /* Increased padding for mobile */
   }
 
-  .calendar-container {
+  .particulier-reservations-list {
+    max-height: 300px;
+    margin-bottom: 30px; /* Increased for mobile */
+  }
+
+  .particulier-calendar-container {
     width: 100%;
     height: auto;
     max-height: 400px;
     overflow-y: hidden;
   }
 
-  .reservations-list {
-    max-height: 300px;
-  }
-
-  .reservation-actions {
+  .particulier-reservation-actions {
     flex-direction: column;
   }
 
-  .cancel-button,
-  .reschedule-button {
+  .particulier-cancel-button,
+  .particulier-reschedule-button,
+  .particulier-confirm-button {
     width: 100%;
   }
 
-  .auth-prompt-container {
+  .particulier-auth-prompt-container {
     padding: 1.8rem;
     margin: 1.5rem;
   }
 
-  .auth-prompt-text {
+  .particulier-auth-prompt-text {
     font-size: 1.2em;
   }
 
-  .auth-button {
+  .particulier-auth-button {
     padding: 0.7rem 1.5rem;
   }
 }
@@ -344,41 +331,89 @@
   background-color: #f9f9f9;
 }
 
-.fc-daygrid-day.full {
+.fc-daygrid-day.particulier-full {
   background-color: #ffe7e7 !important;
   cursor: not-allowed;
   pointer-events: none;
 }
 
 .fc-event {
-  pointer-events: none; /* Disable clicking on events */
+  pointer-events: none;
 }
 
-.fc-daygrid-day.booked {
-  background-color: #e7f1ff !important; /* Light blue for booked */
+.fc-daygrid-day.particulier-booked {
+  background-color: #e7f1ff !important;
 }
 
-.fc-daygrid-day.available {
-  background-color: #e7f7e9 !important; /* Light green for available */
+.fc-daygrid-day.particulier-available {
+  background-color: #e7f7e9 !important;
 }
 
-.modal-form .form-group {
+.particulier-modal-form .particulier-form-group {
   margin-bottom: 15px;
 }
 
-.modal-form label {
+.particulier-modal-form label {
   display: block;
   margin-bottom: 5px;
   font-weight: 500;
 }
 
-.leaflet-container {
+.particulier-leaflet-container {
   height: 200px;
   width: 100%;
   border-radius: 4px;
   border: 2px solid #52c41a;
 }
 
+.particulier-date-input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.particulier-suggested-collection {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+.particulier-reservation-status span {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.particulier-reservation-status .confirmed {
+  color: #068022;
+  background-color: #e6f7e9;
+}
+
+.particulier-reservation-status .pending {
+  color: #d4a017;
+  background-color: #fff4d1;
+}
+
+.particulier-reservation-status .cancelled {
+  color: #bc1223;
+  background-color: #fce8e8;
+}
+
+.particulier-reservation-status .reported {
+  color: #3f70a4;
+  background-color: #e7f1ff;
+}
+
+.particulier-reservation-status .unknown {
+  color: #555;
+  background-color: #f0f0f0;
+}
+
 .Toastify__toast {
   font-size: 14px;
+  font-family: "Inter", -apple-system, sans-serif;
 }
