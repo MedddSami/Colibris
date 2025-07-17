@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const { isPassportNumber } = require("validator");
 
 const reservationSchema = new mongoose.Schema({
   user: {
@@ -30,6 +29,10 @@ const reservationSchema = new mongoose.Schema({
   tempLocation: {
     type: String,
     default: null,
+  },
+  usedFreeCollecte: {
+    type: Boolean,
+    default: false,
   },
 });
 

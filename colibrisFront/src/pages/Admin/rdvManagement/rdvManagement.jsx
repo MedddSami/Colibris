@@ -171,6 +171,7 @@ const RdvManagement = () => {
           userLocation: res.tempLocation || res.user?.location || '',
           status: res.status || 'pending',
           isPaid: res.isPaid || false,
+          usedFreeCollecte: res.usedFreeCollecte || false,
           createdAt: res.createdAt || new Date(),
         };
       });
@@ -422,6 +423,7 @@ const RdvManagement = () => {
       time: loc.time,
       status: loc.status,
       isPaid: loc.isPaid,
+      usedFreeCollecte: loc.usedFreeCollecte,
     })));
 
     setRouteLocations(locations);
@@ -445,7 +447,7 @@ const RdvManagement = () => {
   };
 
   const generateCSV = () => {
-    const headers = ["#", "Titre", "Date et Heure", "Nom Prénom", "Email", "Téléphone", "Localisation", "Statut", "Paiement"];
+    const headers = ["#", "Titre", "Date et Heure", "Nom Prénom", "Email", "Téléphone", "Localisation", "Statut", "Paiement", "Payé avec"];
     const rows = orderedLocations.map((loc, index) => [
       index + 1,
       loc.collecteTitle || 'N/A',
@@ -456,6 +458,7 @@ const RdvManagement = () => {
       loc.userLocation || 'N/A',
       loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
       loc.isPaid ? 'Payé' : 'Non payé',
+      loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
     ].map(field => {
       const str = (field || '').toString();
       return `"${str.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
@@ -645,6 +648,7 @@ const RdvManagement = () => {
                   <th>Statut</th>
                   <th>Actions</th>
                   <th>Paiement</th>
+                  <th>Payé avec</th>
                 </tr>
               </thead>
               <tbody>
@@ -706,6 +710,11 @@ const RdvManagement = () => {
                           NP ✗
                         </button>
                       )}
+                    </td>
+                    <td>
+                      <span className={`status-badge ${reservation.usedFreeCollecte ? "free" : "money"}`}>
+                        {reservation.usedFreeCollecte ? "Gratuit" : "Argent"}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -1057,8 +1066,6 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
             lineOptions: {
               styles: [{ color: "#1890ff", weight: 4 }],
             },
-            // Configure a custom OSRM service for production
-            // serviceUrl: 'http://your-osrm-server:5000/route/v1',
             createMarker: (i, waypoint, n) => L.marker(waypoint.latLng, {
               icon: L.icon({
                 iconUrl: i === 0
@@ -1127,8 +1134,6 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
           lineOptions: {
             styles: [{ color: "#1890ff", weight: 4 }],
           },
-          // Configure a custom OSRM service for production
-          // serviceUrl: 'http://your-osrm-server:5000/route/v1',
           createMarker: (i, waypoint, n) => L.marker(waypoint.latLng, {
             icon: L.icon({
               iconUrl: i === 0

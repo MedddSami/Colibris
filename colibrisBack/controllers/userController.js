@@ -67,7 +67,7 @@ exports.getAvailableCollections = async (req, res) => {
 
 exports.bookCollection = async (req, res) => {
   const { id: collectionId } = req.params;
-  const { tempLocation } = req.body; // New field for temporary location
+  const { tempLocation, selectedTime, useFreeCollecte } = req.body; // Added useFreeCollecte
   if (!req.user) {
     return res.status(401).json({ msg: "User not authenticated" });
   }
@@ -80,14 +80,20 @@ exports.bookCollection = async (req, res) => {
       return res.status(404).json({ msg: "Collection not found" });
     }
 
+    const user = await JWTUser.findById(userId);
+    if (useFreeCollecte && (!user.freeCollectes || user.freeCollectes <= 0)) {
+      return res.status(400).json({ msg: "No free collectes available" });
+    }
+
     const isFull = collection.maxCollection <= 0;
 
     const newReservation = new Reservation({
       user: userId,
       collection: collectionId,
       status: isFull ? "pending" : "confirmed",
-      isPaid: false,
-      tempLocation: tempLocation || null, // Store temporary location
+      isPaid: useFreeCollecte ? true : false, // Mark as paid if using free collecte
+      tempLocation: tempLocation || null,
+      usedFreeCollecte: useFreeCollecte || false, // Track if free collecte was used
     });
 
     await newReservation.save();
@@ -112,23 +118,37 @@ exports.bookCollection = async (req, res) => {
       await collection.save();
     }
 
-    const user = await JWTUser.findById(userId);
+    if (useFreeCollecte) {
+      user.freeCollectes -= 1;
+      await user.save();
+    }
+
     await sendEmail(
       user.email,
       isFull ? "Demande de réservation en attente" : "Réservation confirmée",
       isFull
         ? `Votre demande de réservation pour ${collection.title} le ${moment(
             collection.date
-          ).format("DD/MM/YYYY")} à ${
-            collection.time
-          } est en attente de confirmation. Lieu temporaire: ${
+          ).format(
+            "DD/MM/YYYY"
+          )} à ${selectedTime} est en attente de confirmation. Lieu temporaire: ${
             tempLocation || "Non spécifié"
+          }. Paiement: ${
+            useFreeCollecte
+              ? "Collecte gratuite utilisée"
+              : "En attente de paiement"
           }`
         : `Votre réservation pour ${collection.title} le ${moment(
             collection.date
-          ).format("DD/MM/YYYY")} à ${
-            collection.time
-          } a été confirmée. Lieu temporaire: ${tempLocation || "Non spécifié"}`
+          ).format(
+            "DD/MM/YYYY"
+          )} à ${selectedTime} a été confirmée. Lieu temporaire: ${
+            tempLocation || "Non spécifié"
+          }. Paiement: ${
+            useFreeCollecte
+              ? "Collecte gratuite utilisée"
+              : "En attente de paiement"
+          }`
     );
 
     return res.status(201).json({
@@ -161,6 +181,7 @@ exports.getHistory = async (req, res) => {
 
 exports.reportReservation = async (req, res) => {
   const { id: reservationId, suggestedCollectionId } = req.params;
+  const { selectedTime } = req.body;
   const userId = req.user.id;
 
   try {
@@ -223,9 +244,9 @@ exports.reportReservation = async (req, res) => {
           req.user.name
         } a suggéré une nouvelle date pour la réservation: ${
           newCollection.title
-        } le ${moment(newCollection.date).format("DD/MM/YYYY")} à ${
-          newCollection.time
-        }.`
+        } le ${moment(newCollection.date).format(
+          "DD/MM/YYYY"
+        )} à ${selectedTime}.`
       );
     }
 
@@ -238,7 +259,7 @@ exports.reportReservation = async (req, res) => {
 
 exports.respondToSuggestedCollection = async (req, res) => {
   const { id: reservationId } = req.params;
-  const { decision } = req.body;
+  const { decision, selectedTime } = req.body;
   const userId = req.user.id;
 
   try {
@@ -255,7 +276,7 @@ exports.respondToSuggestedCollection = async (req, res) => {
     }
 
     if (reservation.status !== "reported") {
-      return res.status(400).json({ msg: "No suggestion to to" });
+      return res.status(400).json({ msg: "No suggestion to respond to" });
     }
 
     if (decision === "accept") {
@@ -304,7 +325,7 @@ exports.respondToSuggestedCollection = async (req, res) => {
         "Réservation confirmée",
         `Votre réservation pour ${newCollection.title} le ${moment(
           newCollection.date
-        ).format("DD/MM/YYYY")} à ${newCollection.time} a été confirmée.`
+        ).format("DD/MM/YYYY")} à ${selectedTime} a été confirmée.`
       );
     } else if (decision === "refuse") {
       reservation.status = "pending";
@@ -377,13 +398,23 @@ exports.cancelReservation = async (req, res) => {
       }
     }
 
+    if (reservation.usedFreeCollecte) {
+      const user = await JWTUser.findById(userId);
+      user.freeCollectes += 1;
+      await user.save();
+    }
+
     const user = await JWTUser.findById(userId);
     await sendEmail(
       user.email,
       "Réservation annulée",
       `Votre réservation pour ${reservation.collection.title} le ${moment(
         reservation.collection.date
-      ).format("DD/MM/YYYY")} à ${reservation.collection.time} a été annulée.`
+      ).format("DD/MM/YYYY")} à ${
+        reservation.collection.time
+      } a été annulée. Paiement: ${
+        reservation.usedFreeCollecte ? "Collecte gratuite remboursée" : "Annulé"
+      }`
     );
 
     res.status(200).json({ msg: "Reservation cancelled" });
@@ -395,7 +426,7 @@ exports.cancelReservation = async (req, res) => {
 
 exports.updateUserInfo = async (req, res) => {
   const userId = req.params.userId;
-  const authUserId = req.user.id; // Fromvair authMiddleware
+  const authUserId = req.user.id; // From authMiddleware
   const { name, email, number1, number2, location1, location2 } = req.body;
   const profileImage = req.file;
 
