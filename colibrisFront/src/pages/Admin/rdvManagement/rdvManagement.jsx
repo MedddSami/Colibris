@@ -446,9 +446,64 @@ const RdvManagement = () => {
     });
   };
 
-  const generateCSV = () => {
-    const headers = ["#", "Titre", "Date et Heure", "Nom Prénom", "Email", "Téléphone", "Localisation", "Statut", "Paiement", "Payé avec"];
-    const rows = orderedLocations.map((loc, index) => [
+  // Helper function to geocode an address using Nominatim
+  async function geocodeAddress(address) {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&addressdetails=1`,
+        {
+          headers: {
+            "User-Agent": "YourAppName/1.0 (your.email@example.com)", // Replace with your app's details
+          },
+        }
+      );
+      const data = await response.json();
+      if (data.length > 0) {
+        return { lat: data[0].lat, lng: data[0].lon };
+      }
+      console.warn(`No geocoding results for address: ${address}`);
+      return null;
+    } catch (error) {
+      console.error(`Error geocoding address ${address}:`, error);
+      return null;
+    }
+  }
+
+  // Cache for geocoded results to avoid repeated API calls
+  const geocodeCache = new Map();
+
+  const generateCSV = async () => {
+    // Geocode all locations and store results
+    const locationPromises = orderedLocations.map(async (loc) => {
+      const address = loc.userLocation || 'N/A';
+      if (geocodeCache.has(address)) {
+        return { ...loc, googleMapsUrl: geocodeCache.get(address) };
+      }
+      const coords = await geocodeAddress(address);
+      const url = coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : 'N/A';
+      geocodeCache.set(address, url);
+      return { ...loc, googleMapsUrl: url };
+    });
+
+    const locationsWithUrls = await Promise.all(locationPromises);
+
+    // Define CSV headers with the new Google Maps Link column
+    const headers = [
+      "#",
+      "Titre",
+      "Date et Heure",
+      "Nom Prénom",
+      "Email",
+      "Téléphone",
+      "Localisation",
+      "Google Maps Link", // New column
+      "Statut",
+      "Paiement",
+      "Payé avec",
+    ];
+
+    // Generate CSV rows
+    const rows = locationsWithUrls.map((loc, index) => [
       index + 1,
       loc.collecteTitle || 'N/A',
       loc.date || 'N/A',
@@ -456,6 +511,7 @@ const RdvManagement = () => {
       loc.userEmail || 'N/A',
       loc.userPhone || 'N/A',
       loc.userLocation || 'N/A',
+      loc.googleMapsUrl, // Add Google Maps URL
       loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
       loc.isPaid ? 'Payé' : 'Non payé',
       loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
@@ -464,6 +520,7 @@ const RdvManagement = () => {
       return `"${str.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
     }).join(','));
 
+    // Create CSV content
     const csvContent = `\uFEFF${[headers.join(','), ...rows].join('\n')}`;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
