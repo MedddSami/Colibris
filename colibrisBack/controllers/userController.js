@@ -49,15 +49,11 @@ exports.getAvailableCollectionsByLocation = async () => {
 
 exports.getAvailableCollections = async (req, res) => {
   try {
-    // Fetch all collections
     const collections = await exports.getAvailableCollectionsByLocation();
-
-    // Format the date for each collection
     const formattedCollections = collections.map((collection) => ({
       ...collection,
       date: moment(collection.date).format("DD/MM/YYYY"),
     }));
-
     res.json(formattedCollections);
   } catch (err) {
     console.error("Error in getAvailableCollections:", err.message);
@@ -67,7 +63,7 @@ exports.getAvailableCollections = async (req, res) => {
 
 exports.bookCollection = async (req, res) => {
   const { id: collectionId } = req.params;
-  const { tempLocation, selectedTime, useFreeCollecte } = req.body; // Added useFreeCollecte
+  const { tempLocation, selectedTime, useFreeCollecte, tempPhone } = req.body; // Added tempPhone
   if (!req.user) {
     return res.status(401).json({ msg: "User not authenticated" });
   }
@@ -85,15 +81,24 @@ exports.bookCollection = async (req, res) => {
       return res.status(400).json({ msg: "No free collectes available" });
     }
 
+    // Validate tempPhone if provided
+    if (tempPhone && !/^\d{8}$/.test(tempPhone)) {
+      return res
+        .status(400)
+        .json({ msg: "Temporary phone number must be 8 digits" });
+    }
+
     const isFull = collection.maxCollection <= 0;
 
     const newReservation = new Reservation({
       user: userId,
       collection: collectionId,
       status: isFull ? "pending" : "confirmed",
-      isPaid: useFreeCollecte ? true : false, // Mark as paid if using free collecte
+      isPaid: useFreeCollecte ? true : false,
       tempLocation: tempLocation || null,
-      usedFreeCollecte: useFreeCollecte || false, // Track if free collecte was used
+      usedFreeCollecte: useFreeCollecte || false,
+      selectedTime,
+      tempPhone: tempPhone || null, // Store tempPhone
     });
 
     await newReservation.save();
@@ -133,7 +138,7 @@ exports.bookCollection = async (req, res) => {
             "DD/MM/YYYY"
           )} à ${selectedTime} est en attente de confirmation. Lieu temporaire: ${
             tempLocation || "Non spécifié"
-          }. Paiement: ${
+          }. Téléphone temporaire: ${tempPhone || "Non spécifié"}. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
               : "En attente de paiement"
@@ -144,7 +149,7 @@ exports.bookCollection = async (req, res) => {
             "DD/MM/YYYY"
           )} à ${selectedTime} a été confirmée. Lieu temporaire: ${
             tempLocation || "Non spécifié"
-          }. Paiement: ${
+          }. Téléphone temporaire: ${tempPhone || "Non spécifié"}. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
               : "En attente de paiement"
@@ -172,7 +177,16 @@ exports.getHistory = async (req, res) => {
       populate: [{ path: "collection" }, { path: "suggestedCollection" }],
     });
 
-    res.status(200).json(history);
+    // Include tempPhone in the response
+    const formattedHistory = history.map((entry) => ({
+      ...entry._doc,
+      reservation: {
+        ...entry.reservation._doc,
+        tempPhone: entry.reservation.tempPhone || "N/A", // Add tempPhone
+      },
+    }));
+
+    res.status(200).json(formattedHistory);
   } catch (err) {
     console.error("Error retrieving history:", err);
     res.status(500).send("Server error");
@@ -426,21 +440,18 @@ exports.cancelReservation = async (req, res) => {
 
 exports.updateUserInfo = async (req, res) => {
   const userId = req.params.userId;
-  const authUserId = req.user.id; // From authMiddleware
+  const authUserId = req.user.id;
   const { name, email, number1, number2, location1, location2 } = req.body;
   const profileImage = req.file;
 
-  // Validate userId
   if (!userId || !mongoose.isValidObjectId(userId)) {
     return res.status(400).json({ msg: "Invalid or missing user ID" });
   }
 
-  // Ensure the authenticated user is updating their own profile
   if (userId !== authUserId) {
     return res.status(403).json({ msg: "Unauthorized to update this profile" });
   }
 
-  // Input validation
   if (!name || !email || !number1 || !location1) {
     return res.status(400).json({
       msg: "Veuillez renseigner tous les champs requis: nom, email, numéro 1, gouvernorat 1",
@@ -476,7 +487,6 @@ exports.updateUserInfo = async (req, res) => {
       return res.status(404).json({ msg: "Utilisateur non trouvé" });
     }
 
-    // Check for duplicate email
     if (email !== user.email) {
       const emailUser = await JWTUser.findOne({ email });
       if (emailUser) {
@@ -484,7 +494,6 @@ exports.updateUserInfo = async (req, res) => {
       }
     }
 
-    // Check for duplicate phone numbers
     const numbers = [number1];
     if (number2 && number2 !== number1) numbers.push(number2);
     const numberUser = await JWTUser.findOne({
@@ -499,9 +508,7 @@ exports.updateUserInfo = async (req, res) => {
       });
     }
 
-    // Handle profile image
     if (profileImage) {
-      // Delete old image if it exists
       if (user.profileImage) {
         const oldImagePath = path.join(__dirname, "..", user.profileImage);
         if (fs.existsSync(oldImagePath)) {
@@ -511,7 +518,6 @@ exports.updateUserInfo = async (req, res) => {
       user.profileImage = `/uploads/${profileImage.filename}`;
     }
 
-    // Update user fields
     user.name = name;
     user.email = email;
     user.number = numbers;

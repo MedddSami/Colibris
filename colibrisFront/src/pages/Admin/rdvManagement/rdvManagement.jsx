@@ -168,6 +168,7 @@ const RdvManagement = () => {
           userName: res.user?.name || res.name || res.user?.email || 'Utilisateur sans nom',
           userEmail: res.user?.email || res.email || '',
           userPhone: res.user?.number || res.number || '',
+          userTempPhone: res.tempPhone || 'N/A', // Added tempPhone
           userLocation: res.tempLocation || res.user?.location || '',
           status: res.status || 'pending',
           isPaid: res.isPaid || false,
@@ -417,6 +418,7 @@ const RdvManagement = () => {
       userName: loc.userName,
       userEmail: loc.userEmail,
       userPhone: loc.userPhone,
+      userTempPhone: loc.userTempPhone, // Added tempPhone
       location: loc.userLocation,
       collecteTitle: loc.collecteTitle,
       date: loc.date,
@@ -487,7 +489,7 @@ const RdvManagement = () => {
 
     const locationsWithUrls = await Promise.all(locationPromises);
 
-    // Define CSV headers with the new Google Maps Link column
+    // Define CSV headers with the new Google Maps Link and Temporary Phone columns
     const headers = [
       "#",
       "Titre",
@@ -495,8 +497,9 @@ const RdvManagement = () => {
       "Nom Prénom",
       "Email",
       "Téléphone",
+      "Téléphone Temporaire", // Added new column
       "Localisation",
-      "Google Maps Link", // New column
+      "Google Maps Link",
       "Statut",
       "Paiement",
       "Payé avec",
@@ -510,8 +513,9 @@ const RdvManagement = () => {
       loc.userName || 'Utilisateur sans nom',
       loc.userEmail || 'N/A',
       loc.userPhone || 'N/A',
+      loc.userTempPhone || 'N/A', // Added tempPhone
       loc.userLocation || 'N/A',
-      loc.googleMapsUrl, // Add Google Maps URL
+      loc.googleMapsUrl,
       loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
       loc.isPaid ? 'Payé' : 'Non payé',
       loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
@@ -701,6 +705,7 @@ const RdvManagement = () => {
                   <th>Nom</th>
                   <th>Email</th>
                   <th>Téléphone</th>
+                  <th>Téléphone Temporaire</th> {/* Added new column */}
                   <th>Localisation</th>
                   <th>Statut</th>
                   <th>Actions</th>
@@ -717,6 +722,7 @@ const RdvManagement = () => {
                     <td>{reservation.userName}</td>
                     <td>{reservation.userEmail}</td>
                     <td>{reservation.userPhone}</td>
+                    <td>{reservation.userTempPhone}</td> {/* Added tempPhone */}
                     <td>{reservation.userLocation}</td>
                     <td>
                       <span className={`status-badge ${reservation.status}`}>

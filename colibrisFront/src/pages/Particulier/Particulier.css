@@ -4,14 +4,14 @@
   width: 90%;
   margin: 0 auto;
   padding-top: 50px;
-  padding-bottom: 60px; /* Added to ensure space below the container */
+  padding-bottom: 60px;
   gap: 20px;
 }
 
 .particulier-reservations-container {
   width: 30%;
   background-color: #f8f9fa;
-  padding-bottom: 20px; /* Added padding to ensure content is not cropped */
+  padding-bottom: 20px;
 }
 
 .particulier-reservations-list {
@@ -19,7 +19,7 @@
   overflow-y: auto;
   padding-right: 10px;
   margin-top: 10px;
-  margin-bottom: 20px; /* Added to prevent cropping by footer */
+  margin-bottom: 20px;
 }
 
 .particulier-reservations-list::-webkit-scrollbar {
@@ -170,6 +170,8 @@
   width: 90%;
   max-width: 600px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-height: 80vh; /* Added to prevent overflow */
+  overflow-y: auto; /* Enable scrolling if content is too long */
 }
 
 .particulier-modal-content h3 {
@@ -262,7 +264,7 @@
     flex-direction: column;
     width: calc(100% - 32px);
     padding-top: 20px;
-    padding-bottom: 80px; /* Increased for mobile to ensure space */
+    padding-bottom: 80px;
     margin-left: 16px;
     margin-right: 16px;
     box-sizing: border-box;
@@ -271,12 +273,12 @@
   .particulier-reservations-container {
     width: 100%;
     margin-top: 20px;
-    padding-bottom: 30px; /* Increased padding for mobile */
+    padding-bottom: 30px;
   }
 
   .particulier-reservations-list {
     max-height: 300px;
-    margin-bottom: 30px; /* Increased for mobile */
+    margin-bottom: 30px;
   }
 
   .particulier-calendar-container {
@@ -307,6 +309,11 @@
 
   .particulier-auth-button {
     padding: 0.7rem 1.5rem;
+  }
+
+  .particulier-modal-content {
+    width: 95%;
+    max-height: 90vh; /* Adjusted for mobile */
   }
 }
 

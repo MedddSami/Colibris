@@ -36,6 +36,7 @@ const reservationSchema = new mongoose.Schema({
   },
   lat: { type: Number },
   lng: { type: Number },
+  tempPhone: { type: String, default: null },
 });
 
 module.exports = mongoose.model("Reservation", reservationSchema);

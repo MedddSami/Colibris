@@ -15,20 +15,21 @@ function Particulier() {
   const [events, setEvents] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showCombinedModal, setShowCombinedModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [showFullModal, setShowFullModal] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [availableCollectes, setAvailableCollectes] = useState([]);
-  const [selectedCollecte, setSelectedCollecte] = useState(null);
-  const [selectedTimeInterval, setSelectedTimeInterval] = useState("");
-  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false); // Added missing state
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [newReportDate, setNewReportDate] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tempLocation, setTempLocation] = useState("");
+  const [tempPhone, setTempPhone] = useState("");
   const [userProfile, setUserProfile] = useState(null);
   const [useFreeCollecte, setUseFreeCollecte] = useState(false);
+  const [availableCollectes, setAvailableCollectes] = useState([]);
+  const [selectedCollecte, setSelectedCollecte] = useState(null);
+  const [selectedTimeInterval, setSelectedTimeInterval] = useState("");
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
@@ -145,6 +146,7 @@ function Particulier() {
           entry.reservation.tempLocation ||
           userProfile?.location ||
           "Non spécifié",
+        tempPhone: entry.reservation.tempPhone || "Non spécifié",
         status: entry.reservation.status || "pending",
         isPaid: entry.reservation.isPaid || false,
         usedFreeCollecte: entry.reservation.usedFreeCollecte || false,
@@ -228,19 +230,22 @@ function Particulier() {
 
     setSelectedCollecte(collectesForDate[0]);
     setSelectedTimeInterval(collectesForDate[0].time[0] || "");
-    setShowBookingModal(true);
+    setShowCombinedModal(true);
   };
 
-  const handleBookClick = () => {
+  const handleConfirmBooking = async () => {
     if (!selectedCollecte || !selectedDate || !selectedTimeInterval) {
       toast.error("Veuillez sélectionner un intervalle horaire");
       return;
     }
-    setShowBookingModal(false);
-    setShowPaymentModal(true);
-  };
 
-  const handleConfirmPaymentChoice = async () => {
+    if (tempPhone && !/^\d{8}$/.test(tempPhone)) {
+      toast.error(
+        "Le numéro de téléphone temporaire doit comporter 8 chiffres"
+      );
+      return;
+    }
+
     const reservationLocation =
       tempLocation || userProfile?.location || "Non spécifié";
 
@@ -251,6 +256,7 @@ function Particulier() {
           tempLocation: reservationLocation,
           selectedTime: selectedTimeInterval,
           useFreeCollecte,
+          tempPhone,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -265,10 +271,11 @@ function Particulier() {
         )
       );
 
-      setShowPaymentModal(false);
+      setShowCombinedModal(false);
       setSelectedCollecte(null);
       setSelectedDate(null);
       setTempLocation("");
+      setTempPhone("");
       setSelectedTimeInterval("");
       setUseFreeCollecte(false);
       if (mapInstanceRef.current) {
@@ -288,6 +295,13 @@ function Particulier() {
       return;
     }
 
+    if (tempPhone && !/^\d{8}$/.test(tempPhone)) {
+      toast.error(
+        "Le numéro de téléphone temporaire doit comporter 8 chiffres"
+      );
+      return;
+    }
+
     const reservationLocation =
       tempLocation || userProfile?.location || "Non spécifié";
 
@@ -298,6 +312,7 @@ function Particulier() {
           tempLocation: reservationLocation,
           selectedTime: selectedTimeInterval,
           useFreeCollecte: false,
+          tempPhone,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -307,6 +322,7 @@ function Particulier() {
       setSelectedCollecte(null);
       setSelectedDate(null);
       setTempLocation("");
+      setTempPhone("");
       setSelectedTimeInterval("");
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
@@ -389,9 +405,7 @@ function Particulier() {
       setNewReportDate("");
     } catch (error) {
       console.error("Erreur lors de la suggestion de date:", error);
-      toast.error(
-        error.response?.data?.msg || "Erreur lors de la suggestion de date"
-      );
+      toast.error(error.response?.data);
     }
   };
 
@@ -410,7 +424,7 @@ function Particulier() {
 
       toast.success(response.data.msg);
       await fetchReservations();
-      setShowRescheduleModal(false);
+      setShowRescheduleModal(false); // Fixed reference
       setSelectedReservation(null);
     } catch (error) {
       console.error("Erreur lors de la réponse à la suggestion:", error);
@@ -486,6 +500,7 @@ function Particulier() {
                     {reservation.time}
                   </p>
                   <p>Lieu: {reservation.location}</p>
+                  <p>Téléphone temporaire: {reservation.tempPhone}</p>
                   <p>
                     Prix:{" "}
                     {reservation.prix ? reservation.prix.toFixed(2) : "0.00"}{" "}
@@ -544,6 +559,15 @@ function Particulier() {
                             : "0.00"}{" "}
                           TND
                         </p>
+                        <button
+                          className="particulier-reschedule-button"
+                          onClick={() => {
+                            setSelectedReservation(reservation);
+                            setShowRescheduleModal(true);
+                          }}
+                        >
+                          Répondre
+                        </button>
                       </div>
                     )}
                 </div>
@@ -566,29 +590,6 @@ function Particulier() {
                       </button>
                     </>
                   )}
-                  {reservation.status === "reported" &&
-                    reservation.suggestedCollection && (
-                      <>
-                        <button
-                          className="particulier-confirm-button"
-                          onClick={() => {
-                            setSelectedReservation(reservation);
-                            handleRespondToSuggestion("accept");
-                          }}
-                        >
-                          Accepter
-                        </button>
-                        <button
-                          className="particulier-cancel-button"
-                          onClick={() => {
-                            setSelectedReservation(reservation);
-                            handleRespondToSuggestion("refuse");
-                          }}
-                        >
-                          Refuser
-                        </button>
-                      </>
-                    )}
                 </div>
               </div>
             ))
@@ -596,22 +597,41 @@ function Particulier() {
         </div>
       </div>
 
-      {showBookingModal && selectedDate && selectedCollecte && (
+      {showCombinedModal && selectedDate && selectedCollecte && (
         <div className="particulier-modal-overlay">
           <div className="particulier-modal-content">
             <h3>Confirmer la réservation</h3>
             <p>
-              Vous êtes sur le point de réserver une collecte pour le{" "}
-              <strong>
-                {moment(selectedDate).format("dddd DD MMMM YYYY")}
-              </strong>
+              <strong>Date:</strong>{" "}
+              {moment(selectedDate).format("dddd DD MMMM YYYY")}
             </p>
             <p>
-              Prix:{" "}
+              <strong>Collecte:</strong> {selectedCollecte.title || "N/A"}
+            </p>
+            <p>
+              <strong>Prix:</strong>{" "}
               {selectedCollecte.prix
                 ? selectedCollecte.prix.toFixed(2)
                 : "0.00"}{" "}
               TND
+            </p>
+            <p>
+              <strong>Utilisateur:</strong> {userProfile?.name || "N/A"}
+            </p>
+            <p>
+              <strong>Email:</strong> {userProfile?.email || "N/A"}
+            </p>
+            <p>
+              <strong>Téléphone:</strong>{" "}
+              {userProfile?.number[0] || "Non spécifié"}
+            </p>
+            <p>
+              <strong>Lieu:</strong>{" "}
+              {tempLocation || userProfile?.location || "Non spécifié"}
+            </p>
+            <p>
+              <strong>Téléphone temporaire:</strong>{" "}
+              {tempPhone || "Non spécifié"}
             </p>
             <div className="particulier-modal-form">
               <div className="particulier-form-group">
@@ -644,6 +664,78 @@ function Particulier() {
                 </div>
               </div>
               <div className="particulier-form-group">
+                <label>
+                  Mode de paiement{" "}
+                  <span className="particulier-required">*</span>
+                </label>
+                <div className="particulier-custom-radio-group">
+                  <label className="particulier-custom-radio-label">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="money"
+                      checked={!useFreeCollecte}
+                      onChange={() => setUseFreeCollecte(false)}
+                    />
+                    Payer avec de l'argent
+                  </label>
+                  <label className="particulier-custom-radio-label">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="freeCollecte"
+                      checked={useFreeCollecte}
+                      onChange={() => setUseFreeCollecte(true)}
+                      disabled={
+                        !userProfile?.freeCollectes ||
+                        userProfile.freeCollectes <= 0
+                      }
+                    />
+                    Utiliser une collecte gratuite (
+                    {userProfile?.freeCollectes || 0} disponible
+                    {userProfile?.freeCollectes !== 1 ? "s" : ""})
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div className="particulier-modal-actions">
+              <button
+                className="particulier-cancel-button"
+                onClick={() => {
+                  setShowCombinedModal(false);
+                  setSelectedCollecte(null);
+                  setSelectedDate(null);
+                  setTempLocation("");
+                  setTempPhone("");
+                  setSelectedTimeInterval("");
+                  setUseFreeCollecte(false);
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                className="particulier-reschedule-button"
+                onClick={() => setShowEditModal(true)}
+              >
+                Modifier
+              </button>
+              <button
+                className="particulier-confirm-button"
+                onClick={handleConfirmBooking}
+              >
+                Confirmer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showEditModal && selectedDate && selectedCollecte && (
+        <div className="particulier-modal-overlay">
+          <div className="particulier-modal-content">
+            <h3>Modifier les détails</h3>
+            <div className="particulier-modal-form">
+              <div className="particulier-form-group">
                 <label>Choisir un lieu temporaire (facultatif)</label>
                 <div
                   ref={mapRef}
@@ -660,16 +752,22 @@ function Particulier() {
                   <p>Emplacement sélectionné : {tempLocation}</p>
                 )}
               </div>
+              <div className="particulier-form-group">
+                <label>Téléphone temporaire (facultatif)</label>
+                <input
+                  type="text"
+                  value={tempPhone}
+                  onChange={(e) => setTempPhone(e.target.value)}
+                  placeholder="Entrez un numéro de téléphone (8 chiffres)"
+                  className="particulier-date-input"
+                />
+              </div>
             </div>
             <div className="particulier-modal-actions">
               <button
                 className="particulier-cancel-button"
                 onClick={() => {
-                  setShowBookingModal(false);
-                  setSelectedCollecte(null);
-                  setSelectedDate(null);
-                  setTempLocation("");
-                  setSelectedTimeInterval("");
+                  setShowEditModal(false);
                   if (mapInstanceRef.current) {
                     mapInstanceRef.current.remove();
                     mapInstanceRef.current = null;
@@ -681,9 +779,9 @@ function Particulier() {
               </button>
               <button
                 className="particulier-confirm-button"
-                onClick={handleBookClick}
+                onClick={() => setShowEditModal(false)}
               >
-                Confirmer
+                Enregistrer
               </button>
             </div>
           </div>
@@ -760,6 +858,16 @@ function Particulier() {
                   <p>Emplacement sélectionné : {tempLocation}</p>
                 )}
               </div>
+              <div className="particulier-form-group">
+                <label>Téléphone temporaire (facultatif)</label>
+                <input
+                  type="text"
+                  value={tempPhone}
+                  onChange={(e) => setTempPhone(e.target.value)}
+                  placeholder="Entrez un numéro de téléphone (8 chiffres)"
+                  className="particulier-date-input"
+                />
+              </div>
             </div>
             <div className="particulier-modal-actions">
               <button
@@ -769,6 +877,7 @@ function Particulier() {
                   setSelectedCollecte(null);
                   setSelectedDate(null);
                   setTempLocation("");
+                  setTempPhone("");
                   setSelectedTimeInterval("");
                   if (mapInstanceRef.current) {
                     mapInstanceRef.current.remove();
@@ -784,81 +893,6 @@ function Particulier() {
                 onClick={handleRequestBooking}
               >
                 Envoyer une demande
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showPaymentModal && selectedDate && selectedCollecte && (
-        <div className="particulier-modal-overlay">
-          <div className="particulier-modal-content">
-            <h3>Choisir le mode de paiement</h3>
-            <p>
-              Vous êtes sur le point de réserver une collecte pour le{" "}
-              <strong>
-                {moment(selectedDate).format("dddd DD MMMM YYYY")}
-              </strong>
-            </p>
-            <p>
-              Prix:{" "}
-              {selectedCollecte.prix
-                ? selectedCollecte.prix.toFixed(2)
-                : "0.00"}{" "}
-              TND
-            </p>
-            <div className="particulier-modal-form">
-              <div className="particulier-form-group">
-                <label>
-                  Mode de paiement{" "}
-                  <span className="particulier-required">*</span>
-                </label>
-                <div className="particulier-custom-radio-group">
-                  <label className="particulier-custom-radio-label">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="money"
-                      checked={!useFreeCollecte}
-                      onChange={() => setUseFreeCollecte(false)}
-                    />
-                    Payer avec de l'argent
-                  </label>
-                  <label className="particulier-custom-radio-label">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="freeCollecte"
-                      checked={useFreeCollecte}
-                      onChange={() => setUseFreeCollecte(true)}
-                      disabled={
-                        !userProfile?.freeCollectes ||
-                        userProfile.freeCollectes <= 0
-                      }
-                    />
-                    Utiliser une collecte gratuite (
-                    {userProfile?.freeCollectes || 0} disponible
-                    {userProfile?.freeCollectes !== 1 ? "s" : ""})
-                  </label>
-                </div>
-              </div>
-            </div>
-            <div className="particulier-modal-actions">
-              <button
-                className="particulier-cancel-button"
-                onClick={() => {
-                  setShowPaymentModal(false);
-                  setUseFreeCollecte(false);
-                  setShowBookingModal(true);
-                }}
-              >
-                Retour
-              </button>
-              <button
-                className="particulier-confirm-button"
-                onClick={handleConfirmPaymentChoice}
-              >
-                Confirmer
               </button>
             </div>
           </div>
@@ -910,6 +944,45 @@ function Particulier() {
                 onClick={handleReportSubmit}
               >
                 Suggérer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRescheduleModal && selectedReservation && (
+        <div className="particulier-modal-overlay">
+          <div className="particulier-modal-content">
+            <h3>Répondre à la suggestion</h3>
+            <p>
+              Nouvelle collecte suggérée:{" "}
+              <strong>{selectedReservation.suggestedCollection.title}</strong>
+            </p>
+            <p>Date: {selectedReservation.suggestedCollection.date}</p>
+            <p>Heure: {selectedReservation.suggestedCollection.time}</p>
+            <p>
+              Prix:{" "}
+              {selectedReservation.suggestedCollection.prix
+                ? selectedReservation.suggestedCollection.prix.toFixed(2)
+                : "0.00"}{" "}
+              TND
+            </p>
+            <div className="particulier-modal-actions">
+              <button
+                className="particulier-cancel-button"
+                onClick={() => {
+                  handleRespondToSuggestion("refuse");
+                }}
+              >
+                Refuser
+              </button>
+              <button
+                className="particulier-confirm-button"
+                onClick={() => {
+                  handleRespondToSuggestion("accept");
+                }}
+              >
+                Accepter
               </button>
             </div>
           </div>
