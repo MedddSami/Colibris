@@ -1,0 +1,58 @@
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.profile-greeting h1 {
+  font-size: 2rem;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.profile-greeting h1 span {
+  color: #28a745;
+}
+
+.user-status {
+  color: #4488c5;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.profile-image-container {
+  position: relative;
+  margin: 20px 0;
+}
+
+.profile-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #28a745;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.edit-icon {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #4488c5;
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid white;
+}
+
+.edit-icon:hover {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}

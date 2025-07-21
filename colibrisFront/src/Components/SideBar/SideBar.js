@@ -1,20 +1,42 @@
-import React from "react";
-import "./SideBar.css"; // Add styles for the sidebar
+import React, { useState } from "react";
+import "./SideBar.css";
 
 function SideBar({ onSelect }) {
+  const [activeItem, setActiveItem] = useState("Profile");
+
+  const handleClick = (item) => {
+    setActiveItem(item);
+    onSelect(item);
+  };
+
+  const menuItems = [
+    { name: "Profile", icon: "fa-user" },
+    { name: "Rendez-vous", icon: "fa-calendar-alt" },
+    { name: "Achats", icon: "fa-shopping-bag" },
+  ];
+
   return (
     <div className="sidebar">
+      <div className="sidebar-header">
+        <h3>Mon Espace</h3>
+      </div>
       <ul className="sidebar-menu">
-        <li onClick={() => onSelect("Profile")}>
-          <i className="fa fa-tachometer" aria-hidden="true"></i> Profile
-        </li>
-        <li onClick={() => onSelect("Rendez-vous")}>
-          <i className="fa fa-calendar" aria-hidden="true"></i> Mes Rendez-vous
-        </li>
-        <li onClick={() => onSelect("Achats")}>
-          <i className="fa fa-history" aria-hidden="true"></i> Mes Achats
-        </li>
+        {menuItems.map((item) => (
+          <li
+            key={item.name}
+            className={activeItem === item.name ? "active" : ""}
+            onClick={() => handleClick(item.name)}
+          >
+            <i className={`fas ${item.icon}`}></i>
+            <span>{item.name}</span>
+          </li>
+        ))}
       </ul>
+      <div className="sidebar-footer">
+        <div className="user-profile">
+          <i className="fas fa-user-circle"></i>
+        </div>
+      </div>
     </div>
   );
 }

@@ -3,34 +3,103 @@
   position: fixed;
   top: 0;
   left: 0;
+  height: 100vh;
+  width: 250px;
+  background-color: white;
+  box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  padding: 25px 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  color: #28a745;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 /* Sidebar Menu */
 .sidebar-menu {
   list-style: none;
-  padding: 0;
+  padding: 20px 0;
   margin: 0;
   width: 100%;
+  flex-grow: 1;
 }
 
 .sidebar-menu li {
-  padding: 15px 20px;
+  padding: 15px 25px;
   display: flex;
   align-items: center;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s;
-}
-
-.sidebar-menu li.active,
-.sidebar-menu li:hover {
-  background-color: #2e7d32;
-  color: #ffffff;
+  transition: all 0.3s ease;
+  color: #555;
+  border-left: 3px solid transparent;
 }
 
 .sidebar-menu li i {
-  margin-right: 10px;
+  width: 25px;
+  text-align: center;
+  margin-right: 15px;
+  color: #28a745;
+  font-size: 1.1rem;
+}
+
+.sidebar-menu li span {
+  transition: transform 0.2s ease;
+}
+
+.sidebar-menu li:hover {
+  background-color: rgba(68, 136, 199, 0.1);
+  color: #28a745;
+}
+
+.sidebar-menu li:hover span {
+  transform: translateX(5px);
+}
+
+.sidebar-menu li.active {
+  background-color: rgba(40, 167, 69, 0.1);
+  border-left: 3px solid #28a745;
+  color: #28a745;
+}
+
+.sidebar-menu li.active i {
+  color: #28a745;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: center;
+}
+
+.user-profile {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(68, 136, 199, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #28a745;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-profile:hover {
+  background-color: rgba(68, 136, 199, 0.3);
+  transform: scale(1.05);
 }

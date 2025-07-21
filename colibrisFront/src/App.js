@@ -40,6 +40,7 @@ import RefillShop from "./pages/RefillShop";
 import RefillProductDetails from "./pages/RefillProductDetails/RefillProductDetails";
 import RefillCart from "./pages/RefillCart/RefillCart";
 import Packs from "./pages/Packs/Packs";
+import DashboardUtilisateur from "./pages/DashboardUser/Utilisateur";
 
 function App() {
   const navigate = useNavigate();
@@ -223,6 +224,10 @@ function App() {
         <Route path="/refill-product/:id" element={<RefillProductDetails />} />
         <Route path="/refill-cart" element={<RefillCart />} />
         <Route path="/packs" element={<Packs />} />
+        <Route
+          path="/Dashboard-Utilisateur"
+          element={<DashboardUtilisateur />}
+        />
       </Routes>
 
       {!shouldHideLayout && <Footer />}
