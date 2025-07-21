@@ -37,6 +37,24 @@ const reservationSchema = new mongoose.Schema({
   lat: { type: Number },
   lng: { type: Number },
   tempPhone: { type: String, default: null },
+  collectionType: {
+    type: String,
+    enum: ["Plastique", "Papier", "Verre", "Canettes", "Mixte", "Autre"],
+    default: null,
+  },
+  collectionTypeOther: {
+    type: String,
+    default: null,
+  },
+  estimatedVolume: {
+    type: String,
+    enum: ["Un sac (20-30L)", "Carton (30-50L)", "Plusieurs sacs", "Autre"],
+    default: null,
+  },
+  estimatedVolumeOther: {
+    type: String,
+    default: null,
+  },
 });
 
 module.exports = mongoose.model("Reservation", reservationSchema);

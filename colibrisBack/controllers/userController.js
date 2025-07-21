@@ -63,7 +63,16 @@ exports.getAvailableCollections = async (req, res) => {
 
 exports.bookCollection = async (req, res) => {
   const { id: collectionId } = req.params;
-  const { tempLocation, selectedTime, useFreeCollecte, tempPhone } = req.body; // Added tempPhone
+  const {
+    tempLocation,
+    selectedTime,
+    useFreeCollecte,
+    tempPhone,
+    collectionType,
+    collectionTypeOther,
+    estimatedVolume,
+    estimatedVolumeOther,
+  } = req.body;
   if (!req.user) {
     return res.status(401).json({ msg: "User not authenticated" });
   }
@@ -88,6 +97,48 @@ exports.bookCollection = async (req, res) => {
         .json({ msg: "Temporary phone number must be 8 digits" });
     }
 
+    // Validate collectionType
+    const validCollectionTypes = [
+      "Plastique",
+      "Papier",
+      "Verre",
+      "Canettes",
+      "Mixte",
+      "Autre",
+    ];
+    if (!collectionType || !validCollectionTypes.includes(collectionType)) {
+      return res
+        .status(400)
+        .json({ msg: "Invalid or missing collection type" });
+    }
+
+    // Validate collectionTypeOther if collectionType is "Autre"
+    if (collectionType === "Autre" && !collectionTypeOther) {
+      return res
+        .status(400)
+        .json({ msg: "Please specify collection type for 'Autre'" });
+    }
+
+    // Validate estimatedVolume
+    const validVolumes = [
+      "Un sac (20-30L)",
+      "Carton (30-50L)",
+      "Plusieurs sacs",
+      "Autre",
+    ];
+    if (!estimatedVolume || !validVolumes.includes(estimatedVolume)) {
+      return res
+        .status(400)
+        .json({ msg: "Invalid or missing estimated volume" });
+    }
+
+    // Validate estimatedVolumeOther if estimatedVolume is "Autre"
+    if (estimatedVolume === "Autre" && !estimatedVolumeOther) {
+      return res
+        .status(400)
+        .json({ msg: "Please specify estimated volume for 'Autre'" });
+    }
+
     const isFull = collection.maxCollection <= 0;
 
     const newReservation = new Reservation({
@@ -98,7 +149,13 @@ exports.bookCollection = async (req, res) => {
       tempLocation: tempLocation || null,
       usedFreeCollecte: useFreeCollecte || false,
       selectedTime,
-      tempPhone: tempPhone || null, // Store tempPhone
+      tempPhone: tempPhone || null,
+      collectionType,
+      collectionTypeOther:
+        collectionType === "Autre" ? collectionTypeOther : null,
+      estimatedVolume,
+      estimatedVolumeOther:
+        estimatedVolume === "Autre" ? estimatedVolumeOther : null,
     });
 
     await newReservation.save();
@@ -138,7 +195,15 @@ exports.bookCollection = async (req, res) => {
             "DD/MM/YYYY"
           )} à ${selectedTime} est en attente de confirmation. Lieu temporaire: ${
             tempLocation || "Non spécifié"
-          }. Téléphone temporaire: ${tempPhone || "Non spécifié"}. Paiement: ${
+          }. Téléphone temporaire: ${
+            tempPhone || "Non spécifié"
+          }. Type de collecte: ${
+            collectionType +
+            (collectionTypeOther ? `: ${collectionTypeOther}` : "")
+          }. Volume estimé: ${
+            estimatedVolume +
+            (estimatedVolumeOther ? `: ${estimatedVolumeOther}` : "")
+          }. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
               : "En attente de paiement"
@@ -149,7 +214,15 @@ exports.bookCollection = async (req, res) => {
             "DD/MM/YYYY"
           )} à ${selectedTime} a été confirmée. Lieu temporaire: ${
             tempLocation || "Non spécifié"
-          }. Téléphone temporaire: ${tempPhone || "Non spécifié"}. Paiement: ${
+          }. Téléphone temporaire: ${
+            tempPhone || "Non spécifié"
+          }. Type de collecte: ${
+            collectionType +
+            (collectionTypeOther ? `: ${collectionTypeOther}` : "")
+          }. Volume estimé: ${
+            estimatedVolume +
+            (estimatedVolumeOther ? `: ${estimatedVolumeOther}` : "")
+          }. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
               : "En attente de paiement"
@@ -177,12 +250,15 @@ exports.getHistory = async (req, res) => {
       populate: [{ path: "collection" }, { path: "suggestedCollection" }],
     });
 
-    // Include tempPhone in the response
     const formattedHistory = history.map((entry) => ({
       ...entry._doc,
       reservation: {
         ...entry.reservation._doc,
-        tempPhone: entry.reservation.tempPhone || "N/A", // Add tempPhone
+        tempPhone: entry.reservation.tempPhone || "N/A",
+        collectionType: entry.reservation.collectionType || "N/A",
+        collectionTypeOther: entry.reservation.collectionTypeOther || "",
+        estimatedVolume: entry.reservation.estimatedVolume || "N/A",
+        estimatedVolumeOther: entry.reservation.estimatedVolumeOther || "",
       },
     }));
 
@@ -260,7 +336,15 @@ exports.reportReservation = async (req, res) => {
           newCollection.title
         } le ${moment(newCollection.date).format(
           "DD/MM/YYYY"
-        )} à ${selectedTime}.`
+        )} à ${selectedTime}. Type de collecte: ${reservation.collectionType}${
+          reservation.collectionTypeOther
+            ? `: ${reservation.collectionTypeOther}`
+            : ""
+        }. Volume estimé: ${reservation.estimatedVolume}${
+          reservation.estimatedVolumeOther
+            ? `: ${reservation.estimatedVolumeOther}`
+            : ""
+        }.`
       );
     }
 
@@ -339,7 +423,19 @@ exports.respondToSuggestedCollection = async (req, res) => {
         "Réservation confirmée",
         `Votre réservation pour ${newCollection.title} le ${moment(
           newCollection.date
-        ).format("DD/MM/YYYY")} à ${selectedTime} a été confirmée.`
+        ).format(
+          "DD/MM/YYYY"
+        )} à ${selectedTime} a été confirmée. Type de collecte: ${
+          reservation.collectionType
+        }${
+          reservation.collectionTypeOther
+            ? `: ${reservation.collectionTypeOther}`
+            : ""
+        }. Volume estimé: ${reservation.estimatedVolume}${
+          reservation.estimatedVolumeOther
+            ? `: ${reservation.estimatedVolumeOther}`
+            : ""
+        }.`
       );
     } else if (decision === "refuse") {
       reservation.status = "pending";
@@ -356,7 +452,19 @@ exports.respondToSuggestedCollection = async (req, res) => {
         await sendEmail(
           admin.email,
           "Suggestion de date refusée",
-          `L'utilisateur ${req.user.name} a refusé la date suggérée pour la réservation.`
+          `L'utilisateur ${
+            req.user.name
+          } a refusé la date suggérée pour la réservation. Type de collecte: ${
+            reservation.collectionType
+          }${
+            reservation.collectionTypeOther
+              ? `: ${reservation.collectionTypeOther}`
+              : ""
+          }. Volume estimé: ${reservation.estimatedVolume}${
+            reservation.estimatedVolumeOther
+              ? `: ${reservation.estimatedVolumeOther}`
+              : ""
+          }.`
         );
       }
     } else {
@@ -426,7 +534,15 @@ exports.cancelReservation = async (req, res) => {
         reservation.collection.date
       ).format("DD/MM/YYYY")} à ${
         reservation.collection.time
-      } a été annulée. Paiement: ${
+      } a été annulée. Type de collecte: ${reservation.collectionType}${
+        reservation.collectionTypeOther
+          ? `: ${reservation.collectionTypeOther}`
+          : ""
+      }. Volume estimé: ${reservation.estimatedVolume}${
+        reservation.estimatedVolumeOther
+          ? `: ${reservation.estimatedVolumeOther}`
+          : ""
+      }. Paiement: ${
         reservation.usedFreeCollecte ? "Collecte gratuite remboursée" : "Annulé"
       }`
     );
@@ -515,7 +631,7 @@ exports.updateUserInfo = async (req, res) => {
           fs.unlinkSync(oldImagePath);
         }
       }
-      user.profileImage = `/uploads/${profileImage.filename}`;
+      user.profileImage = `/Uploads/${profileImage.filename}`;
     }
 
     user.name = name;

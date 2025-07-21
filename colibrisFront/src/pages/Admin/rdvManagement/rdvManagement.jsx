@@ -79,6 +79,10 @@ const RdvManagement = () => {
   const [sortOrder, setSortOrder] = useState("desc");
   const [editingReservation, setEditingReservation] = useState(null);
   const [newReservationDate, setNewReservationDate] = useState("");
+  const [newCollectionType, setNewCollectionType] = useState("");
+  const [newCollectionTypeOther, setNewCollectionTypeOther] = useState("");
+  const [newEstimatedVolume, setNewEstimatedVolume] = useState("");
+  const [newEstimatedVolumeOther, setNewEstimatedVolumeOther] = useState("");
   const [activeTable, setActiveTable] = useState("confirmed");
   const [confirmedDateFilter, setConfirmedDateFilter] = useState("");
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
@@ -168,12 +172,16 @@ const RdvManagement = () => {
           userName: res.user?.name || res.name || res.user?.email || 'Utilisateur sans nom',
           userEmail: res.user?.email || res.email || '',
           userPhone: res.user?.number || res.number || '',
-          userTempPhone: res.tempPhone || 'N/A', // Added tempPhone
+          userTempPhone: res.tempPhone || 'N/A',
           userLocation: res.tempLocation || res.user?.location || '',
           status: res.status || 'pending',
           isPaid: res.isPaid || false,
           usedFreeCollecte: res.usedFreeCollecte || false,
           createdAt: res.createdAt || new Date(),
+          collectionType: res.collectionType || 'N/A',
+          collectionTypeOther: res.collectionTypeOther || '',
+          estimatedVolume: res.estimatedVolume || 'N/A',
+          estimatedVolumeOther: res.estimatedVolumeOther || '',
         };
       });
 
@@ -348,6 +356,10 @@ const RdvManagement = () => {
     }
     setEditingReservation(reservation);
     setNewReservationDate(reservation.date.split(" ")[0]);
+    setNewCollectionType(reservation.collectionType || "");
+    setNewCollectionTypeOther(reservation.collectionTypeOther || "");
+    setNewEstimatedVolume(reservation.estimatedVolume || "");
+    setNewEstimatedVolumeOther(reservation.estimatedVolumeOther || "");
     setIsEditModalOpen(true);
   };
 
@@ -382,18 +394,26 @@ const RdvManagement = () => {
         {
           action: "suggest",
           suggestedCollectionId: matchingCollection._id,
+          collectionType: newCollectionType || null,
+          collectionTypeOther: newCollectionType === "Autre" ? newCollectionTypeOther : null,
+          estimatedVolume: newEstimatedVolume || null,
+          estimatedVolumeOther: newEstimatedVolume === "Autre" ? newEstimatedVolumeOther : null,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       await fetchReservations();
-      alert("Nouvelle date suggérée avec succès");
+      alert("Nouvelle date et informations suggérées avec succès");
       setIsEditModalOpen(false);
       setEditingReservation(null);
       setNewReservationDate("");
+      setNewCollectionType("");
+      setNewCollectionTypeOther("");
+      setNewEstimatedVolume("");
+      setNewEstimatedVolumeOther("");
     } catch (error) {
-      console.error("Error updating reservation date:", error);
-      alert(`Erreur lors de la suggestion de la nouvelle date: ${error.response?.data?.msg || "Erreur serveur"}`);
+      console.error("Error updating reservation:", error);
+      alert(`Erreur lors de la suggestion des modifications: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -418,7 +438,7 @@ const RdvManagement = () => {
       userName: loc.userName,
       userEmail: loc.userEmail,
       userPhone: loc.userPhone,
-      userTempPhone: loc.userTempPhone, // Added tempPhone
+      userTempPhone: loc.userTempPhone,
       location: loc.userLocation,
       collecteTitle: loc.collecteTitle,
       date: loc.date,
@@ -426,6 +446,10 @@ const RdvManagement = () => {
       status: loc.status,
       isPaid: loc.isPaid,
       usedFreeCollecte: loc.usedFreeCollecte,
+      collectionType: loc.collectionType,
+      collectionTypeOther: loc.collectionTypeOther,
+      estimatedVolume: loc.estimatedVolume,
+      estimatedVolumeOther: loc.estimatedVolumeOther,
     })));
 
     setRouteLocations(locations);
@@ -448,14 +472,13 @@ const RdvManagement = () => {
     });
   };
 
-  // Helper function to geocode an address using Nominatim
   async function geocodeAddress(address) {
     try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&addressdetails=1`,
         {
           headers: {
-            "User-Agent": "YourAppName/1.0 (your.email@example.com)", // Replace with your app's details
+            "User-Agent": "YourAppName/1.0 (your.email@example.com)",
           },
         }
       );
@@ -471,11 +494,9 @@ const RdvManagement = () => {
     }
   }
 
-  // Cache for geocoded results to avoid repeated API calls
   const geocodeCache = new Map();
 
   const generateCSV = async () => {
-    // Geocode all locations and store results
     const locationPromises = orderedLocations.map(async (loc) => {
       const address = loc.userLocation || 'N/A';
       if (geocodeCache.has(address)) {
@@ -489,7 +510,6 @@ const RdvManagement = () => {
 
     const locationsWithUrls = await Promise.all(locationPromises);
 
-    // Define CSV headers with the new Google Maps Link and Temporary Phone columns
     const headers = [
       "#",
       "Titre",
@@ -497,15 +517,16 @@ const RdvManagement = () => {
       "Nom Prénom",
       "Email",
       "Téléphone",
-      "Téléphone Temporaire", // Added new column
+      "Téléphone Temporaire",
       "Localisation",
       "Google Maps Link",
       "Statut",
       "Paiement",
       "Payé avec",
+      "Type de collecte",
+      "Volume estimé",
     ];
 
-    // Generate CSV rows
     const rows = locationsWithUrls.map((loc, index) => [
       index + 1,
       loc.collecteTitle || 'N/A',
@@ -513,24 +534,29 @@ const RdvManagement = () => {
       loc.userName || 'Utilisateur sans nom',
       loc.userEmail || 'N/A',
       loc.userPhone || 'N/A',
-      loc.userTempPhone || 'N/A', // Added tempPhone
+      loc.userTempPhone || 'N/A',
       loc.userLocation || 'N/A',
       loc.googleMapsUrl,
       loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
       loc.isPaid ? 'Payé' : 'Non payé',
       loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
+      loc.collectionType
+        ? loc.collectionType + (loc.collectionTypeOther ? `: ${loc.collectionTypeOther}` : '')
+        : 'N/A',
+      loc.estimatedVolume
+        ? loc.estimatedVolume + (loc.estimatedVolumeOther ? `: ${loc.estimatedVolumeOther}` : '')
+        : 'N/A',
     ].map(field => {
       const str = (field || '').toString();
       return `"${str.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
     }).join(','));
 
-    // Create CSV content
     const csvContent = `\uFEFF${[headers.join(','), ...rows].join('\n')}`;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `reservations_${confirmedDateFilter}.csv`;
+    link.download = `reservations_${confirmedDateFilter || 'all'}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -705,8 +731,10 @@ const RdvManagement = () => {
                   <th>Nom</th>
                   <th>Email</th>
                   <th>Téléphone</th>
-                  <th>Téléphone Temporaire</th> {/* Added new column */}
+                  <th>Téléphone Temporaire</th>
                   <th>Localisation</th>
+                  <th>Type de collecte</th>
+                  <th>Volume estimé</th>
                   <th>Statut</th>
                   <th>Actions</th>
                   <th>Paiement</th>
@@ -722,8 +750,10 @@ const RdvManagement = () => {
                     <td>{reservation.userName}</td>
                     <td>{reservation.userEmail}</td>
                     <td>{reservation.userPhone}</td>
-                    <td>{reservation.userTempPhone}</td> {/* Added tempPhone */}
+                    <td>{reservation.userTempPhone}</td>
                     <td>{reservation.userLocation}</td>
+                    <td>{reservation.collectionType}{reservation.collectionTypeOther ? `: ${reservation.collectionTypeOther}` : ''}</td>
+                    <td>{reservation.estimatedVolume}{reservation.estimatedVolumeOther ? `: ${reservation.estimatedVolumeOther}` : ''}</td>
                     <td>
                       <span className={`status-badge ${reservation.status}`}>
                         {reservation.status === "confirmed" ? "Confirmé" :
@@ -954,12 +984,73 @@ const RdvManagement = () => {
                     required
                   />
                 </div>
+
+                <div className="form-group">
+                  <label>
+                    Type de collecte <span className="required">*</span>
+                  </label>
+                  <select
+                    value={newCollectionType}
+                    onChange={(e) => setNewCollectionType(e.target.value)}
+                    required
+                  >
+                    <option value="">Sélectionner...</option>
+                    <option value="Plastique">Plastique</option>
+                    <option value="Papier">Papier</option>
+                    <option value="Verre">Verre</option>
+                    <option value="Canettes">Canettes</option>
+                    <option value="Mixte">Mixte</option>
+                    <option value="Autre">Autre</option>
+                  </select>
+                  {newCollectionType === "Autre" && (
+                    <input
+                      type="text"
+                      value={newCollectionTypeOther}
+                      onChange={(e) => setNewCollectionTypeOther(e.target.value)}
+                      placeholder="Préciser le type"
+                      className="sub-input"
+                    />
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>
+                    Volume estimé <span className="required">*</span>
+                  </label>
+                  <select
+                    value={newEstimatedVolume}
+                    onChange={(e) => setNewEstimatedVolume(e.target.value)}
+                    required
+                  >
+                    <option value="">Sélectionner...</option>
+                    <option value="Un sac (20-30L)">Un sac (20-30L)</option>
+                    <option value="Carton (30-50L)">Carton (30-50L)</option>
+                    <option value="Plusieurs sacs">Plusieurs sacs</option>
+                    <option value="Autre">Autre</option>
+                  </select>
+                  {newEstimatedVolume === "Autre" && (
+                    <input
+                      type="text"
+                      value={newEstimatedVolumeOther}
+                      onChange={(e) => setNewEstimatedVolumeOther(e.target.value)}
+                      placeholder="Préciser le volume"
+                      className="sub-input"
+                    />
+                  )}
+                </div>
               </div>
 
               <div className="modal-actions">
                 <button
                   className="cancel-btn"
-                  onClick={() => setIsEditModalOpen(false)}
+                  onClick={() => {
+                    setIsEditModalOpen(false);
+                    setNewReservationDate("");
+                    setNewCollectionType("");
+                    setNewCollectionTypeOther("");
+                    setNewEstimatedVolume("");
+                    setNewEstimatedVolumeOther("");
+                  }}
                 >
                   Annuler
                 </button>

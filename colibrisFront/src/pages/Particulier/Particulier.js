@@ -19,12 +19,16 @@ function Particulier() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showFullModal, setShowFullModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
-  const [showRescheduleModal, setShowRescheduleModal] = useState(false); // Added missing state
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [newReportDate, setNewReportDate] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tempLocation, setTempLocation] = useState("");
   const [tempPhone, setTempPhone] = useState("");
+  const [collectionType, setCollectionType] = useState("");
+  const [collectionTypeOther, setCollectionTypeOther] = useState("");
+  const [estimatedVolume, setEstimatedVolume] = useState("");
+  const [estimatedVolumeOther, setEstimatedVolumeOther] = useState("");
   const [userProfile, setUserProfile] = useState(null);
   const [useFreeCollecte, setUseFreeCollecte] = useState(false);
   const [availableCollectes, setAvailableCollectes] = useState([]);
@@ -152,6 +156,10 @@ function Particulier() {
         usedFreeCollecte: entry.reservation.usedFreeCollecte || false,
         tempLocation: entry.reservation.tempLocation || null,
         prix: entry.reservation.collection?.prix || 0,
+        collectionType: entry.reservation.collectionType || "N/A",
+        collectionTypeOther: entry.reservation.collectionTypeOther || "",
+        estimatedVolume: entry.reservation.estimatedVolume || "N/A",
+        estimatedVolumeOther: entry.reservation.estimatedVolumeOther || "",
         suggestedCollection: entry.reservation.suggestedCollection
           ? {
               id: entry.reservation.suggestedCollection._id,
@@ -234,8 +242,14 @@ function Particulier() {
   };
 
   const handleConfirmBooking = async () => {
-    if (!selectedCollecte || !selectedDate || !selectedTimeInterval) {
-      toast.error("Veuillez sélectionner un intervalle horaire");
+    if (
+      !selectedCollecte ||
+      !selectedDate ||
+      !selectedTimeInterval ||
+      !collectionType ||
+      !estimatedVolume
+    ) {
+      toast.error("Veuillez remplir tous les champs obligatoires");
       return;
     }
 
@@ -243,6 +257,16 @@ function Particulier() {
       toast.error(
         "Le numéro de téléphone temporaire doit comporter 8 chiffres"
       );
+      return;
+    }
+
+    if (collectionType === "Autre" && !collectionTypeOther) {
+      toast.error("Veuillez préciser le type de collecte pour 'Autre'");
+      return;
+    }
+
+    if (estimatedVolume === "Autre" && !estimatedVolumeOther) {
+      toast.error("Veuillez préciser le volume estimé pour 'Autre'");
       return;
     }
 
@@ -257,6 +281,12 @@ function Particulier() {
           selectedTime: selectedTimeInterval,
           useFreeCollecte,
           tempPhone,
+          collectionType,
+          collectionTypeOther:
+            collectionType === "Autre" ? collectionTypeOther : null,
+          estimatedVolume,
+          estimatedVolumeOther:
+            estimatedVolume === "Autre" ? estimatedVolumeOther : null,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -276,6 +306,10 @@ function Particulier() {
       setSelectedDate(null);
       setTempLocation("");
       setTempPhone("");
+      setCollectionType("");
+      setCollectionTypeOther("");
+      setEstimatedVolume("");
+      setEstimatedVolumeOther("");
       setSelectedTimeInterval("");
       setUseFreeCollecte(false);
       if (mapInstanceRef.current) {
@@ -290,8 +324,14 @@ function Particulier() {
   };
 
   const handleRequestBooking = async () => {
-    if (!selectedCollecte || !selectedDate || !selectedTimeInterval) {
-      toast.error("Veuillez sélectionner un intervalle horaire");
+    if (
+      !selectedCollecte ||
+      !selectedDate ||
+      !selectedTimeInterval ||
+      !collectionType ||
+      !estimatedVolume
+    ) {
+      toast.error("Veuillez remplir tous les champs obligatoires");
       return;
     }
 
@@ -299,6 +339,16 @@ function Particulier() {
       toast.error(
         "Le numéro de téléphone temporaire doit comporter 8 chiffres"
       );
+      return;
+    }
+
+    if (collectionType === "Autre" && !collectionTypeOther) {
+      toast.error("Veuillez préciser le type de collecte pour 'Autre'");
+      return;
+    }
+
+    if (estimatedVolume === "Autre" && !estimatedVolumeOther) {
+      toast.error("Veuillez préciser le volume estimé pour 'Autre'");
       return;
     }
 
@@ -313,6 +363,12 @@ function Particulier() {
           selectedTime: selectedTimeInterval,
           useFreeCollecte: false,
           tempPhone,
+          collectionType,
+          collectionTypeOther:
+            collectionType === "Autre" ? collectionTypeOther : null,
+          estimatedVolume,
+          estimatedVolumeOther:
+            estimatedVolume === "Autre" ? estimatedVolumeOther : null,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -323,6 +379,10 @@ function Particulier() {
       setSelectedDate(null);
       setTempLocation("");
       setTempPhone("");
+      setCollectionType("");
+      setCollectionTypeOther("");
+      setEstimatedVolume("");
+      setEstimatedVolumeOther("");
       setSelectedTimeInterval("");
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
@@ -424,7 +484,7 @@ function Particulier() {
 
       toast.success(response.data.msg);
       await fetchReservations();
-      setShowRescheduleModal(false); // Fixed reference
+      setShowRescheduleModal(false);
       setSelectedReservation(null);
     } catch (error) {
       console.error("Erreur lors de la réponse à la suggestion:", error);
@@ -501,6 +561,18 @@ function Particulier() {
                   </p>
                   <p>Lieu: {reservation.location}</p>
                   <p>Téléphone temporaire: {reservation.tempPhone}</p>
+                  <p>
+                    Type de collecte: {reservation.collectionType}
+                    {reservation.collectionTypeOther
+                      ? `: ${reservation.collectionTypeOther}`
+                      : ""}
+                  </p>
+                  <p>
+                    Volume estimé: {reservation.estimatedVolume}
+                    {reservation.estimatedVolumeOther
+                      ? `: ${reservation.estimatedVolumeOther}`
+                      : ""}
+                  </p>
                   <p>
                     Prix:{" "}
                     {reservation.prix ? reservation.prix.toFixed(2) : "0.00"}{" "}
@@ -665,6 +737,61 @@ function Particulier() {
               </div>
               <div className="particulier-form-group">
                 <label>
+                  Type de collecte{" "}
+                  <span className="particulier-required">*</span>
+                </label>
+                <select
+                  className="particulier-select"
+                  value={collectionType}
+                  onChange={(e) => setCollectionType(e.target.value)}
+                  required
+                >
+                  <option value="">Sélectionner...</option>
+                  <option value="Plastique">Plastique</option>
+                  <option value="Papier">Papier</option>
+                  <option value="Verre">Verre</option>
+                  <option value="Canettes">Canettes</option>
+                  <option value="Mixte">Mixte</option>
+                  <option value="Autre">Autre</option>
+                </select>
+                {collectionType === "Autre" && (
+                  <input
+                    type="text"
+                    value={collectionTypeOther}
+                    onChange={(e) => setCollectionTypeOther(e.target.value)}
+                    placeholder="Préciser le type"
+                    className="particulier-sub-input"
+                  />
+                )}
+              </div>
+              <div className="particulier-form-group">
+                <label>
+                  Volume estimé <span className="particulier-required">*</span>
+                </label>
+                <select
+                  className="particulier-select"
+                  value={estimatedVolume}
+                  onChange={(e) => setEstimatedVolume(e.target.value)}
+                  required
+                >
+                  <option value="">Sélectionner...</option>
+                  <option value="Un sac (20-30L)">Un sac (20-30L)</option>
+                  <option value="Carton (30-50L)">Carton (30-50L)</option>
+                  <option value="Plusieurs sacs">Plusieurs sacs</option>
+                  <option value="Autre">Autre</option>
+                </select>
+                {estimatedVolume === "Autre" && (
+                  <input
+                    type="text"
+                    value={estimatedVolumeOther}
+                    onChange={(e) => setEstimatedVolumeOther(e.target.value)}
+                    placeholder="Préciser le volume"
+                    className="particulier-sub-input"
+                  />
+                )}
+              </div>
+              <div className="particulier-form-group">
+                <label>
                   Mode de paiement{" "}
                   <span className="particulier-required">*</span>
                 </label>
@@ -707,6 +834,10 @@ function Particulier() {
                   setSelectedDate(null);
                   setTempLocation("");
                   setTempPhone("");
+                  setCollectionType("");
+                  setCollectionTypeOther("");
+                  setEstimatedVolume("");
+                  setEstimatedVolumeOther("");
                   setSelectedTimeInterval("");
                   setUseFreeCollecte(false);
                 }}
@@ -842,6 +973,61 @@ function Particulier() {
                 </div>
               </div>
               <div className="particulier-form-group">
+                <label>
+                  Type de collecte{" "}
+                  <span className="particulier-required">*</span>
+                </label>
+                <select
+                  className="particulier-select"
+                  value={collectionType}
+                  onChange={(e) => setCollectionType(e.target.value)}
+                  required
+                >
+                  <option value="">Sélectionner...</option>
+                  <option value="Plastique">Plastique</option>
+                  <option value="Papier">Papier</option>
+                  <option value="Verre">Verre</option>
+                  <option value="Canettes">Canettes</option>
+                  <option value="Mixte">Mixte</option>
+                  <option value="Autre">Autre</option>
+                </select>
+                {collectionType === "Autre" && (
+                  <input
+                    type="text"
+                    value={collectionTypeOther}
+                    onChange={(e) => setCollectionTypeOther(e.target.value)}
+                    placeholder="Préciser le type"
+                    className="particulier-sub-input"
+                  />
+                )}
+              </div>
+              <div className="particulier-form-group">
+                <label>
+                  Volume estimé <span className="particulier-required">*</span>
+                </label>
+                <select
+                  className="particulier-select"
+                  value={estimatedVolume}
+                  onChange={(e) => setEstimatedVolume(e.target.value)}
+                  required
+                >
+                  <option value="">Sélectionner...</option>
+                  <option value="Un sac (20-30L)">Un sac (20-30L)</option>
+                  <option value="Carton (30-50L)">Carton (30-50L)</option>
+                  <option value="Plusieurs sacs">Plusieurs sacs</option>
+                  <option value="Autre">Autre</option>
+                </select>
+                {estimatedVolume === "Autre" && (
+                  <input
+                    type="text"
+                    value={estimatedVolumeOther}
+                    onChange={(e) => setEstimatedVolumeOther(e.target.value)}
+                    placeholder="Préciser le volume"
+                    className="particulier-sub-input"
+                  />
+                )}
+              </div>
+              <div className="particulier-form-group">
                 <label>Choisir un lieu temporaire (facultatif)</label>
                 <div
                   ref={mapRef}
@@ -878,6 +1064,10 @@ function Particulier() {
                   setSelectedDate(null);
                   setTempLocation("");
                   setTempPhone("");
+                  setCollectionType("");
+                  setCollectionTypeOther("");
+                  setEstimatedVolume("");
+                  setEstimatedVolumeOther("");
                   setSelectedTimeInterval("");
                   if (mapInstanceRef.current) {
                     mapInstanceRef.current.remove();

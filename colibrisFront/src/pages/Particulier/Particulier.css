@@ -170,8 +170,8 @@
   width: 90%;
   max-width: 600px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  max-height: 80vh; /* Added to prevent overflow */
-  overflow-y: auto; /* Enable scrolling if content is too long */
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .particulier-modal-content h3 {
@@ -235,7 +235,7 @@
 }
 
 .particulier-login-button {
-  background: linear-gradient(135deg, #2e8b3a 0%, #39a848 100%);
+  background: linear-gradient(135deg, #2e8b3a, #39a848);
   color: white;
   box-shadow: 0 4px 12px rgba(68, 136, 199, 0.25);
 }
@@ -257,6 +257,48 @@
 .particulier-signup-button:hover {
   color: #39a848;
   text-decoration: none;
+}
+
+.particulier-select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: "Inter", -apple-system, sans-serif;
+  background-color: #fff;
+  color: #2c3e50;
+  appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path fill="%232c3e50" d="M2 4l4 4 4-4H2z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px;
+  transition: border-color 0.3s ease;
+}
+
+.particulier-select:focus {
+  outline: none;
+  border-color: #39a848;
+  box-shadow: 0 0 4px rgba(57, 168, 72, 0.3);
+}
+
+.particulier-sub-input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: "Inter", -apple-system, sans-serif;
+  color: #2c3e50;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.particulier-sub-input:focus {
+  outline: none;
+  border-color: #39a848;
+  box-shadow: 0 0 4px rgba(57, 168, 72, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -313,7 +355,13 @@
 
   .particulier-modal-content {
     width: 95%;
-    max-height: 90vh; /* Adjusted for mobile */
+    max-height: 90vh;
+  }
+
+  .particulier-select,
+  .particulier-sub-input {
+    font-size: 13px;
+    padding: 7px;
   }
 }
 
