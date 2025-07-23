@@ -5,9 +5,11 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 router.post("/create", authMiddleware, orderController.createOrder);
 router.get("/admin", authMiddleware, orderController.getAllOrders);
-router.patch("/confirm/:id", authMiddleware, orderController.confirmOrder);
-router.get("/points", authMiddleware, orderController.getUserPoints);
 router.get("/admin/refill", authMiddleware, orderController.getRefillOrders);
 router.get("/admin/shop", authMiddleware, orderController.getShopOrders);
+router.get("/user/refill", authMiddleware, orderController.getUserRefillOrders);
+router.get("/user/shop", authMiddleware, orderController.getUserShopOrders);
+router.patch("/confirm/:id", authMiddleware, orderController.confirmOrder);
+router.get("/points", authMiddleware, orderController.getUserPoints);
 
 module.exports = router;

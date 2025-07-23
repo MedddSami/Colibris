@@ -56,3 +56,14 @@
   transform: scale(1.1);
   transition: transform 0.2s ease;
 }
+
+.profile-badge {
+  margin-top: 10px; /* Moved slightly down */
+  padding: 5px 15px;
+  background-color: #e6f4ea; /* Light green background */
+  color: #28a745; /* Green text */
+  border: 2px solid #28a745; /* Green border */
+  border-radius: 12px; /* Rounded corners */
+  font-size: 0.9rem;
+  font-weight: 500;
+}

@@ -1,32 +1,220 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import './UserInfo.css';
+import DeleteConfirmation from './DeleteConfirmation';
 
 const UserInfo = ({ user, setUser }) => {
     const [isEditing, setIsEditing] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [showMap, setShowMap] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const mapContainerRef = useRef(null);
+    const mapRef = useRef(null);
+    const markerRef = useRef(null);
     const [formData, setFormData] = useState({
-        name: user.name,
-        email: "foulen.fou@example.com",
-        phone: "06 12 34 56 78",
-        address: "123 Rue de la République, Paris"
+        name: user.name || '',
+        email: user.email || '',
+        number1: user.number?.[0] || '',
+        number2: user.number?.[1] || '',
+        location: user.location || '',
+        points: user.points || 0,
+        co2Saved: user.CO2Saved || 0,
+        profileImage: null,
     });
+    const [selectedFileName, setSelectedFileName] = useState('');
+
+    // Fetch user data on component mount
+    useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                setIsLoading(true);
+                const response = await fetch('http://localhost:5001/user', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    },
+                });
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(`Failed to fetch user data: ${text}`);
+                }
+                const data = await response.json();
+                setFormData({
+                    name: data.name,
+                    email: data.email,
+                    number1: data.number[0] || '',
+                    number2: data.number[1] || '',
+                    location: data.location || '',
+                    points: data.points || 0,
+                    co2Saved: data.CO2Saved || 0,
+                    profileImage: null,
+                });
+                setUser({ ...data, profileImage: data.profileImage || '' });
+                setIsLoading(false);
+            } catch (err) {
+                console.error('Fetch error:', err);
+                setError(err.message);
+                setIsLoading(false);
+            }
+        };
+        fetchUserData();
+    }, [setUser]);
+
+    // Initialize map when showMap is true
+    useEffect(() => {
+        if (showMap && mapContainerRef.current && !mapRef.current) {
+            mapRef.current = L.map(mapContainerRef.current, {
+                center: [36.866667, 10.166667], // Center on Tunis, Tunisia
+                zoom: 8,
+                layers: [
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                    }),
+                ],
+            });
+
+            // Set Leaflet icon paths
+            delete L.Icon.Default.prototype._getIconUrl;
+            L.Icon.Default.mergeOptions({
+                iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
+                iconUrl: require('leaflet/dist/images/marker-icon.png'),
+                shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
+            });
+
+            mapRef.current.on('click', async (e) => {
+                const { lat, lng } = e.latlng;
+                if (markerRef.current) {
+                    markerRef.current.setLatLng([lat, lng]);
+                } else {
+                    markerRef.current = L.marker([lat, lng]).addTo(mapRef.current);
+                }
+
+                try {
+                    const response = await fetch(
+                        `http://localhost:5001/reg-auth/reverse-geocode?lat=${lat}&lng=${lng}`,
+                        {
+                            headers: {
+                                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                            },
+                        }
+                    );
+                    if (!response.ok) {
+                        const text = await response.text();
+                        throw new Error(`Failed to fetch location: ${text}`);
+                    }
+                    const data = await response.json();
+                    const location = data.location || `${lat}, ${lng}`;
+                    setFormData((prev) => ({ ...prev, location }));
+                    setError(null);
+                } catch (error) {
+                    console.error('Error reverse geocoding:', error);
+                    setError('Erreur lors de la récupération de la localisation. Veuillez réessayer.');
+                }
+            });
+
+            setTimeout(() => {
+                if (mapRef.current) {
+                    mapRef.current.invalidateSize();
+                }
+            }, 0);
+        }
+
+        return () => {
+            if (mapRef.current) {
+                mapRef.current.remove();
+                mapRef.current = null;
+                markerRef.current = null;
+            }
+        };
+    }, [showMap]);
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value, files } = e.target;
+        if (name === 'profileImage') {
+            if (files[0]) {
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(files[0].type)) {
+                    setError('Images uniquement (jpeg, jpg, png, gif)');
+                    return;
+                }
+                if (files[0].size > 5 * 1024 * 1024) {
+                    setError('L\'image doit être inférieure à 5 Mo');
+                    return;
+                }
+                setFormData((prev) => ({ ...prev, profileImage: files[0] }));
+                setSelectedFileName(files[0].name);
+            }
+        } else {
+            setFormData((prev) => ({ ...prev, [name]: value }));
+        }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setUser({ ...user, name: formData.name });
-        setIsEditing(false);
+        try {
+            const data = new FormData();
+            data.append('name', formData.name);
+            data.append('email', formData.email);
+            data.append('number1', formData.number1);
+            if (formData.number2) data.append('number2', formData.number2);
+            data.append('location', formData.location);
+            if (formData.profileImage) data.append('profileImage', formData.profileImage);
+
+            const response = await fetch(`http://localhost:5001/update/${user._id}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                },
+                body: data,
+            });
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(`Failed to update user: ${text}`);
+            }
+            const result = await response.json();
+            setUser({ ...user, ...result.user });
+            setIsEditing(false);
+            setSelectedFileName('');
+        } catch (err) {
+            console.error('Update error:', err);
+            setError(err.message);
+        }
     };
+
+    const handleDeleteAccount = async () => {
+        try {
+            const response = await fetch(`http://localhost:5001/delete/${user._id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                },
+            });
+            if (response.ok) {
+                localStorage.removeItem('authToken');
+                window.location.href = '/login';
+            } else {
+                const data = await response.json();
+                setError(data.msg || 'Failed to delete account');
+            }
+        } catch (err) {
+            setError('Error deleting account');
+        }
+        setIsDeleteModalOpen(false);
+    };
+
+    const toggleMap = () => {
+        setShowMap((prev) => !prev);
+    };
+
+    if (isLoading) return <div>Loading...</div>;
+    if (error) return <div className="error-message">{error}</div>;
 
     return (
         <div className="user-info">
             <h2>Mes informations</h2>
-
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
                     <div className="form-group-profile-user">
@@ -50,25 +238,66 @@ const UserInfo = ({ user, setUser }) => {
                     </div>
 
                     <div className="form-group-profile-user">
-                        <label>Téléphone</label>
+                        <label>Téléphone 1</label>
                         <input
                             type="tel"
-                            name="phone"
-                            value={formData.phone}
+                            name="number1"
+                            value={formData.number1}
                             onChange={handleChange}
                         />
                     </div>
 
                     <div className="form-group-profile-user">
-                        <label>Adresse</label>
-                        <textarea
-                            name="address"
-                            value={formData.address}
+                        <label>Téléphone 2 (optionnel)</label>
+                        <input
+                            type="tel"
+                            name="number2"
+                            value={formData.number2}
                             onChange={handleChange}
                         />
                     </div>
 
                     <div className="form-group-profile-user">
+                        <label>Localisation</label>
+                        <button
+                            type="button"
+                            onClick={toggleMap}
+                            className="map-button"
+                        >
+                            {showMap
+                                ? "Cacher la carte"
+                                : "Choisir la localisation sur la carte"}
+                        </button>
+                        {formData.location && (
+                            <p className="selected-location">
+                                Localisation sélectionnée : {formData.location}
+                            </p>
+                        )}
+                        {showMap && (
+                            <div
+                                id="map"
+                                className="map-wrapper"
+                                ref={mapContainerRef}
+                            ></div>
+                        )}
+                    </div>
+
+                    <div className="form-group-profile-user">
+                        <label>Photo de profil</label>
+                        <input
+                            type="file"
+                            name="profileImage"
+                            accept="image/*"
+                            onChange={handleChange}
+                        />
+                        {selectedFileName && (
+                            <p className="selected-location">
+                                Fichier sélectionné : {selectedFileName}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="form-group-profile-user form-user-actions">
                         <button type="button" onClick={() => setIsEditing(false)} className="cancel-btn">
                             Annuler
                         </button>
@@ -85,13 +314,30 @@ const UserInfo = ({ user, setUser }) => {
                     </div>
 
                     <div className="info-item">
-                        <span className="info-label">Téléphone:</span>
-                        <span className="info-value">{formData.phone}</span>
+                        <span className="info-label">Téléphone 1:</span>
+                        <span className="info-value">{formData.number1}</span>
+                    </div>
+
+                    {formData.number2 && (
+                        <div className="info-item">
+                            <span className="info-label">Téléphone 2:</span>
+                            <span className="info-value">{formData.number2}</span>
+                        </div>
+                    )}
+
+                    <div className="info-item">
+                        <span className="info-label">Localisation:</span>
+                        <span className="info-value">{formData.location}</span>
                     </div>
 
                     <div className="info-item">
-                        <span className="info-label">Adresse:</span>
-                        <span className="info-value">{formData.address}</span>
+                        <span className="info-label">Points:</span>
+                        <span className="info-value">{formData.points}</span>
+                    </div>
+
+                    <div className="info-item">
+                        <span className="info-label">CO2 Évité:</span>
+                        <span className="info-value">{formData.co2Saved} kg</span>
                     </div>
 
                     <button
@@ -100,8 +346,21 @@ const UserInfo = ({ user, setUser }) => {
                     >
                         ✏️ Modifier mes informations
                     </button>
+
+                    <button
+                        onClick={() => setIsDeleteModalOpen(true)}
+                        className="delete-btn"
+                    >
+                        🗑️ Supprimer mon compte
+                    </button>
                 </>
             )}
+
+            <DeleteConfirmation
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteAccount}
+            />
         </div>
     );
 };

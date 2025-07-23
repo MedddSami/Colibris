@@ -49,7 +49,7 @@ const jwtUserSchema = new mongoose.Schema({
     required: true,
     validate: {
       validator: function (v) {
-        return /^[a-zA-Z\s]+$/.test(v); // Ensure the name contains only letters and spaces
+        return /^[a-zA-Z\s]+$/.test(v);
       },
       message: (props) =>
         `${props.value} is not a valid name! Names must contain only letters and spaces.`,
@@ -61,7 +61,7 @@ const jwtUserSchema = new mongoose.Schema({
     unique: true,
     validate: {
       validator: function (v) {
-        return validator.isEmail(v); // Validate email format
+        return validator.isEmail(v);
       },
       message: (props) => `${props.value} is not a valid email!`,
     },
@@ -71,7 +71,7 @@ const jwtUserSchema = new mongoose.Schema({
     required: true,
     validate: {
       validator: function (v) {
-        return v.every((num) => /^\d{8}$/.test(num)); // Ensure each number is 8 digits
+        return v.every((num) => /^\d{8}$/.test(num));
       },
       message: "Each phone number must be 8 digits",
     },
@@ -121,6 +121,11 @@ const jwtUserSchema = new mongoose.Schema({
   CO2Saved: {
     type: Number,
     default: 0,
+  },
+  badge: {
+    type: String,
+    enum: ["Member", "Hero", "Super-Hero"],
+    default: "Member",
   },
 });
 

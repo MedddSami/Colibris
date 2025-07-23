@@ -33,6 +33,11 @@
   flex: 1;
 }
 
+.info-value.badge {
+  color: #28a745;
+  font-weight: bold;
+}
+
 .edit-btn {
   background: #28a745;
   color: white;
@@ -51,7 +56,24 @@
   background: #218838;
 }
 
-/* Form Styles */
+.delete-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+
+.delete-btn:hover {
+  background: #c82333;
+}
+
 .form-group-profile-user {
   margin-bottom: 20px;
 }
@@ -64,7 +86,7 @@
 }
 
 .form-group-profile-user input,
-.form-group-profile-user textarea {
+.form-group-profile-user select {
   width: 100%;
   padding: 10px;
   border: 1px solid #ddd;
@@ -72,9 +94,33 @@
   font-size: 1rem;
 }
 
-.form-group-profile-user textarea {
-  min-height: 100px;
-  resize: vertical;
+.map-button {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+
+.map-button:hover {
+  background: #218838;
+}
+
+.map-wrapper {
+  height: 300px;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.selected-location {
+  margin-top: 10px;
+  color: #555;
+  font-size: 0.9rem;
 }
 
 .form-user-actions {
@@ -110,4 +156,49 @@
 
 .cancel-btn:hover {
   background: #c82333;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.modal h3 {
+  color: #28a745;
+  margin-bottom: 15px;
+}
+
+.modal p {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.error-message {
+  color: #dc3545;
+  text-align: center;
+  margin-bottom: 20px;
 }

@@ -53,7 +53,7 @@ const createOrder = async (req, res) => {
           .json({ message: `Insufficient stock for ${article.nom}` });
 
       const CO2Value =
-        type === "refill" ? article.CO2_refill || 0 : article.CO2 || 0; // Use CO2_refill for refill orders
+        type === "refill" ? article.CO2_refill || 0 : article.CO2 || 0;
 
       orderItems.push({
         article: article._id,
@@ -61,17 +61,17 @@ const createOrder = async (req, res) => {
         quantity: item.quantity,
         price: item.price || article.prix,
         points: article.points || 0,
-        CO2: item.CO2 || CO2Value, // Use item.CO2 if provided, else fallback to article value
+        CO2: item.CO2 || CO2Value,
         volume: item.volume || null,
       });
 
       totalPrice += (item.price || article.prix) * item.quantity;
       totalPoints += (article.points || 0) * item.quantity;
-      totalCO2 += (item.CO2 || CO2Value) * item.quantity; // Use item.CO2 or CO2Value
+      totalCO2 += (item.CO2 || CO2Value) * item.quantity;
     }
 
     if (deliveryOption === "custom") {
-      totalPrice += 7; // Add delivery fee
+      totalPrice += 7;
     }
 
     let paymentMethod = usePoints ? "points" : "money";
@@ -90,7 +90,6 @@ const createOrder = async (req, res) => {
         .json({ message: "Points to use exceed available points" });
     }
 
-    // Adjust total price based on points used (1 point = 0.1 TND)
     const pointsValue = adjustedPointsToUse * 0.1;
     const adjustedTotalPrice = totalPrice - pointsValue;
 
@@ -166,6 +165,38 @@ const getRefillOrders = async (req, res) => {
   }
 };
 
+const getUserRefillOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({
+      user: req.user.id,
+      type: "refill",
+      status: "confirmed",
+    })
+      .populate("user", "name email")
+      .populate("items.article", "nom");
+    res.json(orders);
+  } catch (error) {
+    console.error("Error fetching user refill orders:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+const getUserShopOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({
+      user: req.user.id,
+      type: "shop",
+      status: "confirmed",
+    })
+      .populate("user", "name email")
+      .populate("items.article", "nom");
+    res.json(orders);
+  } catch (error) {
+    console.error("Error fetching user shop orders:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 const confirmOrder = async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
@@ -223,6 +254,8 @@ module.exports = {
   getAllOrders,
   getShopOrders,
   getRefillOrders,
+  getUserRefillOrders,
+  getUserShopOrders,
   confirmOrder,
   getUserPoints,
 };

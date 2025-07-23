@@ -7,6 +7,9 @@ const mongoose = require("mongoose");
 const moment = require("moment");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
+const fs = require("fs");
+const path = require("path"); // Added path module
+
 const validGovernorates = [
   "Ariana",
   "Béja",
@@ -34,12 +37,28 @@ const validGovernorates = [
   "Zaghouan",
 ];
 
+exports.getUser = async (req, res) => {
+  const userId = req.user.id;
+  try {
+    const user = await JWTUser.findById(userId).select(
+      "name email number location profileImage points CO2Saved badge status"
+    );
+    if (!user) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+    res.status(200).json(user);
+  } catch (err) {
+    console.error("Error fetching user:", err.message);
+    res.status(500).json({ msg: "Server error", error: err.message });
+  }
+};
+
 exports.getAvailableCollectionsByLocation = async () => {
   const currentDate = new Date();
   try {
     const collections = await Collection.find({
-      date: { $gte: currentDate }, // Only future collections
-    }).lean(); // Use lean for performance
+      date: { $gte: currentDate },
+    }).lean();
     return collections;
   } catch (err) {
     console.error("Error fetching collections:", err.message);
@@ -197,12 +216,10 @@ exports.bookCollection = async (req, res) => {
             tempLocation || "Non spécifié"
           }. Téléphone temporaire: ${
             tempPhone || "Non spécifié"
-          }. Type de collecte: ${
-            collectionType +
-            (collectionTypeOther ? `: ${collectionTypeOther}` : "")
-          }. Volume estimé: ${
-            estimatedVolume +
-            (estimatedVolumeOther ? `: ${estimatedVolumeOther}` : "")
+          }. Type de collecte: ${collectionType}${
+            collectionTypeOther ? `: ${collectionTypeOther}` : ""
+          }. Volume estimé: ${estimatedVolume}${
+            estimatedVolumeOther ? `: ${estimatedVolumeOther}` : ""
           }. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
@@ -216,12 +233,10 @@ exports.bookCollection = async (req, res) => {
             tempLocation || "Non spécifié"
           }. Téléphone temporaire: ${
             tempPhone || "Non spécifié"
-          }. Type de collecte: ${
-            collectionType +
-            (collectionTypeOther ? `: ${collectionTypeOther}` : "")
-          }. Volume estimé: ${
-            estimatedVolume +
-            (estimatedVolumeOther ? `: ${estimatedVolumeOther}` : "")
+          }. Type de collecte: ${collectionType}${
+            collectionTypeOther ? `: ${collectionTypeOther}` : ""
+          }. Volume estimé: ${estimatedVolume}${
+            estimatedVolumeOther ? `: ${estimatedVolumeOther}` : ""
           }. Paiement: ${
             useFreeCollecte
               ? "Collecte gratuite utilisée"
@@ -557,7 +572,7 @@ exports.cancelReservation = async (req, res) => {
 exports.updateUserInfo = async (req, res) => {
   const userId = req.params.userId;
   const authUserId = req.user.id;
-  const { name, email, number1, number2, location1, location2 } = req.body;
+  const { name, email, number1, number2, location } = req.body;
   const profileImage = req.file;
 
   if (!userId || !mongoose.isValidObjectId(userId)) {
@@ -568,9 +583,9 @@ exports.updateUserInfo = async (req, res) => {
     return res.status(403).json({ msg: "Unauthorized to update this profile" });
   }
 
-  if (!name || !email || !number1 || !location1) {
+  if (!name || !email || !number1 || !location) {
     return res.status(400).json({
-      msg: "Veuillez renseigner tous les champs requis: nom, email, numéro 1, gouvernorat 1",
+      msg: "Veuillez renseigner tous les champs requis: nom, email, numéro 1, localisation",
     });
   }
 
@@ -582,19 +597,6 @@ exports.updateUserInfo = async (req, res) => {
     return res
       .status(400)
       .json({ msg: "Chaque numéro doit comporter 8 chiffres" });
-  }
-
-  if (
-    !validGovernorates.includes(location1) ||
-    (location2 && !validGovernorates.includes(location2))
-  ) {
-    return res.status(400).json({ msg: "Gouvernorat invalide" });
-  }
-
-  if (location2 && location2 === location1) {
-    return res
-      .status(400)
-      .json({ msg: "Les gouvernorats doivent être différents" });
   }
 
   try {
@@ -628,17 +630,20 @@ exports.updateUserInfo = async (req, res) => {
       if (user.profileImage) {
         const oldImagePath = path.join(__dirname, "..", user.profileImage);
         if (fs.existsSync(oldImagePath)) {
-          fs.unlinkSync(oldImagePath);
+          try {
+            fs.unlinkSync(oldImagePath);
+          } catch (err) {
+            console.error("Error deleting old image:", err.message);
+          }
         }
       }
-      user.profileImage = `/Uploads/${profileImage.filename}`;
+      user.profileImage = `/uploads/${profileImage.filename}`;
     }
 
     user.name = name;
     user.email = email;
     user.number = numbers;
-    user.location = [location1];
-    if (location2 && location2 !== location1) user.location.push(location2);
+    user.location = location;
 
     await user.save();
     res

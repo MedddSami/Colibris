@@ -9,6 +9,7 @@ const {
   getHistory,
   respondToSuggestedCollection,
   cancelReservation,
+  getUser,
 } = require("../controllers/userController");
 const authMiddleware = require("../middleware/authMiddleware");
 const storage = multer.diskStorage({
@@ -25,6 +26,7 @@ router.post(
   authMiddleware,
   respondToSuggestedCollection
 );
+router.get("/user", authMiddleware, getUser);
 router.patch("/cancel-reservation/:id", authMiddleware, cancelReservation);
 router.put(
   "/update/:userId",
