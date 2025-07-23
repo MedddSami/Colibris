@@ -15,10 +15,10 @@
 
 .navigation-circles {
   display: flex;
-  justify-content: space-around;
-  margin: 40px 0;
-  flex-wrap: wrap;
-  gap: 20px;
+  justify-content: center; /* Center the circles */
+  margin: 40px 0; /* Vertical margin only, remove horizontal margin */
+  gap: 60px; /* Increased gap for consistent spacing */
+  flex-wrap: nowrap; /* Prevent wrapping to ensure consistent gaps */
 }
 
 .dashboard-content-view {
@@ -33,6 +33,9 @@
   .navigation-circles {
     flex-direction: column;
     align-items: center;
+    gap: 30px; /* Consistent gap for mobile */
+    margin: 40px 0;
+    flex-wrap: wrap; /* Allow wrapping on mobile */
   }
 
   .dashboard-content-view {

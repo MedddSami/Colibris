@@ -1,20 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import './AppointmentHistory.css';
-import { FaCalendarAlt, FaStar, FaRegStar, FaFilter, FaSearch } from 'react-icons/fa';
-import axios from 'axios';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import moment from 'moment';
-
+import React, { useState, useEffect } from 'react'; import './AppointmentHistory.css'; import { FaCalendarAlt, FaStar, FaRegStar, FaFilter, FaSearch } from 'react-icons/fa'; import axios from 'axios'; import { ToastContainer, toast } from 'react-toastify'; import 'react-toastify/dist/ReactToastify.css'; import moment from 'moment';
 const AppointmentHistory = () => {
-    const [pastAppointments, setPastAppointments] = useState([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [dateFilter, setDateFilter] = useState('');
-    const [ratingFilter, setRatingFilter] = useState(0);
-    const [searchTerm, setSearchTerm] = useState('');
-    const appointmentsPerPage = 4;
-    const token = localStorage.getItem('authToken');
-
+    const [pastAppointments, setPastAppointments] = useState([]); const [currentPage, setCurrentPage] = useState(1); const [dateFilter, setDateFilter] = useState(''); const [ratingFilter, setRatingFilter] = useState(0); const [searchTerm, setSearchTerm] = useState(''); const appointmentsPerPage = 4; const token = localStorage.getItem('authToken');
     useEffect(() => {
         if (token) {
             fetchReservations();
@@ -98,8 +84,8 @@ const AppointmentHistory = () => {
     const renderStars = (rating) => {
         return Array(5).fill(0).map((_, i) => (
             i < rating
-                ? <FaStar key={i} className="star filled" />
-                : <FaRegStar key={i} className="star" />
+                ? <FaStar key={i} className="history-star filled" />
+                : <FaRegStar key={i} className="history-star" />
         ));
     };
 
@@ -111,11 +97,11 @@ const AppointmentHistory = () => {
     };
 
     return (
-        <div className="appointment-history">
+        <div className="history-appointments-container">
             <h2>Historique des collectes</h2>
-            <div className="filters-section-history">
-                <div className="search-filter">
-                    <FaSearch className="search-icon" />
+            <div className="history-filters-section">
+                <div className="history-search-filter">
+                    <FaSearch className="history-search-icon" />
                     <input
                         type="text"
                         placeholder="Rechercher par titre..."
@@ -124,11 +110,11 @@ const AppointmentHistory = () => {
                             setSearchTerm(e.target.value);
                             setCurrentPage(1);
                         }}
-                        className="search-input"
+                        className="history-search-input"
                     />
                 </div>
-                <div className="filter-group-history">
-                    <FaFilter className="filter-icon" />
+                <div className="history-filter-group">
+                    <FaFilter className="history-filter-icon" />
                     <label>Mois :</label>
                     <input
                         type="month"
@@ -137,18 +123,18 @@ const AppointmentHistory = () => {
                             setDateFilter(e.target.value);
                             setCurrentPage(1);
                         }}
-                        className="filter-input-history"
+                        className="history-filter-input"
                     />
                 </div>
                 {(dateFilter || ratingFilter > 0 || searchTerm) && (
-                    <button onClick={clearFilters} className="clear-filters">
+                    <button onClick={clearFilters} className="history-clear-filters-btn">
                         Réinitialiser
                     </button>
                 )}
             </div>
 
             {currentAppointments.length === 0 ? (
-                <p className="no-appointments">
+                <p className="history-no-appointments">
                     {dateFilter || ratingFilter > 0 || searchTerm
                         ? 'Aucun résultat correspondant aux filtres'
                         : 'Aucun historique de collecte'}
@@ -177,15 +163,15 @@ const AppointmentHistory = () => {
                                         )}
                                     </p>
                                     <p className="history-status">
-                                        Statut: <span className={`status-${appointment.status.toLowerCase()}`}>
+                                        Statut: <span className={`history-status-${appointment.status.toLowerCase()}`}>
                                             {appointment.status === 'confirmed' ? 'Terminé' : appointment.status}
                                         </span>
                                     </p>
-                                    <div className="rating-container">
+                                    <div className="history-rating-container">
                                         <span>Note :</span>
-                                        <div className="stars">
+                                        <div className="history-stars">
                                             {renderStars(appointment.rating)}
-                                            <span className="rating-text">({appointment.rating}/5)</span>
+                                            <span className="history-rating-text">({appointment.rating}/5)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -193,20 +179,20 @@ const AppointmentHistory = () => {
                         ))}
                     </div>
                     {totalPages > 1 && (
-                        <div className="pagination">
+                        <div className="history-pagination">
                             <button
                                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                 disabled={currentPage === 1}
-                                className="pagination-btn"
+                                className="history-pagination-btn"
                             >
                                 Précédent
                             </button>
-                            <div className="page-numbers">
+                            <div className="history-page-numbers">
                                 {Array.from({ length: totalPages }, (_, i) => (
                                     <button
                                         key={i}
                                         onClick={() => setCurrentPage(i + 1)}
-                                        className={`page-btn ${currentPage === i + 1 ? 'active' : ''}`}
+                                        className={`history-page-btn ${currentPage === i + 1 ? 'active' : ''}`}
                                     >
                                         {i + 1}
                                     </button>
@@ -215,7 +201,7 @@ const AppointmentHistory = () => {
                             <button
                                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                                 disabled={currentPage === totalPages}
-                                className="pagination-btn"
+                                className="history-pagination-btn"
                             >
                                 Suivant
                             </button>
@@ -226,6 +212,6 @@ const AppointmentHistory = () => {
             <ToastContainer />
         </div>
     );
-};
 
+};
 export default AppointmentHistory;

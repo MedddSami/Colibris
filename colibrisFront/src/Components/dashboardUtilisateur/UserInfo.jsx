@@ -210,14 +210,14 @@ const UserInfo = ({ user, setUser }) => {
     };
 
     if (isLoading) return <div>Loading...</div>;
-    if (error) return <div className="error-message">{error}</div>;
+    if (error) return <div className="userinfo-error-message">{error}</div>;
 
     return (
-        <div className="user-info">
+        <div className="userinfo-container">
             <h2>Mes informations</h2>
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Nom complet</label>
                         <input
                             type="text"
@@ -227,7 +227,7 @@ const UserInfo = ({ user, setUser }) => {
                         />
                     </div>
 
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Email</label>
                         <input
                             type="email"
@@ -237,7 +237,7 @@ const UserInfo = ({ user, setUser }) => {
                         />
                     </div>
 
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Téléphone 1</label>
                         <input
                             type="tel"
@@ -247,7 +247,7 @@ const UserInfo = ({ user, setUser }) => {
                         />
                     </div>
 
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Téléphone 2 (optionnel)</label>
                         <input
                             type="tel"
@@ -257,32 +257,32 @@ const UserInfo = ({ user, setUser }) => {
                         />
                     </div>
 
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Localisation</label>
                         <button
                             type="button"
                             onClick={toggleMap}
-                            className="map-button"
+                            className="userinfo-map-button"
                         >
                             {showMap
                                 ? "Cacher la carte"
                                 : "Choisir la localisation sur la carte"}
                         </button>
                         {formData.location && (
-                            <p className="selected-location">
+                            <p className="userinfo-selected-location">
                                 Localisation sélectionnée : {formData.location}
                             </p>
                         )}
                         {showMap && (
                             <div
                                 id="map"
-                                className="map-wrapper"
+                                className="userinfo-map-wrapper"
                                 ref={mapContainerRef}
                             ></div>
                         )}
                     </div>
 
-                    <div className="form-group-profile-user">
+                    <div className="userinfo-form-group">
                         <label>Photo de profil</label>
                         <input
                             type="file"
@@ -291,65 +291,65 @@ const UserInfo = ({ user, setUser }) => {
                             onChange={handleChange}
                         />
                         {selectedFileName && (
-                            <p className="selected-location">
+                            <p className="userinfo-selected-location">
                                 Fichier sélectionné : {selectedFileName}
                             </p>
                         )}
                     </div>
 
-                    <div className="form-group-profile-user form-user-actions">
-                        <button type="button" onClick={() => setIsEditing(false)} className="cancel-btn">
+                    <div className="userinfo-form-actions">
+                        <button type="button" onClick={() => setIsEditing(false)} className="userinfo-cancel-btn">
                             Annuler
                         </button>
-                        <button type="submit" className="save-btn">
+                        <button type="submit" className="userinfo-save-btn">
                             Enregistrer
                         </button>
                     </div>
                 </form>
             ) : (
                 <>
-                    <div className="info-item">
-                        <span className="info-label">Email:</span>
-                        <span className="info-value">{formData.email}</span>
+                    <div className="userinfo-item">
+                        <span className="userinfo-label">Email:</span>
+                        <span className="userinfo-value">{formData.email}</span>
                     </div>
 
-                    <div className="info-item">
-                        <span className="info-label">Téléphone 1:</span>
-                        <span className="info-value">{formData.number1}</span>
+                    <div className="userinfo-item">
+                        <span className="userinfo-label">Téléphone 1:</span>
+                        <span className="userinfo-value">{formData.number1}</span>
                     </div>
 
                     {formData.number2 && (
-                        <div className="info-item">
-                            <span className="info-label">Téléphone 2:</span>
-                            <span className="info-value">{formData.number2}</span>
+                        <div className="userinfo-item">
+                            <span className="userinfo-label">Téléphone 2:</span>
+                            <span className="userinfo-value">{formData.number2}</span>
                         </div>
                     )}
 
-                    <div className="info-item">
-                        <span className="info-label">Localisation:</span>
-                        <span className="info-value">{formData.location}</span>
+                    <div className="userinfo-item">
+                        <span className="userinfo-label">Localisation:</span>
+                        <span className="userinfo-value">{formData.location}</span>
                     </div>
 
-                    <div className="info-item">
-                        <span className="info-label">Points:</span>
-                        <span className="info-value">{formData.points}</span>
+                    <div className="userinfo-item">
+                        <span className="userinfo-label">Points:</span>
+                        <span className="userinfo-value">{formData.points}</span>
                     </div>
 
-                    <div className="info-item">
-                        <span className="info-label">CO2 Évité:</span>
-                        <span className="info-value">{formData.co2Saved} kg</span>
+                    <div className="userinfo-item">
+                        <span className="userinfo-label">CO2 Évité:</span>
+                        <span className="userinfo-value">{formData.co2Saved} kg</span>
                     </div>
 
                     <button
                         onClick={() => setIsEditing(true)}
-                        className="edit-btn"
+                        className="userinfo-edit-btn"
                     >
                         ✏️ Modifier mes informations
                     </button>
 
                     <button
                         onClick={() => setIsDeleteModalOpen(true)}
-                        className="delete-btn"
+                        className="userinfo-delete-btn"
                     >
                         🗑️ Supprimer mon compte
                     </button>

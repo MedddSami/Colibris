@@ -210,9 +210,9 @@ const UpcomingAppointments = () => {
     };
 
     return (
-        <div className="appointments-container-user">
+        <div className="upcoming-appointments-container">
             <h2>Mes collectes à venir</h2>
-            <div className="filter-section-upcoming">
+            <div className="upcoming-filter-section">
                 <FaFilter className="filter-icon" />
                 <label>Filtrer par mois :</label>
                 <input
@@ -222,7 +222,7 @@ const UpcomingAppointments = () => {
                         setDateFilter(e.target.value);
                         setCurrentPage(1);
                     }}
-                    className="filter-input"
+                    className="upcoming-filter-input"
                 />
                 {dateFilter && (
                     <button
@@ -230,7 +230,7 @@ const UpcomingAppointments = () => {
                             setDateFilter('');
                             setCurrentPage(1);
                         }}
-                        className="clear-filter"
+                        className="upcoming-clear-filter-btn"
                     >
                         Tout voir
                     </button>
@@ -238,17 +238,17 @@ const UpcomingAppointments = () => {
             </div>
 
             {currentAppointments.length === 0 ? (
-                <p className="no-appointments">
+                <p className="upcoming-no-appointments">
                     {dateFilter
                         ? 'Aucun rendez-vous prévu ce mois-ci'
                         : 'Aucun rendez-vous à venir'}
                 </p>
             ) : (
                 <>
-                    <div className="appointments-list-user">
+                    <div className="upcoming-appointments-list">
                         {currentAppointments.map(appointment => (
-                            <div key={appointment.id} className="appointment-card-user">
-                                <div className="appointment-info-user">
+                            <div key={appointment.id} className="upcoming-appointment-card">
+                                <div className="upcoming-appointment-info">
                                     <h3>{appointment.title}</h3>
                                     <p className="appointment-detail">
                                         <FaCalendarAlt className="detail-icon" />
@@ -275,7 +275,7 @@ const UpcomingAppointments = () => {
                                         )}
                                     </p>
                                     <p className="appointment-status">
-                                        Statut: <span className={`status-${appointment.status.toLowerCase()}`}>
+                                        Statut: <span className={`upcoming-status-${appointment.status.toLowerCase()}`}>
                                             {appointment.status === 'confirmed' ? 'Confirmé' :
                                                 appointment.status === 'pending' ? 'En attente' :
                                                     appointment.status === 'incoming' ? 'À venir' :
@@ -290,7 +290,7 @@ const UpcomingAppointments = () => {
                                             <p>Heure: {appointment.suggestedCollection.time || 'N/A'}</p>
                                             <p>Prix: {appointment.suggestedCollection.prix ? appointment.suggestedCollection.prix.toFixed(2) : '0.00'} TND</p>
                                             <button
-                                                className="reschedule-btn"
+                                                className="upcoming-reschedule-btn"
                                                 onClick={() => {
                                                     setSelectedAppointment(appointment);
                                                     setShowRescheduleModal(true);
@@ -301,29 +301,29 @@ const UpcomingAppointments = () => {
                                         </div>
                                     )}
                                 </div>
-                                <div className="appointment-actions">
+                                <div className="upcoming-appointment-actions">
                                     <button
                                         onClick={() => handleReschedule(appointment)}
-                                        className="reschedule-btn"
+                                        className="upcoming-reschedule-btn"
                                     >
-                                        <FaPen className="action-icon" /> Reporter
+                                        Reporter
                                     </button>
                                     <button
                                         onClick={() => handleCancel(appointment.reservationId)}
-                                        className="cancel-btn-upcoming"
+                                        className="upcoming-cancel-btn"
                                     >
-                                        <FaTimes className="action-icon" /> Annuler
+                                        Annuler
                                     </button>
                                 </div>
                             </div>
                         ))}
                     </div>
                     {totalPages > 1 && (
-                        <div className="pagination">
+                        <div className="upcoming-pagination">
                             <button
                                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                 disabled={currentPage === 1}
-                                className="pagination-btn"
+                                className="upcoming-pagination-btn"
                             >
                                 Précédent
                             </button>
@@ -332,7 +332,7 @@ const UpcomingAppointments = () => {
                                     <button
                                         key={i}
                                         onClick={() => setCurrentPage(i + 1)}
-                                        className={`page-btn ${currentPage === i + 1 ? 'active' : ''}`}
+                                        className={`upcoming-page-btn ${currentPage === i + 1 ? 'active' : ''}`}
                                     >
                                         {i + 1}
                                     </button>
@@ -341,7 +341,7 @@ const UpcomingAppointments = () => {
                             <button
                                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                                 disabled={currentPage === totalPages}
-                                className="pagination-btn"
+                                className="upcoming-pagination-btn"
                             >
                                 Suivant
                             </button>
@@ -350,8 +350,8 @@ const UpcomingAppointments = () => {
                 </>
             )}
             {showRescheduleModal && selectedAppointment && (
-                <div className="modal-overlay-user">
-                    <div className="reschedule-modal">
+                <div className="upcoming-modal-overlay">
+                    <div className="upcoming-reschedule-modal">
                         <h3>{selectedAppointment.suggestedCollection ? 'Répondre à la suggestion' : 'Reporter le rendez-vous'}</h3>
                         {selectedAppointment.suggestedCollection ? (
                             <>
@@ -375,30 +375,30 @@ const UpcomingAppointments = () => {
                                         <span> ({selectedAppointment.estimatedVolumeOther})</span>
                                     )}
                                 </p>
-                                <div className="form-group-upcoming">
+                                <div className="upcoming-form-group">
                                     <label>Nouvelle date :</label>
                                     <input
                                         type="date"
                                         value={newDate}
                                         min={moment().format('YYYY-MM-DD')}
                                         onChange={(e) => setNewDate(e.target.value)}
-                                        className="date-input"
+                                        className="upcoming-date-input"
                                     />
                                 </div>
                             </>
                         )}
-                        <div className="modal-actions-profile">
+                        <div className="upcoming-modal-actions">
                             {selectedAppointment.suggestedCollection ? (
                                 <>
                                     <button
                                         onClick={() => handleRespondToSuggestion('refuse')}
-                                        className="modal-btn cancel-btn-upcoming"
+                                        className="upcoming-modal-btn upcoming-modal-cancel-btn"
                                     >
                                         Refuser
                                     </button>
                                     <button
                                         onClick={() => handleRespondToSuggestion('accept')}
-                                        className="modal-btn confirm-btn-upcoming"
+                                        className="upcoming-modal-btn upcoming-confirm-btn"
                                     >
                                         Accepter
                                     </button>
@@ -411,13 +411,13 @@ const UpcomingAppointments = () => {
                                             setSelectedAppointment(null);
                                             setNewDate('');
                                         }}
-                                        className="modal-btn cancel-btn-upcoming"
+                                        className="upcoming-modal-btn upcoming-modal-cancel-btn"
                                     >
                                         Annuler
                                     </button>
                                     <button
                                         onClick={confirmReschedule}
-                                        className="modal-btn confirm-btn-upcoming"
+                                        className="upcoming-modal-btn upcoming-confirm-btn"
                                         disabled={!newDate}
                                     >
                                         Confirmer

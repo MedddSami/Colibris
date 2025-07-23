@@ -1,30 +1,30 @@
-.appointments-container-user {
+.upcoming-appointments-container {
   background: white;
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.appointments-container-user h2 {
+.upcoming-appointments-container h2 {
   color: #28a745;
   margin-bottom: 20px;
   padding-bottom: 10px;
   border-bottom: 1px solid #eee;
 }
 
-.no-appointments {
+.upcoming-no-appointments {
   text-align: center;
   color: #666;
   font-style: italic;
   padding: 20px;
 }
 
-.appointments-list-user {
+.upcoming-appointments-list {
   display: grid;
   gap: 15px;
 }
 
-.appointment-card-user {
+.upcoming-appointment-card {
   background: #f9f9f9;
   border-radius: 8px;
   padding: 15px;
@@ -34,74 +34,80 @@
   transition: transform 0.2s ease;
 }
 
-.appointment-card-user:hover {
+.upcoming-appointment-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.appointment-info-user h3 {
+.upcoming-appointment-info h3 {
   color: #4488c5;
   margin-bottom: 10px;
 }
 
-.appointment-info-user p {
+.upcoming-appointment-info p {
   margin-bottom: 5px;
   font-size: 0.9rem;
 }
 
-.appointment-info-user p strong {
+.upcoming-appointment-info p strong {
   color: #333;
   min-width: 80px;
   display: inline-block;
 }
 
-.status-confirmé {
+.upcoming-status-confirmé {
   color: #28a745;
   font-weight: bold;
 }
 
-.status-reporté {
+.upcoming-status-reporté {
   color: #ffc107;
   font-weight: bold;
 }
 
-.appointment-actions {
+.upcoming-appointment-actions {
   display: flex;
   gap: 10px;
 }
 
-.reschedule-btn {
-  background: #4488c5;
-  color: white;
+.upcoming-appointments-container .upcoming-reschedule-btn,
+.upcoming-appointments-container .upcoming-cancel-btn {
   border: none;
   padding: 8px 15px;
   border-radius: 5px;
   cursor: pointer;
   font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
   transition: background 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 100px; /* Ensure consistent width */
+  box-sizing: border-box;
 }
 
-.reschedule-btn:hover {
+.upcoming-appointments-container .upcoming-reschedule-btn {
+  background: #4488c5;
+  color: white;
+}
+
+.upcoming-appointments-container .upcoming-reschedule-btn:hover {
   background: #3a7ab4;
 }
 
-.cancel-btn-upcoming {
+.upcoming-appointments-container .upcoming-cancel-btn {
   background: #dc3545;
   color: white;
-  border: none;
-  padding: 8px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.3s;
 }
 
-.cancel-btn-upcoming:hover {
+.upcoming-appointments-container .upcoming-cancel-btn:hover {
   background: #c82333;
 }
 
 /* Modal */
-.modal-overlay-user {
+.upcoming-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -114,7 +120,7 @@
   z-index: 1000;
 }
 
-.reschedule-modal {
+.upcoming-reschedule-modal {
   background: white;
   padding: 25px;
   border-radius: 10px;
@@ -123,116 +129,158 @@
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
 }
 
-.reschedule-modal h3 {
+.upcoming-reschedule-modal h3 {
   color: #4488c5;
   margin-bottom: 20px;
   text-align: center;
 }
 
-.reschedule-modal p {
+.upcoming-reschedule-modal p {
   margin-bottom: 10px;
 }
 
-.form-group-upcoming {
+.upcoming-form-group {
   margin: 20px 0;
 }
 
-.form-group-upcoming label {
+.upcoming-form-group label {
   display: block;
   margin-bottom: 8px;
   font-weight: bold;
 }
 
-.form-group-upcoming input {
+.upcoming-form-group input {
   width: 100%;
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 5px;
   font-size: 1rem;
+  box-sizing: border-box;
 }
 
-.modal-actions-profile {
+.upcoming-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 25px;
 }
 
-.confirm-btn-upcoming {
-  background: #28a745;
-  color: white;
+.upcoming-appointments-container .upcoming-confirm-btn,
+.upcoming-appointments-container .upcoming-modal-cancel-btn {
   border: none;
   padding: 10px 20px;
   border-radius: 5px;
   cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
   transition: background 0.3s;
+  min-width: 100px;
+  box-sizing: border-box;
 }
 
-.confirm-btn-upcoming:hover {
+.upcoming-appointments-container .upcoming-confirm-btn {
+  background: #28a745;
+  color: white;
+}
+
+.upcoming-appointments-container .upcoming-confirm-btn:hover {
   background: #218838;
 }
 
-.confirm-btn-upcoming:disabled {
+.upcoming-appointments-container .upcoming-confirm-btn:disabled {
   background: #cccccc;
   cursor: not-allowed;
 }
 
+.upcoming-appointments-container .upcoming-modal-cancel-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.upcoming-appointments-container .upcoming-modal-cancel-btn:hover {
+  background: #c82333;
+}
+
 /* Filtres */
-.filter-section-upcoming {
+.upcoming-filter-section {
   margin-bottom: 20px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.filter-section-upcoming label {
+.upcoming-filter-section label {
   font-weight: bold;
 }
 
-.filter-section-upcoming input {
+.upcoming-filter-section input {
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
 
+.upcoming-appointments-container .upcoming-clear-filter-btn {
+  background: #f5f5f5;
+  color: #333;
+  border: 1px solid #ddd;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  transition: background 0.3s;
+  min-width: 100px;
+  box-sizing: border-box;
+}
+
+.upcoming-appointments-container .upcoming-clear-filter-btn:hover {
+  background: #e0e0e0;
+}
+
 /* Pagination */
-.pagination {
+.upcoming-pagination {
   display: flex;
   justify-content: center;
   margin-top: 20px;
   gap: 5px;
 }
 
-.pagination button {
+.upcoming-pagination button {
   padding: 8px 12px;
   border: 1px solid #ddd;
   background: white;
   cursor: pointer;
   border-radius: 4px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
 }
 
-.pagination button:hover:not(:disabled) {
+.upcoming-pagination button:hover:not(:disabled) {
   background: #f5f5f5;
 }
 
-.pagination button.active {
+.upcoming-pagination button.active {
   background: #28a745;
   color: white;
   border-color: #28a745;
 }
 
-.pagination button:disabled {
+.upcoming-pagination button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
-  .appointment-card {
+  .upcoming-appointment-card {
     flex-direction: column;
     gap: 15px;
   }
 
-  .appointment-actions {
+  .upcoming-appointment-actions {
     width: 100%;
     justify-content: flex-end;
   }

@@ -1,0 +1,150 @@
+.pack-purchase-container {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  width: 100%; /* Full width container */
+}
+
+.pack-purchase-container h2 {
+  color: #28a745;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.pack-points-display {
+  margin-bottom: 20px;
+}
+
+.pack-points-display h2 {
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pack-points-display h2 span {
+  color: #4488c5;
+  font-weight: bold;
+}
+
+.pack-no-purchases {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 20px;
+}
+
+.pack-purchase-sections {
+  display: grid;
+  gap: 15px;
+}
+
+.pack-purchase-section {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 15px;
+  width: 100%; /* Full width section */
+}
+
+.pack-purchase-section h3 {
+  color: #4488c5;
+  margin-bottom: 15px;
+}
+
+.pack-purchase-list {
+  display: grid;
+  gap: 15px;
+}
+
+.pack-purchase-item {
+  background: white;
+  border-radius: 8px;
+  padding: 15px;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  width: 100%; /* Full width item */
+}
+
+.pack-purchase-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pack-purchase-date {
+  font-weight: bold;
+  color: #333;
+  min-width: 120px;
+}
+
+.pack-purchase-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left; /* Text inside details is left-aligned */
+  margin-left: auto; /* Push details container to the right */
+}
+
+.pack-purchase-name {
+  color: #4488c5;
+  font-weight: bold;
+}
+
+.pack-purchase-amount,
+.pack-purchase-points,
+.pack-purchase-collections,
+.pack-purchase-access-until {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.pack-purchase-amount::before {
+  content: "Montant: ";
+  font-weight: bold;
+}
+
+.pack-purchase-points::before {
+  content: "Points: ";
+  font-weight: bold;
+}
+
+.pack-purchase-collections::before {
+  content: "Collectes: ";
+  font-weight: bold;
+}
+
+.pack-purchase-access-until::before {
+  content: "Accès jusqu'au: ";
+  font-weight: bold;
+}
+
+.pack-error-message {
+  text-align: center;
+  color: #dc3545;
+  font-style: italic;
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  .pack-purchase-item {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .pack-purchase-date {
+    width: 100%;
+    text-align: left;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .pack-purchase-details {
+    width: 100%;
+    text-align: left; /* Maintain left alignment for mobile */
+    margin-left: 0; /* Remove right positioning for mobile */
+  }
+}

@@ -6,6 +6,8 @@
   transition: all 0.3s ease;
   position: relative;
   margin: 0 15px;
+  width: 100px; /* Fixed width to ensure consistency */
+  max-width: 100px; /* Prevent stretching from long labels */
 }
 
 .nav-circle:hover {
@@ -54,4 +56,8 @@
   color: #333;
   text-align: center;
   font-size: 0.9rem;
+  width: 100%; /* Ensure label fits within nav-circle */
+  overflow: hidden;
+  text-overflow: ellipsis; /* Handle long text gracefully */
+  white-space: nowrap; /* Prevent text wrapping */
 }

@@ -6,6 +6,7 @@ import UserInfo from "../../Components/dashboardUtilisateur/UserInfo";
 import UpcomingAppointments from "../../Components/dashboardUtilisateur/UpcomingAppointments";
 import AppointmentHistory from "../../Components/dashboardUtilisateur/AppointmentHistroy";
 import PurchaseHistory from "../../Components/dashboardUtilisateur/PurchaseHistory";
+import PackPurchaseHistory from "../../Components/dashboardUtilisateur/PackPurchaseHistory";
 
 // Nouveaux imports pour les icônes modernes
 import {
@@ -13,6 +14,7 @@ import {
   FaCalendarAlt,
   FaHistory,
   FaShoppingBag,
+  FaBox,
 } from "react-icons/fa";
 
 function Utilisateur() {
@@ -36,6 +38,8 @@ function Utilisateur() {
         return <AppointmentHistory />;
       case "purchases":
         return <PurchaseHistory user={user} />;
+      case "pack-purchases":
+        return <PackPurchaseHistory user={user} />;
       default:
         return <UserInfo user={user} setUser={setUser} />;
     }
@@ -71,6 +75,12 @@ function Utilisateur() {
           label="Achats"
           active={activeView === "purchases"}
           onClick={() => setActiveView("purchases")}
+        />
+        <NavigationCircle
+          icon={<FaBox size={24} />}
+          label="Abonnements"
+          active={activeView === "pack-purchases"}
+          onClick={() => setActiveView("pack-purchases")}
         />
       </div>
 

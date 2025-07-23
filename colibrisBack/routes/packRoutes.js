@@ -419,4 +419,23 @@ router.get("/pending-purchases", auth, isAdmin, async (req, res) => {
   }
 });
 
+// Get user's purchased packs
+router.get("/purchased-packs", auth, async (req, res) => {
+  try {
+    const user = await JWTUser.findById(req.user.id)
+      .select("purchasedPacks")
+      .populate("purchasedPacks.packId", "name price points collecteNumber");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json(user);
+  } catch (error) {
+    console.error("Error fetching purchased packs:", error.message);
+    res.status(500).json({
+      message: "Error fetching purchased packs",
+      error: error.message,
+    });
+  }
+});
+
 module.exports = router;
