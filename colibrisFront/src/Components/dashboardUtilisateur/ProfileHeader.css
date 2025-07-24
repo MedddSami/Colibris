@@ -4,6 +4,9 @@
   align-items: center;
   margin-bottom: 30px;
   text-align: center;
+  background-color: #e6f0fa; /* Light blue background */
+  padding: 20px; /* Added padding for better spacing */
+  border-radius: 10px; /* Match other components' border-radius */
 }
 
 .profile-greeting h1 {

@@ -7,15 +7,17 @@ import UpcomingAppointments from "../../Components/dashboardUtilisateur/Upcoming
 import AppointmentHistory from "../../Components/dashboardUtilisateur/AppointmentHistroy";
 import PurchaseHistory from "../../Components/dashboardUtilisateur/PurchaseHistory";
 import PackPurchaseHistory from "../../Components/dashboardUtilisateur/PackPurchaseHistory";
-
-// Nouveaux imports pour les icônes modernes
 import {
   FaUser,
   FaCalendarAlt,
   FaHistory,
   FaShoppingBag,
   FaBox,
+  FaPlusCircle,
+  FaStore,
+  FaGift,
 } from "react-icons/fa";
+import { Link } from "react-router-dom"; // Assuming React Router is used
 
 function Utilisateur() {
   const [activeView, setActiveView] = useState("profile");
@@ -48,6 +50,21 @@ function Utilisateur() {
   return (
     <div className="app-container">
       <ProfileHeader user={user} />
+
+      <div className="cta-buttons">
+        <Link to="/particulier" className="cta-btn cta-reserve">
+          <FaPlusCircle className="cta-icon" />
+          Réserver une collecte
+        </Link>
+        <Link to="/shop" className="cta-btn cta-shop">
+          <FaStore className="cta-icon" />
+          Visiter notre boutique
+        </Link>
+        <Link to="/packs" className="cta-btn cta-subscription">
+          <FaGift className="cta-icon" />
+          Acheter un abonnement
+        </Link>
+      </div>
 
       <div className="navigation-circles">
         <NavigationCircle
