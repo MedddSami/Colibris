@@ -11,6 +11,8 @@ const UpcomingAppointments = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [dateFilter, setDateFilter] = useState('');
     const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+    const [showCancelConfirmModal, setShowCancelConfirmModal] = useState(false);
+    const [showRescheduleConfirmModal, setShowRescheduleConfirmModal] = useState(false);
     const [selectedAppointment, setSelectedAppointment] = useState(null);
     const [newDate, setNewDate] = useState('');
     const appointmentsPerPage = 4;
@@ -121,6 +123,8 @@ const UpcomingAppointments = () => {
             if (currentAppointments.length === 1 && currentPage > 1) {
                 setCurrentPage(currentPage - 1);
             }
+            setShowCancelConfirmModal(false);
+            setSelectedAppointment(null);
         } catch (error) {
             console.error('Error canceling reservation:', error);
             toast.error(error.response?.data?.msg || 'Erreur lors de l\'annulation de la réservation');
@@ -171,15 +175,20 @@ const UpcomingAppointments = () => {
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
-            toast.success('Nouvelle date suggérée avec succès');
-            await fetchReservations();
             setShowRescheduleModal(false);
-            setSelectedAppointment(null);
-            setNewDate('');
+            setShowRescheduleConfirmModal(true);
         } catch (error) {
             console.error('Error rescheduling:', error);
             toast.error(error.response?.data?.msg || 'Erreur lors de la suggestion de date');
         }
+    };
+
+    const confirmRescheduleFinal = async () => {
+        toast.success('Nouvelle date suggérée avec succès');
+        await fetchReservations();
+        setShowRescheduleConfirmModal(false);
+        setSelectedAppointment(null);
+        setNewDate('');
     };
 
     const handleRespondToSuggestion = async (decision) => {
@@ -309,7 +318,10 @@ const UpcomingAppointments = () => {
                                         Reporter
                                     </button>
                                     <button
-                                        onClick={() => handleCancel(appointment.reservationId)}
+                                        onClick={() => {
+                                            setSelectedAppointment(appointment);
+                                            setShowCancelConfirmModal(true);
+                                        }}
                                         className="upcoming-cancel-btn"
                                     >
                                         Annuler
@@ -424,6 +436,44 @@ const UpcomingAppointments = () => {
                                     </button>
                                 </>
                             )}
+                        </div>
+                    </div>
+                </div>
+            )}
+            {showCancelConfirmModal && selectedAppointment && (
+                <div className="upcoming-modal-overlay">
+                    <div className="upcoming-reschedule-modal">
+                        <h3>Confirmer l'annulation</h3>
+                        <p>Êtes-vous sûr de vouloir annuler la collecte : <strong>{selectedAppointment.title}</strong> le {selectedAppointment.displayDate} ?</p>
+                        <div className="upcoming-modal-actions">
+                            <button
+                                onClick={() => setShowCancelConfirmModal(false)}
+                                className="upcoming-modal-btn upcoming-modal-cancel-btn"
+                            >
+                                Annuler
+                            </button>
+                            <button
+                                onClick={() => handleCancel(selectedAppointment.reservationId)}
+                                className="upcoming-modal-btn upcoming-confirm-btn"
+                            >
+                                Confirmer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {showRescheduleConfirmModal && selectedAppointment && (
+                <div className="upcoming-modal-overlay">
+                    <div className="upcoming-reschedule-modal">
+                        <h3>Collecte reportée</h3>
+                        <p>Votre demande de report pour la collecte <strong>{selectedAppointment.title}</strong> a été soumise avec succès.</p>
+                        <div className="upcoming-modal-actions">
+                            <button
+                                onClick={confirmRescheduleFinal}
+                                className="upcoming-modal-btn upcoming-confirm-btn"
+                            >
+                                OK
+                            </button>
                         </div>
                     </div>
                 </div>

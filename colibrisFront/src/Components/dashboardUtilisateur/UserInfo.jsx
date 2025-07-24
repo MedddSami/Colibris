@@ -3,6 +3,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './UserInfo.css';
 import DeleteConfirmation from './DeleteConfirmation';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const UserInfo = ({ user, setUser }) => {
     const [isEditing, setIsEditing] = useState(false);
@@ -10,6 +12,7 @@ const UserInfo = ({ user, setUser }) => {
     const [showMap, setShowMap] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [showUpdateConfirmModal, setShowUpdateConfirmModal] = useState(false);
     const mapContainerRef = useRef(null);
     const mapRef = useRef(null);
     const markerRef = useRef(null);
@@ -154,6 +157,10 @@ const UserInfo = ({ user, setUser }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setShowUpdateConfirmModal(true);
+    };
+
+    const confirmUpdate = async () => {
         try {
             const data = new FormData();
             data.append('name', formData.name);
@@ -177,7 +184,9 @@ const UserInfo = ({ user, setUser }) => {
             const result = await response.json();
             setUser({ ...user, ...result.user });
             setIsEditing(false);
+            setShowUpdateConfirmModal(false);
             setSelectedFileName('');
+            toast.success('Profil mis à jour avec succès !');
         } catch (err) {
             console.error('Update error:', err);
             setError(err.message);
@@ -194,13 +203,13 @@ const UserInfo = ({ user, setUser }) => {
             });
             if (response.ok) {
                 localStorage.removeItem('authToken');
-                window.location.href = '/login';
+                // Deletion confirmation is handled in DeleteConfirmation.jsx
             } else {
                 const data = await response.json();
-                setError(data.msg || 'Failed to delete account');
+                setError(data.msg || 'Échec de la suppression du compte');
             }
         } catch (err) {
-            setError('Error deleting account');
+            setError('Erreur lors de la suppression du compte');
         }
         setIsDeleteModalOpen(false);
     };
@@ -361,6 +370,31 @@ const UserInfo = ({ user, setUser }) => {
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDeleteAccount}
             />
+
+            {showUpdateConfirmModal && (
+                <div className="userinfo-modal-overlay">
+                    <div className="userinfo-modal">
+                        <h3>Confirmer les modifications</h3>
+                        <p>Êtes-vous sûr de vouloir enregistrer ces modifications ?</p>
+                        <div className="userinfo-modal-actions">
+                            <button
+                                onClick={() => setShowUpdateConfirmModal(false)}
+                                className="userinfo-cancel-btn"
+                            >
+                                Annuler
+                            </button>
+                            <button
+                                onClick={confirmUpdate}
+                                className="userinfo-save-btn"
+                            >
+                                Confirmer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <ToastContainer />
         </div>
     );
 };
