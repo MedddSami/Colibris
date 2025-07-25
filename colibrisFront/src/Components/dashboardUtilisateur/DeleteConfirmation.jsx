@@ -31,10 +31,18 @@ const DeleteConfirmation = ({ isOpen, onClose, onConfirm }) => {
                     <h3>Confirmer la suppression</h3>
                     <p>Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.</p>
                     <div className="userinfo-modal-actions">
-                        <button onClick={onClose} className="userinfo-cancel-btn">
+                        <button
+                            onClick={onClose}
+                            className="userinfo-cancel-btn"
+                            style={{ minWidth: '120px' }}
+                        >
                             Annuler
                         </button>
-                        <button onClick={handleConfirm} className="userinfo-delete-btn">
+                        <button
+                            onClick={handleConfirm}
+                            className="userinfo-save-btn"
+                            style={{ minWidth: '120px' }}
+                        >
                             Supprimer
                         </button>
                     </div>
