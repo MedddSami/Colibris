@@ -42,6 +42,7 @@ import RefillCart from "./pages/RefillCart/RefillCart";
 import Packs from "./pages/Packs/Packs";
 import DashboardUtilisateur from "./pages/DashboardUser/Utilisateur";
 import FAQ from "./pages/FAQ/FAQ";
+import Actions from "./pages/Actions/Actions";
 
 function App() {
   const navigate = useNavigate();
@@ -230,6 +231,7 @@ function App() {
           element={<DashboardUtilisateur />}
         />
         <Route path="/faq" element={<FAQ />} />
+        <Route path="/actions" element={<Actions />} />
       </Routes>
 
       {!shouldHideLayout && <Footer />}

@@ -8,7 +8,8 @@ import {
   Building2,
   Droplet,
   Package,
-  BarChart2
+  BarChart2,
+  Heart
 } from "lucide-react";
 import "./admin.css";
 import UsersList from "./userList/userList";
@@ -22,6 +23,7 @@ import PackManagement from "./PackManagement/PackManagement";
 import OrdersManagement from "./OrdersManagement/OrdersManagement";
 import RefillOrdersManagement from "./RefillOrderManagement/RefillOrdersManagement";
 import ChiffreManagement from "./ChiffreManagement/ChiffreManagement";
+import ActionsManagement from "./ActionsManagement/ActionsManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;
 const CompanyManagementContainer = () => <CompanyManagement />;
@@ -99,6 +101,12 @@ const Admin = () => {
       icon: <BarChart2 />,
       label: "Chiffre d'Affaires",
       component: <ChiffreManagement />,
+    },
+    {
+      key: "actions",
+      icon: <Heart />,
+      label: "Actions",
+      component: <ActionsManagement />,
     },
   ];
 

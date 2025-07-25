@@ -7,6 +7,7 @@ const Notification = require("../models/notification");
 const moment = require("moment");
 const History = require("../models/History");
 require("dotenv").config();
+const Action = require("../models/action");
 
 // get users by role
 exports.getUsersByRole = async (req, res) => {
@@ -195,11 +196,9 @@ exports.getUsersByReservationDate = async (req, res) => {
     );
 
     if (!reservations.length) {
-      return res
-        .status(404)
-        .json({
-          msg: "No confirmed reservations with locations found for the specified date",
-        });
+      return res.status(404).json({
+        msg: "No confirmed reservations with locations found for the specified date",
+      });
     }
 
     const formattedReservations = reservations.map((res) => ({
@@ -489,5 +488,117 @@ exports.deleteCollection = async (req, res) => {
   } catch (err) {
     console.error("Error deleting collection:", err);
     res.status(500).json({ msg: "Server error", error: err.message });
+  }
+};
+
+exports.createAction = async (req, res) => {
+  const { title, description, targetPoints, deadline } = req.body;
+
+  try {
+    if (!title || !description || !targetPoints || !deadline) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    if (isNaN(targetPoints) || parseInt(targetPoints) <= 0) {
+      return res
+        .status(400)
+        .json({ message: "Target points must be a positive number" });
+    }
+
+    const parsedDeadline = moment(deadline, "YYYY-MM-DD").toDate();
+    if (!moment(parsedDeadline).isValid()) {
+      return res.status(400).json({ message: "Invalid deadline date" });
+    }
+
+    const newAction = new Action({
+      title,
+      description,
+      targetPoints: parseInt(targetPoints),
+      deadline: parsedDeadline,
+      currentPoints: 0,
+      status: "active",
+    });
+
+    await newAction.save();
+    res.status(201).json({ action: newAction });
+  } catch (err) {
+    console.error("Error creating action:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+exports.getActions = async (req, res) => {
+  try {
+    const actions = await Action.find({});
+    const formattedActions = actions.map((action) => ({
+      ...action._doc,
+      deadline: moment(action.deadline).format("YYYY-MM-DD"),
+    }));
+    res.status(200).json({ actions: formattedActions });
+  } catch (err) {
+    console.error("Error fetching actions:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+exports.updateAction = async (req, res) => {
+  const { id } = req.params;
+  const { title, description, targetPoints, deadline, status } = req.body;
+
+  try {
+    const action = await Action.findById(id);
+    if (!action) {
+      return res.status(404).json({ message: "Action not found" });
+    }
+
+    if (targetPoints && (isNaN(targetPoints) || parseInt(targetPoints) <= 0)) {
+      return res
+        .status(400)
+        .json({ message: "Target points must be a positive number" });
+    }
+
+    if (deadline) {
+      const parsedDeadline = moment(deadline, "YYYY-MM-DD").toDate();
+      if (!moment(parsedDeadline).isValid()) {
+        return res.status(400).json({ message: "Invalid deadline date" });
+      }
+      action.deadline = parsedDeadline;
+    }
+
+    if (status && !["active", "completed", "expired"].includes(status)) {
+      return res.status(400).json({
+        message: "Invalid status. Must be 'active', 'completed', or 'expired'",
+      });
+    }
+
+    action.title = title || action.title;
+    action.description = description || action.description;
+    action.targetPoints = targetPoints
+      ? parseInt(targetPoints)
+      : action.targetPoints;
+    action.status = status || action.status;
+
+    await action.save();
+    res.status(200).json({ action });
+  } catch (err) {
+    console.error("Error updating action:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+exports.deleteAction = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const action = await Action.findById(id);
+    if (!action) {
+      return res.status(404).json({ message: "Action not found" });
+    }
+
+    await Action.findByIdAndDelete(id); // Replaced action.remove() with findByIdAndDelete
+    res.status(200).json({ message: "Action deleted" });
+  } catch (err) {
+    console.error("Error deleting action:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };

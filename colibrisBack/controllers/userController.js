@@ -9,6 +9,7 @@ const bcrypt = require("bcrypt");
 const validator = require("validator");
 const fs = require("fs");
 const path = require("path"); // Added path module
+const Action = require("../models/action");
 
 const validGovernorates = [
   "Ariana",
@@ -684,5 +685,89 @@ exports.changePassword = async (req, res) => {
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ msg: "Erreur serveur" });
+  }
+};
+
+exports.getActions = async (req, res) => {
+  try {
+    const currentDate = new Date();
+    const actions = await Action.find({
+      status: "active",
+      deadline: { $gte: currentDate },
+    });
+    const formattedActions = actions.map((action) => ({
+      ...action._doc,
+      deadline: moment(action.deadline).format("YYYY-MM-DD"),
+    }));
+    res.status(200).json({ actions: formattedActions });
+  } catch (err) {
+    console.error("Error fetching actions:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+exports.donateToAction = async (req, res) => {
+  const { id: actionId } = req.params;
+  const { points } = req.body;
+  const userId = req.user.id;
+
+  try {
+    if (!points || isNaN(points) || parseInt(points) <= 0) {
+      return res
+        .status(400)
+        .json({ message: "Points must be a positive number" });
+    }
+
+    const action = await Action.findById(actionId);
+    if (!action) {
+      return res.status(404).json({ message: "Action not found" });
+    }
+
+    if (action.status !== "active") {
+      return res
+        .status(400)
+        .json({ message: "Cannot donate to a non-active action" });
+    }
+
+    const user = await JWTUser.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.points < parseInt(points)) {
+      return res.status(400).json({ message: "Insufficient points" });
+    }
+
+    action.currentPoints += parseInt(points);
+    action.donations.push({
+      user: userId,
+      points: parseInt(points),
+    });
+
+    if (
+      action.status === "active" &&
+      action.currentPoints >= action.targetPoints
+    ) {
+      action.status = "completed";
+    }
+
+    user.points -= parseInt(points);
+
+    await Promise.all([action.save(), user.save()]);
+
+    await sendEmail(
+      user.email,
+      "Donation Confirmée",
+      `Merci ${
+        user.name || ""
+      } ! Votre don de ${points} points pour l'action "${
+        action.title
+      }" a été confirmé.`
+    );
+
+    res.status(200).json({ message: "Donation successful", action });
+  } catch (err) {
+    console.error("Error donating to action:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };

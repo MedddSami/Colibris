@@ -58,4 +58,9 @@ router.delete(
   adminController.deleteCollection
 );
 
+router.get("/actions", adminController.getActions);
+router.post("/actions", adminController.createAction);
+router.patch("/actions/:id", adminController.updateAction);
+router.delete("/actions/:id", adminController.deleteAction);
+
 module.exports = router;
