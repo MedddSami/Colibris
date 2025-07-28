@@ -8,7 +8,7 @@ const moment = require("moment");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
 const fs = require("fs");
-const path = require("path"); // Added path module
+const path = require("path");
 const Action = require("../models/action");
 
 const validGovernorates = [
@@ -275,6 +275,7 @@ exports.getHistory = async (req, res) => {
         collectionTypeOther: entry.reservation.collectionTypeOther || "",
         estimatedVolume: entry.reservation.estimatedVolume || "N/A",
         estimatedVolumeOther: entry.reservation.estimatedVolumeOther || "",
+        status: entry.reservation.status,
       },
     }));
 
@@ -295,14 +296,21 @@ exports.reportReservation = async (req, res) => {
       "collection"
     );
     if (!reservation) {
+      console.log(`Reservation ${reservationId} not found`);
       return res.status(404).json({ msg: "Reservation not found" });
     }
 
     if (reservation.user.toString() !== userId) {
+      console.log(
+        `Unauthorized attempt to report reservation ${reservationId} by user ${userId}`
+      );
       return res.status(403).json({ msg: "Unauthorized" });
     }
 
     if (!["pending", "confirmed"].includes(reservation.status)) {
+      console.log(
+        `Cannot report reservation ${reservationId} with status ${reservation.status}`
+      );
       return res.status(400).json({
         msg: "Only pending or confirmed reservations can be reported",
       });
@@ -310,22 +318,42 @@ exports.reportReservation = async (req, res) => {
 
     const newCollection = await Collection.findById(suggestedCollectionId);
     if (!newCollection) {
+      console.log(`Suggested collection ${suggestedCollectionId} not found`);
       return res.status(404).json({ msg: "Suggested collection not found" });
     }
 
+    // Validate required fields
+    const missingFields = [];
+    if (!newCollection.title) missingFields.push("title");
+    if (!newCollection.date) missingFields.push("date");
     if (
-      !newCollection.title ||
-      !newCollection.location ||
-      !newCollection.date ||
       !newCollection.time ||
-      newCollection.maxCollection == null
+      !Array.isArray(newCollection.time) ||
+      newCollection.time.length !== 2
     ) {
-      return res
-        .status(400)
-        .json({ msg: "Suggested collection is missing required fields" });
+      missingFields.push("time");
+    }
+    if (newCollection.maxCollection == null)
+      missingFields.push("maxCollection");
+    if (newCollection.prix == null) missingFields.push("prix");
+
+    if (missingFields.length > 0) {
+      console.log(
+        `Suggested collection ${suggestedCollectionId} is missing required fields: ${missingFields.join(
+          ", "
+        )}`
+      );
+      return res.status(400).json({
+        msg: `Suggested collection is missing required fields: ${missingFields.join(
+          ", "
+        )}`,
+      });
     }
 
     if (newCollection.maxCollection <= 0) {
+      console.log(
+        `No slots available in suggested collection ${suggestedCollectionId}`
+      );
       return res
         .status(400)
         .json({ msg: "No slots available in the suggested collection" });
@@ -334,11 +362,15 @@ exports.reportReservation = async (req, res) => {
     reservation.status = "reported";
     reservation.suggestedCollection = suggestedCollectionId;
     await reservation.save();
+    console.log(`Reservation ${reservationId} updated to status 'reported'`);
 
     const history = await History.findOne({ reservation: reservationId });
     if (history) {
       history.status = "reported";
       await history.save();
+      console.log(
+        `History for reservation ${reservationId} updated to 'reported'`
+      );
     }
 
     const admin = await JWTUser.findOne({ role: "admin" });
@@ -362,11 +394,14 @@ exports.reportReservation = async (req, res) => {
             : ""
         }.`
       );
+      console.log(
+        `Email sent to admin ${admin.email} for reservation ${reservationId}`
+      );
     }
 
     res.json({ msg: "New date suggested", reservation });
   } catch (err) {
-    console.error("Error reporting reservation:", err);
+    console.error("Error reporting reservation:", err.message);
     res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
@@ -401,17 +436,31 @@ exports.respondToSuggestedCollection = async (req, res) => {
         return res.status(404).json({ msg: "Suggested collection not found" });
       }
 
+      const missingFields = [];
+      if (!newCollection.title) missingFields.push("title");
+      if (!newCollection.date) missingFields.push("date");
       if (
-        !newCollection.title ||
-        !newCollection.location ||
-        !newCollection.date ||
         !newCollection.time ||
-        newCollection.maxCollection == null
+        !Array.isArray(newCollection.time) ||
+        newCollection.time.length !== 2
       ) {
-        console.error("Invalid collection data:", newCollection);
-        return res
-          .status(400)
-          .json({ msg: "Suggested collection is missing required fields" });
+        missingFields.push("time");
+      }
+      if (newCollection.maxCollection == null)
+        missingFields.push("maxCollection");
+      if (newCollection.prix == null) missingFields.push("prix");
+
+      if (missingFields.length > 0) {
+        console.log(
+          `Suggested collection ${
+            reservation.suggestedCollection
+          } is missing required fields: ${missingFields.join(", ")}`
+        );
+        return res.status(400).json({
+          msg: `Suggested collection is missing required fields: ${missingFields.join(
+            ", "
+          )}`,
+        });
       }
 
       if (newCollection.maxCollection <= 0) {
@@ -502,18 +551,28 @@ exports.cancelReservation = async (req, res) => {
   const userId = req.user.id;
 
   try {
+    console.log(
+      `Attempting to cancel reservation ${reservationId} for user ${userId}`
+    );
     const reservation = await Reservation.findById(reservationId).populate(
       "collection"
     );
     if (!reservation) {
+      console.log(`Reservation ${reservationId} not found`);
       return res.status(404).json({ msg: "Reservation not found" });
     }
 
     if (reservation.user.toString() !== userId) {
+      console.log(
+        `Unauthorized attempt to cancel reservation ${reservationId} by user ${userId}`
+      );
       return res.status(403).json({ msg: "Unauthorized" });
     }
 
     if (!["pending", "confirmed"].includes(reservation.status)) {
+      console.log(
+        `Cannot cancel reservation ${reservationId} with status ${reservation.status}`
+      );
       return res.status(400).json({
         msg: "Only pending or confirmed reservations can be cancelled",
       });
@@ -521,11 +580,15 @@ exports.cancelReservation = async (req, res) => {
 
     reservation.status = "cancelled";
     await reservation.save();
+    console.log(`Reservation ${reservationId} status updated to cancelled`);
 
     const history = await History.findOne({ reservation: reservation._id });
     if (history) {
       history.status = "cancelled";
       await history.save();
+      console.log(
+        `History for reservation ${reservationId} updated to cancelled`
+      );
     }
 
     if (reservation.collection && reservation.status === "confirmed") {
@@ -533,6 +596,7 @@ exports.cancelReservation = async (req, res) => {
       if (collection) {
         collection.maxCollection += 1;
         await collection.save();
+        console.log(`Collection ${collection._id} maxCollection incremented`);
       }
     }
 
@@ -540,6 +604,7 @@ exports.cancelReservation = async (req, res) => {
       const user = await JWTUser.findById(userId);
       user.freeCollectes += 1;
       await user.save();
+      console.log(`User ${userId} freeCollectes incremented`);
     }
 
     const user = await JWTUser.findById(userId);
@@ -562,6 +627,7 @@ exports.cancelReservation = async (req, res) => {
         reservation.usedFreeCollecte ? "Collecte gratuite remboursée" : "Annulé"
       }`
     );
+    console.log(`Cancellation email sent to ${user.email}`);
 
     res.status(200).json({ msg: "Reservation cancelled" });
   } catch (err) {

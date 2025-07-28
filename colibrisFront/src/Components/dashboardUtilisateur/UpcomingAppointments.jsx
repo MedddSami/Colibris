@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './UpcomingAppointments.css';
-import { FaCalendarAlt, FaMapMarkerAlt, FaClock, FaPen, FaTimes, FaFilter } from 'react-icons/fa';
+import { FaCalendarAlt, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -52,7 +52,7 @@ const UpcomingAppointments = () => {
                     }
                     const isUpcoming = reservationDate.isSameOrAfter(moment(), 'day');
                     console.log(`Reservation ${entry._id} - Date: ${rawDate}, Is Upcoming: ${isUpcoming}, Status: ${entry.reservation?.status}`);
-                    return isUpcoming && ['confirmed', 'pending', 'incoming'].includes(entry.reservation?.status);
+                    return isUpcoming;
                 })
                 .map(entry => ({
                     id: entry._id || `fallback-${Math.random()}`,
@@ -70,7 +70,7 @@ const UpcomingAppointments = () => {
                     estimatedVolumeOther: entry.reservation?.estimatedVolumeOther || '',
                     time: entry.reservation?.selectedTime || entry.reservation?.collection?.time?.[0] || 'N/A',
                     address: entry.reservation?.tempLocation || 'Non spécifié',
-                    status: entry.reservation?.status || 'pending',
+                    status: entry.reservation?.status === 'reported' ? 'pending' : entry.reservation?.status || 'pending',
                     prix: entry.reservation?.collection?.prix || 0,
                     suggestedCollection: entry.reservation?.suggestedCollection
                         ? {
@@ -100,7 +100,7 @@ const UpcomingAppointments = () => {
     };
 
     const filteredAppointments = appointments.filter(app =>
-        dateFilter ? app.date.includes(dateFilter) : true
+        dateFilter ? moment(app.date, 'DD/MM/YYYY').format('YYYY-MM') === dateFilter : true
     );
 
     console.log('Filtered Appointments:', filteredAppointments);
@@ -113,11 +113,12 @@ const UpcomingAppointments = () => {
     const handleCancel = async (reservationId) => {
         try {
             console.log(`Canceling reservation: ${reservationId}`);
-            await axios.patch(
+            const response = await axios.patch(
                 `http://localhost:5001/cancel-reservation/${reservationId}`,
                 {},
                 { headers: { Authorization: `Bearer ${token}` } }
             );
+            console.log('Cancel response:', response.data);
             toast.success('Réservation annulée avec succès !');
             await fetchReservations();
             if (currentAppointments.length === 1 && currentPage > 1) {
@@ -127,6 +128,7 @@ const UpcomingAppointments = () => {
             setSelectedAppointment(null);
         } catch (error) {
             console.error('Error canceling reservation:', error);
+            console.error('Error details:', error.response?.data || error.message);
             toast.error(error.response?.data?.msg || 'Erreur lors de l\'annulation de la réservation');
         }
     };
@@ -159,11 +161,12 @@ const UpcomingAppointments = () => {
             console.log('Available Collections:', response.data);
 
             const matchingCollection = response.data.find(col =>
-                moment(col.date).isSame(moment(newDate, 'YYYY-MM-DD'), 'day')
+                moment(col.date, 'DD/MM/YYYY').format('YYYY-MM-DD') === moment(newDate, 'YYYY-MM-DD').format('YYYY-MM-DD')
             );
 
             if (!matchingCollection) {
-                console.log('No matching collection found for selected date');
+                console.log('No matching collection found for selected date:', newDate);
+                console.log('Available collection dates:', response.data.map(col => col.date));
                 toast.error('Aucune collecte disponible pour la date sélectionnée');
                 return;
             }
@@ -171,7 +174,7 @@ const UpcomingAppointments = () => {
             console.log(`Submitting reschedule for reservation ${selectedAppointment.reservationId} to collection ${matchingCollection._id}`);
             await axios.post(
                 `http://localhost:5001/report-reservation/${selectedAppointment.reservationId}/${matchingCollection._id}`,
-                { selectedTime: matchingCollection.time[0] },
+                { selectedTime: matchingCollection.time[0] || selectedAppointment.time },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
@@ -179,6 +182,7 @@ const UpcomingAppointments = () => {
             setShowRescheduleConfirmModal(true);
         } catch (error) {
             console.error('Error rescheduling:', error);
+            console.error('Error details:', error.response?.data || error.message);
             toast.error(error.response?.data?.msg || 'Erreur lors de la suggestion de date');
         }
     };
@@ -191,38 +195,10 @@ const UpcomingAppointments = () => {
         setNewDate('');
     };
 
-    const handleRespondToSuggestion = async (decision) => {
-        if (!selectedAppointment) {
-            console.log('No selected appointment for suggestion response');
-            return;
-        }
-
-        try {
-            console.log(`Responding to suggestion for reservation ${selectedAppointment.reservationId}: ${decision}`);
-            const response = await axios.post(
-                `http://localhost:5001/respond-to-suggested-collection/${selectedAppointment.reservationId}`,
-                {
-                    decision,
-                    selectedTime: selectedAppointment.suggestedCollection?.time || 'N/A',
-                },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            toast.success(response.data.msg);
-            await fetchReservations();
-            setShowRescheduleModal(false);
-            setSelectedAppointment(null);
-        } catch (error) {
-            console.error('Error responding to suggestion:', error);
-            toast.error(error.response?.data?.msg || 'Erreur lors de la réponse à la suggestion');
-        }
-    };
-
     return (
         <div className="upcoming-appointments-container">
             <h2>Mes collectes à venir</h2>
             <div className="upcoming-filter-section">
-                <FaFilter className="filter-icon" />
                 <label>Filtrer par mois :</label>
                 <input
                     type="month"
@@ -288,7 +264,8 @@ const UpcomingAppointments = () => {
                                             {appointment.status === 'confirmed' ? 'Confirmé' :
                                                 appointment.status === 'pending' ? 'En attente' :
                                                     appointment.status === 'incoming' ? 'À venir' :
-                                                        appointment.status}
+                                                        appointment.status === 'cancelled' ? 'Annulé' :
+                                                            'Inconnu'}
                                         </span>
                                     </p>
                                     {appointment.suggestedCollection && (
@@ -298,35 +275,34 @@ const UpcomingAppointments = () => {
                                             <p>Date: {appointment.suggestedCollection.date || 'N/A'}</p>
                                             <p>Heure: {appointment.suggestedCollection.time || 'N/A'}</p>
                                             <p>Prix: {appointment.suggestedCollection.prix ? appointment.suggestedCollection.prix.toFixed(2) : '0.00'} TND</p>
-                                            <button
-                                                className="upcoming-reschedule-btn"
-                                                onClick={() => {
-                                                    setSelectedAppointment(appointment);
-                                                    setShowRescheduleModal(true);
-                                                }}
-                                            >
-                                                Répondre
-                                            </button>
                                         </div>
                                     )}
                                 </div>
-                                <div className="upcoming-appointment-actions">
-                                    <button
-                                        onClick={() => handleReschedule(appointment)}
-                                        className="upcoming-reschedule-btn"
-                                    >
-                                        Reporter
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setSelectedAppointment(appointment);
-                                            setShowCancelConfirmModal(true);
-                                        }}
-                                        className="upcoming-cancel-btn"
-                                    >
-                                        Annuler
-                                    </button>
-                                </div>
+                                {['cancelled', 'pending'].includes(appointment.status) ? (
+                                    <div className="upcoming-appointment-actions">
+                                        <p className={`upcoming-status-${appointment.status.toLowerCase()}`}>
+                                            {appointment.status === 'cancelled' ? 'Annulé' : 'En attente'}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="upcoming-appointment-actions">
+                                        <button
+                                            onClick={() => handleReschedule(appointment)}
+                                            className="upcoming-reschedule-btn"
+                                        >
+                                            Reporter
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setSelectedAppointment(appointment);
+                                                setShowCancelConfirmModal(true);
+                                            }}
+                                            className="upcoming-cancel-btn"
+                                        >
+                                            Annuler
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -364,78 +340,48 @@ const UpcomingAppointments = () => {
             {showRescheduleModal && selectedAppointment && (
                 <div className="upcoming-modal-overlay">
                     <div className="upcoming-reschedule-modal">
-                        <h3>{selectedAppointment.suggestedCollection ? 'Répondre à la suggestion' : 'Reporter le rendez-vous'}</h3>
-                        {selectedAppointment.suggestedCollection ? (
-                            <>
-                                <p>Nouvelle collecte suggérée: <strong>{selectedAppointment.suggestedCollection.title}</strong></p>
-                                <p>Date: {selectedAppointment.suggestedCollection.date}</p>
-                                <p>Heure: {selectedAppointment.suggestedCollection.time}</p>
-                                <p>Prix: {selectedAppointment.suggestedCollection.prix ? selectedAppointment.suggestedCollection.prix.toFixed(2) : '0.00'} TND</p>
-                            </>
-                        ) : (
-                            <>
-                                <p><strong>Titre:</strong> {selectedAppointment.title}</p>
-                                <p><strong>Date actuelle:</strong> {selectedAppointment.displayDate}</p>
-                                <p><strong>Heure:</strong> {selectedAppointment.time}</p>
-                                <p><strong>Type:</strong> {selectedAppointment.collectionType}
-                                    {selectedAppointment.collectionType === 'Autre' && selectedAppointment.collectionTypeOther && (
-                                        <span> ({selectedAppointment.collectionTypeOther})</span>
-                                    )}
-                                </p>
-                                <p><strong>Quantité:</strong> {selectedAppointment.estimatedVolume}
-                                    {selectedAppointment.estimatedVolume === 'Autre' && selectedAppointment.estimatedVolumeOther && (
-                                        <span> ({selectedAppointment.estimatedVolumeOther})</span>
-                                    )}
-                                </p>
-                                <div className="upcoming-form-group">
-                                    <label>Nouvelle date :</label>
-                                    <input
-                                        type="date"
-                                        value={newDate}
-                                        min={moment().format('YYYY-MM-DD')}
-                                        onChange={(e) => setNewDate(e.target.value)}
-                                        className="upcoming-date-input"
-                                    />
-                                </div>
-                            </>
-                        )}
-                        <div className="upcoming-modal-actions">
-                            {selectedAppointment.suggestedCollection ? (
-                                <>
-                                    <button
-                                        onClick={() => handleRespondToSuggestion('refuse')}
-                                        className="upcoming-modal-btn upcoming-modal-cancel-btn"
-                                    >
-                                        Refuser
-                                    </button>
-                                    <button
-                                        onClick={() => handleRespondToSuggestion('accept')}
-                                        className="upcoming-modal-btn upcoming-confirm-btn"
-                                    >
-                                        Accepter
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <button
-                                        onClick={() => {
-                                            setShowRescheduleModal(false);
-                                            setSelectedAppointment(null);
-                                            setNewDate('');
-                                        }}
-                                        className="upcoming-modal-btn upcoming-modal-cancel-btn"
-                                    >
-                                        Annuler
-                                    </button>
-                                    <button
-                                        onClick={confirmReschedule}
-                                        className="upcoming-modal-btn upcoming-confirm-btn"
-                                        disabled={!newDate}
-                                    >
-                                        Confirmer
-                                    </button>
-                                </>
+                        <h3>Reporter le rendez-vous</h3>
+                        <p><strong>Titre:</strong> {selectedAppointment.title}</p>
+                        <p><strong>Date actuelle:</strong> {selectedAppointment.displayDate}</p>
+                        <p><strong>Heure:</strong> {selectedAppointment.time}</p>
+                        <p><strong>Type:</strong> {selectedAppointment.collectionType}
+                            {selectedAppointment.collectionType === 'Autre' && selectedAppointment.collectionTypeOther && (
+                                <span> ({selectedAppointment.collectionTypeOther})</span>
                             )}
+                        </p>
+                        <p><strong>Quantité:</strong> {selectedAppointment.estimatedVolume}
+                            {selectedAppointment.estimatedVolume === 'Autre' && selectedAppointment.estimatedVolumeOther && (
+                                <span> ({selectedAppointment.estimatedVolumeOther})</span>
+                            )}
+                        </p>
+                        <div className="upcoming-form-group">
+                            <label>Nouvelle date :</label>
+                            <input
+                                type="date"
+                                value={newDate}
+                                min={moment().format('YYYY-MM-DD')}
+                                onChange={(e) => setNewDate(e.target.value)}
+                                className="upcoming-date-input"
+                            />
+                        </div>
+                        <div className="upcoming-modal-actions">
+                            <button
+                                onClick={() => {
+                                    setShowRescheduleModal(false);
+                                    setSelectedAppointment(null);
+                                    setNewDate('');
+                                }}
+                                className="upcoming-modal-btn upcoming-modal-cancel-btn"
+                            >
+                                Annuler
+                            </button>
+                            <button
+                                onClick={confirmReschedule}
+                                className="upcoming-modal-btn upcoming-confirm-btn"
+                                disabled={!newDate}
+                            >
+                                Confirmer
+                            </button>
                         </div>
                     </div>
                 </div>

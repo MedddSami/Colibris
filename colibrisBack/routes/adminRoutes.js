@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const adminController = require("../controllers/adminController");
 const authMiddleware = require("../middleware/authMiddleware");
+const userController = require("../controllers/userController");
 
 // Route to get all users
 router.get("/users", authMiddleware, adminController.getUsersByRole);
@@ -11,6 +12,12 @@ router.post(
   "/set-collection-dates",
   authMiddleware,
   adminController.setCollectionDates
+);
+
+router.post(
+  "/respond-to-suggested-collection/:id",
+  authMiddleware,
+  userController.respondToSuggestedCollection
 );
 
 // Route to get users by reservation date

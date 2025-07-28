@@ -182,6 +182,12 @@ const RdvManagement = () => {
           collectionTypeOther: res.collectionTypeOther || '',
           estimatedVolume: res.estimatedVolume || 'N/A',
           estimatedVolumeOther: res.estimatedVolumeOther || '',
+          suggestedCollectionId: res.suggestedCollection?._id || '',
+          suggestedCollectionTitle: res.suggestedCollection?.title || '',
+          suggestedCollectionDate: res.suggestedCollection?.date
+            ? moment(res.suggestedCollection.date).format("DD/MM/YYYY")
+            : '',
+          suggestedCollectionTime: res.suggestedCollection?.time?.[0] || '',
         };
       });
 
@@ -333,6 +339,22 @@ const RdvManagement = () => {
     }
   };
 
+  const handleRespondToSuggestion = async (reservationId, decision) => {
+    try {
+      await axios.post(
+        `http://localhost:5001/admin/respond-to-suggested-collection/${reservationId}`,
+        { decision, selectedTime: reservations.find(r => r._id === reservationId)?.suggestedCollectionTime || '' },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      await fetchReservations();
+      alert(`Suggestion ${decision === "accept" ? "acceptée" : "refusée"} avec succès`);
+    } catch (error) {
+      console.error("Error responding to suggestion:", error);
+      alert(`Erreur lors de la réponse à la suggestion: ${error.response?.data?.msg || "Erreur serveur"}`);
+    }
+  };
+
   const markAsPaid = async (reservationId) => {
     try {
       await axios.patch(
@@ -350,8 +372,8 @@ const RdvManagement = () => {
   };
 
   const handleEditReservation = (reservation) => {
-    if (reservation.status !== "pending") {
-      alert("Les actions ne sont disponibles que pour les réservations en attente");
+    if (!["pending", "reported"].includes(reservation.status)) {
+      alert("Les actions ne sont disponibles que pour les réservations en attente ou reportées");
       return;
     }
     setEditingReservation(reservation);
@@ -537,7 +559,7 @@ const RdvManagement = () => {
       loc.userTempPhone || 'N/A',
       loc.userLocation || 'N/A',
       loc.googleMapsUrl,
-      loc.status === 'confirmed' ? 'Confirmé' : loc.status || 'N/A',
+      loc.status === 'confirmed' ? 'Confirmé' : loc.status === 'reported' ? 'Reporté' : loc.status === 'cancelled' ? 'Annulé' : 'En attente',
       loc.isPaid ? 'Payé' : 'Non payé',
       loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
       loc.collectionType
@@ -584,7 +606,7 @@ const RdvManagement = () => {
         : true
     );
 
-  const pendingReservations = filteredReservations.filter((res) => res.status === "pending");
+  const pendingReservations = filteredReservations.filter((res) => ["pending", "reported"].includes(res.status));
   const cancelledReservations = filteredReservations.filter((res) => res.status === "cancelled");
 
   const getCurrentReservations = () => {
@@ -675,7 +697,7 @@ const RdvManagement = () => {
               className={`table-switch-btn ${activeTable === "pending" ? "active" : ""}`}
               onClick={() => { setActiveTable("pending"); setCurrentPage(1); }}
             >
-              En attente
+              En attente / Reporté
             </button>
             <button
               className={`table-switch-btn ${activeTable === "cancelled" ? "active" : ""}`}
@@ -746,7 +768,11 @@ const RdvManagement = () => {
                   <tr key={reservation._id}>
                     <td>{(currentPage - 1) * reservationsPerPage + index + 1}</td>
                     <td>{reservation.collecteTitle}</td>
-                    <td>{reservation.date}</td>
+                    <td>
+                      {reservation.status === "reported"
+                        ? `${reservation.suggestedCollectionDate} ${reservation.suggestedCollectionTime}`
+                        : reservation.date}
+                    </td>
                     <td>{reservation.userName}</td>
                     <td>{reservation.userEmail}</td>
                     <td>{reservation.userPhone}</td>
@@ -785,6 +811,23 @@ const RdvManagement = () => {
                             title="Suggérer nouvelle date"
                           >
                             ✎
+                          </button>
+                        </>
+                      ) : reservation.status === "reported" ? (
+                        <>
+                          <button
+                            className="accept-btn"
+                            onClick={() => handleRespondToSuggestion(reservation._id, "accept")}
+                            title="Accepter la suggestion"
+                          >
+                            ✓
+                          </button>
+                          <button
+                            className="reject-btn"
+                            onClick={() => handleRespondToSuggestion(reservation._id, "refuse")}
+                            title="Refuser la suggestion"
+                          >
+                            ✗
                           </button>
                         </>
                       ) : (
@@ -965,6 +1008,14 @@ const RdvManagement = () => {
                 Réservation de {editingReservation.userName} pour{" "}
                 {editingReservation.collecteTitle}
               </p>
+              {editingReservation.status === "reported" && (
+                <div className="suggested-collection-info">
+                  <p><strong>Collecte suggérée :</strong></p>
+                  <p>Titre: {editingReservation.suggestedCollectionTitle || 'N/A'}</p>
+                  <p>Date: {editingReservation.suggestedCollectionDate || 'N/A'}</p>
+                  <p>Heure: {editingReservation.suggestedCollectionTime || 'N/A'}</p>
+                </div>
+              )}
 
               <div className="modal-form">
                 <div className="form-group">
@@ -1144,7 +1195,7 @@ const RdvManagement = () => {
           </div>
         )}
       </div>
-    </div >
+    </div>
   );
 };
 

@@ -92,6 +92,10 @@
   background: #4488c5;
   color: white;
 }
+.upcoming-status-reporté {
+  color: #ff9800; /* Orange for "reporté" status */
+  font-weight: bold;
+}
 
 .upcoming-appointments-container .upcoming-reschedule-btn:hover {
   background: #3a7ab4;

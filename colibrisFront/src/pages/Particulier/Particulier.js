@@ -542,129 +542,115 @@ function Particulier() {
       </div>
 
       <div className="particulier-reservations-container">
-        <h3>Vos réservations</h3>
-        <h4>Gérez vos réservations de collecte existantes</h4>
+        <h3>Historique des réservations</h3>
+        <h4>Consultez vos réservations passées</h4>
         <div className="particulier-reservations-list">
           {reservations.length === 0 ? (
-            <p>Aucune réservation trouvée.</p>
+            <p>Aucune réservation passée trouvée.</p>
           ) : (
-            reservations.map((reservation) => (
-              <div
-                key={reservation.id}
-                className="particulier-reservation-item"
-              >
-                <div>
-                  <strong>{reservation.title}</strong>
-                  <p>
-                    {reservation.date} <br />
-                    {reservation.time}
-                  </p>
-                  <p>Lieu: {reservation.location}</p>
-                  <p>Téléphone temporaire: {reservation.tempPhone}</p>
-                  <p>
-                    Type de collecte: {reservation.collectionType}
-                    {reservation.collectionTypeOther
-                      ? `: ${reservation.collectionTypeOther}`
-                      : ""}
-                  </p>
-                  <p>
-                    Volume estimé: {reservation.estimatedVolume}
-                    {reservation.estimatedVolumeOther
-                      ? `: ${reservation.estimatedVolumeOther}`
-                      : ""}
-                  </p>
-                  <p>
-                    Prix:{" "}
-                    {reservation.prix ? reservation.prix.toFixed(2) : "0.00"}{" "}
-                    TND
-                  </p>
-                  <div className="particulier-reservation-status">
-                    Statut:{" "}
-                    <span className={reservation.status}>
-                      {reservation.status === "confirmed"
-                        ? "Confirmé"
-                        : reservation.status === "pending"
-                        ? "En attente"
-                        : reservation.status === "cancelled"
-                        ? "Annulé"
-                        : reservation.status === "reported"
-                        ? "Reporté"
-                        : "Inconnu"}
-                    </span>
-                  </div>
-                  <div className="particulier-payment-status">
-                    Paiement:{" "}
-                    <span
-                      className={
-                        reservation.isPaid
-                          ? "particulier-paid"
-                          : "particulier-unpaid"
-                      }
-                    >
-                      {reservation.usedFreeCollecte
-                        ? "Collecte gratuite utilisée"
-                        : reservation.isPaid
-                        ? "Payé ✓"
-                        : "Non payé ✗"}
-                    </span>
-                  </div>
-                  {reservation.status === "reported" &&
-                    reservation.suggestedCollection && (
-                      <div className="particulier-suggested-collection">
-                        <p>
-                          <strong>Nouvelle collecte suggérée :</strong>
-                        </p>
-                        <p>
-                          Titre:{" "}
-                          {reservation.suggestedCollection.title || "N/A"}
-                        </p>
-                        <p>
-                          Date: {reservation.suggestedCollection.date || "N/A"}
-                        </p>
-                        <p>
-                          Heure: {reservation.suggestedCollection.time || "N/A"}
-                        </p>
-                        <p>
-                          Prix:{" "}
-                          {reservation.suggestedCollection.prix
-                            ? reservation.suggestedCollection.prix.toFixed(2)
-                            : "0.00"}{" "}
-                          TND
-                        </p>
-                        <button
-                          className="particulier-reschedule-button"
-                          onClick={() => {
-                            setSelectedReservation(reservation);
-                            setShowRescheduleModal(true);
-                          }}
-                        >
-                          Répondre
-                        </button>
-                      </div>
-                    )}
-                </div>
-                <div className="particulier-reservation-actions">
-                  {["pending", "confirmed"].includes(reservation.status) && (
-                    <>
-                      <button
-                        className="particulier-cancel-button"
-                        onClick={() =>
-                          handleCancelClick(reservation.reservationId)
+            reservations
+              .filter((reservation) =>
+                moment(reservation.date, "DD/MM/YYYY").isBefore(moment(), "day")
+              )
+              .map((reservation) => (
+                <div
+                  key={reservation.id}
+                  className="particulier-reservation-item"
+                >
+                  <div>
+                    <strong>{reservation.title}</strong>
+                    <p>
+                      {reservation.date} <br />
+                      {reservation.time}
+                    </p>
+                    <p>Lieu: {reservation.location}</p>
+                    <p>Téléphone temporaire: {reservation.tempPhone}</p>
+                    <p>
+                      Type de collecte: {reservation.collectionType}
+                      {reservation.collectionTypeOther
+                        ? `: ${reservation.collectionTypeOther}`
+                        : ""}
+                    </p>
+                    <p>
+                      Volume estimé: {reservation.estimatedVolume}
+                      {reservation.estimatedVolumeOther
+                        ? `: ${reservation.estimatedVolumeOther}`
+                        : ""}
+                    </p>
+                    <p>
+                      Prix:{" "}
+                      {reservation.prix ? reservation.prix.toFixed(2) : "0.00"}{" "}
+                      TND
+                    </p>
+                    <div className="particulier-reservation-status">
+                      Statut:{" "}
+                      <span className={reservation.status}>
+                        {reservation.status === "confirmed"
+                          ? "Confirmé"
+                          : reservation.status === "pending"
+                          ? "En attente"
+                          : reservation.status === "cancelled"
+                          ? "Annulé"
+                          : reservation.status === "reported"
+                          ? "Reporté"
+                          : "Inconnu"}
+                      </span>
+                    </div>
+                    <div className="particulier-payment-status">
+                      Paiement:{" "}
+                      <span
+                        className={
+                          reservation.isPaid
+                            ? "particulier-paid"
+                            : "particulier-unpaid"
                         }
                       >
-                        Annuler
-                      </button>
-                      <button
-                        className="particulier-reschedule-button"
-                        onClick={() => handleReportClick(reservation)}
-                      >
-                        Reporter
-                      </button>
-                    </>
-                  )}
+                        {reservation.usedFreeCollecte
+                          ? "Collecte gratuite utilisée"
+                          : reservation.isPaid
+                          ? "Payé ✓"
+                          : "Non payé ✗"}
+                      </span>
+                    </div>
+                    {reservation.status === "reported" &&
+                      reservation.suggestedCollection && (
+                        <div className="particulier-suggested-collection">
+                          <p>
+                            <strong>Nouvelle collecte suggérée :</strong>
+                          </p>
+                          <p>
+                            Titre:{" "}
+                            {reservation.suggestedCollection.title || "N/A"}
+                          </p>
+                          <p>
+                            Date:{" "}
+                            {reservation.suggestedCollection.date || "N/A"}
+                          </p>
+                          <p>
+                            Heure:{" "}
+                            {reservation.suggestedCollection.time || "N/A"}
+                          </p>
+                          <p>
+                            Prix:{" "}
+                            {reservation.suggestedCollection.prix
+                              ? reservation.suggestedCollection.prix.toFixed(2)
+                              : "0.00"}{" "}
+                            TND
+                          </p>
+                          <button
+                            className="particulier-reschedule-button"
+                            onClick={() => {
+                              setSelectedReservation(reservation);
+                              setShowRescheduleModal(true);
+                            }}
+                          >
+                            Répondre
+                          </button>
+                        </div>
+                      )}
+                  </div>
                 </div>
-              </div>
-            ))
+              ))
           )}
         </div>
       </div>
