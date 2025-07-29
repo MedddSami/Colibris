@@ -73,12 +73,14 @@ const ProductDetails = () => {
   const addToCartConfirmed = async () => {
     const authToken = localStorage.getItem("authToken");
     if (!authToken) {
-      toast.error("You must be logged in to add items to the cart.");
+      toast.error(
+        "Vous devez être connecté pour ajouter un article au panier."
+      );
       return;
     }
 
     if ((article.quantite || 0) < quantity) {
-      toast.error(`Cannot add to cart: insufficient stock for ${article.nom}.`);
+      toast.error(`Pas en stock ${article.nom}.`);
       return;
     }
 
@@ -102,7 +104,7 @@ const ProductDetails = () => {
 
       const data = await response.json();
       console.log("Item added to cart:", data);
-      toast.success("Item added to cart successfully!");
+      toast.success("article ajouté au panier avec succès !");
       setError(null);
     } catch (error) {
       console.error("Error adding to cart:", error);

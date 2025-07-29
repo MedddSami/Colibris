@@ -13,6 +13,7 @@ const {
   getActions,
   donateToAction,
   reportReservation,
+  getNextBookedCollection,
 } = require("../controllers/userController");
 const authMiddleware = require("../middleware/authMiddleware");
 const storage = multer.diskStorage({
@@ -46,5 +47,6 @@ router.post(
   authMiddleware,
   reportReservation
 );
+router.get("/next-booked-collection", authMiddleware, getNextBookedCollection);
 
 module.exports = router;

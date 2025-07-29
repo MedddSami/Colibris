@@ -42,26 +42,34 @@ const Card = ({
   const handleAddToCart = async () => {
     const authToken = localStorage.getItem("authToken");
     if (!authToken) {
-      toast.error("You must be logged in to add items to the cart.", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
+      console.error("No auth token found");
+      toast.error(
+        "Vous devez être connecté pour ajouter des articles au panier.",
+        {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        }
+      );
       return;
     }
 
     if ((stock || 0) < 1) {
-      toast.error("Cannot add to cart: item is out of stock.", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
+      console.error("Item out of stock:", name);
+      toast.error(
+        "Impossible d'ajouter au panier : article en rupture de stock.",
+        {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        }
+      );
       return;
     }
 
@@ -76,6 +84,12 @@ const Card = ({
           })
         : JSON.stringify({ articleId: _id, quantity: 1 });
 
+      console.log(`Adding to ${isRefill ? "refill " : ""}cart:`, {
+        endpoint,
+        body,
+        authToken,
+      });
+
       const response = await fetch(`${BACKEND_URL}${endpoint}`, {
         method: "POST",
         headers: {
@@ -89,42 +103,22 @@ const Card = ({
         const errorData = await response.json();
         throw new Error(
           errorData.message ||
-            `Failed to add item to ${isRefill ? "refill " : ""}cart`
+            `Échec de l'ajout au ${isRefill ? "refill " : ""}panier`
         );
       }
 
       const data = await response.json();
       console.log(`Item added to ${isRefill ? "refill " : ""}cart:`, data);
-      toast.success(
-        `Item added to ${isRefill ? "refill " : ""}cart successfully!`,
-        {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-        }
-      );
+      // Toast removed to avoid duplication; handled in Shop.js
+      return data; // Return data for potential use in Shop.js
     } catch (error) {
       console.error(`Error adding to ${isRefill ? "refill " : ""}cart:`, error);
-      toast.error(
-        `Failed to add item to ${isRefill ? "refill " : ""}cart: ${
-          error.message
-        }`,
-        {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-        }
-      );
+      throw error; // Re-throw to be caught in Shop.js
     }
   };
 
   const handleConfirmAdd = () => {
+    console.log("handleConfirmAdd called for:", name, isRefill, volume);
     if (onAddToCart) {
       onAddToCart(handleAddToCart, name, isRefill, volume);
     }
@@ -159,7 +153,7 @@ const Card = ({
         Points: {points || 0}
       </p>
       <p className="product-co2" style={{ color: "#374151", fontSize: "1rem" }}>
-        CO2 Saved: {CO2 || 0} kg
+        CO2 Économisé: {CO2 || 0} kg
       </p>
       <p
         className="product-stock"
@@ -168,7 +162,7 @@ const Card = ({
           fontSize: "1rem",
         }}
       >
-        Stock: {(stock || 0) > 0 ? stock : "Out of stock"}
+        Stock: {(stock || 0) > 0 ? stock : "En rupture de stock"}
       </p>
       {isRefill && (
         <div className="volume-section">
@@ -193,7 +187,7 @@ const Card = ({
         onClick={handleConfirmAdd}
         disabled={(stock || 0) === 0}
       >
-        Add to cart
+        Ajouter au panier
       </button>
     </div>
   );

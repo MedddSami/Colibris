@@ -7,6 +7,8 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { GiLeafSwirl } from "react-icons/gi";
 
+const BACKEND_URL = "http://localhost:5001";
+
 const Cart = () => {
   const [productCartItem, setProductCartItem] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,6 +24,7 @@ const Cart = () => {
   const [userPoints, setUserPoints] = useState(0);
   const [userCO2Saved, setUserCO2Saved] = useState(0);
   const navigate = useNavigate();
+  const authToken = localStorage.getItem("authToken");
 
   const formatCurrency = (value) =>
     new Intl.NumberFormat("fr-TN", {
@@ -37,8 +40,7 @@ const Cart = () => {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
-        const response = await axios.get("http://localhost:5001/cart", {
+        const response = await axios.get(`${BACKEND_URL}/cart`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
         const validItems = response.data.items.filter(
@@ -53,44 +55,38 @@ const Cart = () => {
       }
     };
 
-    const fetchAvailableCollections = async () => {
+    const fetchUserBookedCollection = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
         const response = await axios.get(
-          "http://localhost:5001/available-collections",
+          `${BACKEND_URL}/next-booked-collection`,
           {
             headers: { Authorization: `Bearer ${authToken}` },
           }
         );
-        const collections = response.data;
-        if (collections && collections.length > 0) {
-          const dates = collections
-            .map((col) => moment(col.date, "DD/MM/YYYY").toDate())
-            .filter((d) => d && !isNaN(d.getTime()) && d > new Date())
-            .sort((a, b) => a - b);
-          if (dates.length > 0) {
-            setNextCollectionDate(dates[0]);
-          } else {
-            setNextCollectionDate(null);
-          }
+        const { date } = response.data;
+        if (date) {
+          const parsedDate = moment(date, "DD/MM/YYYY").toDate();
+          console.log(
+            "Fetched nextCollectionDate:",
+            date,
+            "Parsed:",
+            parsedDate
+          );
+          setNextCollectionDate(parsedDate);
         } else {
           setNextCollectionDate(null);
         }
       } catch (error) {
-        console.error("Error fetching available collections:", error);
-        setError("Failed to load collection dates.");
+        console.error("Error fetching next booked collection:", error);
+        setError("Failed to load booked collection date.");
       }
     };
 
     const fetchUserPoints = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
-        const response = await axios.get(
-          "http://localhost:5001/orders/points",
-          {
-            headers: { Authorization: `Bearer ${authToken}` },
-          }
-        );
+        const response = await axios.get(`${BACKEND_URL}/orders/points`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
         setUserPoints(response.data.points || 0);
         setUserCO2Saved(response.data.CO2Saved || 0);
       } catch (error) {
@@ -100,14 +96,15 @@ const Cart = () => {
     };
 
     fetchCart();
-    fetchAvailableCollections();
-    fetchUserPoints();
-  }, []);
+    if (authToken) {
+      fetchUserBookedCollection();
+      fetchUserPoints();
+    }
+  }, [authToken]);
 
   const handleRemove = async (id) => {
     try {
-      const authToken = localStorage.getItem("authToken");
-      await axios.delete(`http://localhost:5001/cart/remove/${id}`, {
+      await axios.delete(`${BACKEND_URL}/cart/remove/${id}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       setProductCartItem(
@@ -124,7 +121,6 @@ const Cart = () => {
 
   const handleIncrease = async (id) => {
     try {
-      const authToken = localStorage.getItem("authToken");
       const updatedItems = productCartItem.map((product) =>
         product.article._id === id
           ? { ...product, quantity: product.quantity + 1 }
@@ -137,7 +133,7 @@ const Cart = () => {
       }
       setProductCartItem(updatedItems);
       await axios.put(
-        "http://localhost:5001/cart/update",
+        `${BACKEND_URL}/cart/update`,
         {
           articleId: id,
           quantity: item.quantity,
@@ -153,7 +149,6 @@ const Cart = () => {
 
   const handleDecrease = async (id) => {
     try {
-      const authToken = localStorage.getItem("authToken");
       const updatedItems = productCartItem.map((product) =>
         product.article._id === id && product.quantity > 1
           ? { ...product, quantity: product.quantity - 1 }
@@ -161,7 +156,7 @@ const Cart = () => {
       );
       setProductCartItem(updatedItems);
       await axios.put(
-        "http://localhost:5001/cart/update",
+        `${BACKEND_URL}/cart/update`,
         {
           articleId: id,
           quantity: updatedItems.find((p) => p.article._id === id).quantity,
@@ -186,12 +181,6 @@ const Cart = () => {
 
   const handleConfirmCheckout = async () => {
     try {
-      const authToken = localStorage.getItem("authToken");
-      const items = productCartItem.map((product) => ({
-        articleId: product.article._id,
-        quantity: product.quantity,
-      }));
-
       if (paymentMethod === "points" && userPoints < totalPointsRequired) {
         setError("Insufficient points to complete this order.");
         return;
@@ -202,15 +191,45 @@ const Cart = () => {
         return;
       }
 
+      if (deliveryOption === "custom" && !deliveryDate) {
+        setError("Please select a delivery date.");
+        return;
+      }
+      if (deliveryOption === "collection" && !nextCollectionDate) {
+        setError("No booked collection date available.");
+        return;
+      }
+
+      let formattedDeliveryDate;
+      if (deliveryOption === "custom") {
+        const parsedCustomDate = moment(deliveryDate, "YYYY-MM-DD");
+        if (!parsedCustomDate.isValid()) {
+          setError("Invalid custom delivery date.");
+          return;
+        }
+        formattedDeliveryDate = parsedCustomDate.format("DD/MM/YYYY");
+      } else {
+        formattedDeliveryDate = moment(nextCollectionDate).format("DD/MM/YYYY");
+      }
+
+      console.log(
+        "Sending order with deliveryDate:",
+        formattedDeliveryDate,
+        "Option:",
+        deliveryOption
+      );
+
+      const items = productCartItem.map((product) => ({
+        articleId: product.article._id,
+        quantity: product.quantity,
+      }));
+
       const response = await axios.post(
-        "http://localhost:5001/orders/create",
+        `${BACKEND_URL}/orders/create`,
         {
           items,
           deliveryOption,
-          deliveryDate:
-            deliveryOption === "custom"
-              ? new Date(deliveryDate)
-              : nextCollectionDate,
+          deliveryDate: formattedDeliveryDate,
           usePoints: paymentMethod === "points",
           pointsToUse: paymentMethod === "hybrid" ? pointsToUse : 0,
           type: "shop",
@@ -219,6 +238,10 @@ const Cart = () => {
       );
 
       if (response.status === 201) {
+        // Clear backend cart
+        await axios.delete(`${BACKEND_URL}/cart/clear`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
         setProductCartItem([]);
         setShowDeliveryPopup(false);
         setShowNavigationPopup(true);
@@ -275,7 +298,7 @@ const Cart = () => {
           productCartItem.map((product) => {
             if (!product.article) return null;
             const imageUrl = product.article?.photo?.startsWith("/uploads")
-              ? `http://localhost:5001${product.article.photo}`
+              ? `${BACKEND_URL}${product.article.photo}`
               : product.article?.photo || "/placeholder.svg";
 
             const total =
@@ -512,7 +535,7 @@ const Cart = () => {
                 />
                 Prochain jour de collecte (
                 {nextCollectionDate
-                  ? new Date(nextCollectionDate).toLocaleDateString("fr-TN")
+                  ? moment(nextCollectionDate).format("DD/MM/YYYY")
                   : "Pas de collecte disponible"}
                 )
               </label>

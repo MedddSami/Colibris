@@ -69,6 +69,7 @@ const Shop = () => {
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
+          toastId: "shop-access-error",
         });
         return;
       }
@@ -90,6 +91,7 @@ const Shop = () => {
             closeOnClick: true,
             pauseOnHover: true,
             draggable: true,
+            toastId: "shop-access-error",
           }
         );
       }
@@ -170,14 +172,14 @@ const Shop = () => {
       const fetchArticles = async () => {
         try {
           const data = await getArticles();
-          console.log("Fetched shop articles:", data); // Debug log
+          console.log("Fetched shop articles:", data);
           const mappedProducts = data.map((item) => ({
             id: item._id,
             name: item.nom,
             description: item.description,
             price: item.prix || 0,
             points: item.points || 0,
-            CO2: item.CO2 || 0, // Added CO2 field
+            CO2: item.CO2 || 0,
             image: item.photo
               ? `${BACKEND_URL}${item.photo}`
               : "/default-image.jpg",
@@ -230,6 +232,7 @@ const Shop = () => {
           closeOnClick: true,
           pauseOnHover: true,
           draggable: true,
+          toastId: "reset-search-success",
         });
       },
     });
@@ -324,7 +327,7 @@ const Shop = () => {
                     description={product.description}
                     price={product.price}
                     points={product.points}
-                    CO2={product.CO2} // Pass CO2 to Card component
+                    CO2={product.CO2}
                     image={product.image}
                     category={product.category}
                     stock={product.stock}
@@ -334,14 +337,84 @@ const Shop = () => {
                       isRefill,
                       volume
                     ) => {
+                      console.log(
+                        "onAddToCart called with:",
+                        name,
+                        isRefill,
+                        volume
+                      );
                       setConfirmConfig({
                         title: "Confirm Add to Cart",
                         message: `Etes-vous sur d'ajouter ${name} (${
                           isRefill ? volume : "1 entité"
                         }) à votre ${isRefill ? "refill " : ""}panier?`,
-                        onConfirm: () => {
-                          addToCartCallback();
-                          setShowConfirm(false);
+                        onConfirm: async () => {
+                          console.log(
+                            "Confirm button clicked for:",
+                            name,
+                            isRefill,
+                            volume
+                          );
+                          try {
+                            if (!addToCartCallback) {
+                              console.error("addToCartCallback is undefined");
+                              toast.error(
+                                "Erreur: Action d'ajout au panier non définie.",
+                                {
+                                  position: "top-right",
+                                  autoClose: 3000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  toastId: "add-to-cart-error",
+                                }
+                              );
+                              return;
+                            }
+                            await addToCartCallback();
+                            console.log(
+                              "addToCartCallback completed successfully"
+                            );
+                            console.log(
+                              "Attempting to show success toast for:",
+                              name,
+                              isRefill,
+                              volume
+                            );
+                            toast.success(
+                              `${name} (${
+                                isRefill ? volume : "1 entité"
+                              }) ajouté au ${
+                                isRefill ? "refill " : ""
+                              }panier !`,
+                              {
+                                position: "top-right",
+                                autoClose: 3000,
+                                hideProgressBar: false,
+                                closeOnClick: true,
+                                pauseOnHover: true,
+                                draggable: true,
+                                toastId: `add-to-cart-${name}-${Date.now()}`,
+                              }
+                            );
+                            setShowConfirm(false);
+                          } catch (error) {
+                            console.error("Error adding to cart:", error);
+                            toast.error(
+                              error.message || "Échec de l'ajout au panier.",
+                              {
+                                position: "top-right",
+                                autoClose: 3000,
+                                hideProgressBar: false,
+                                closeOnClick: true,
+                                pauseOnHover: true,
+                                draggable: true,
+                                toastId: "add-to-cart-error",
+                              }
+                            );
+                            setShowConfirm(false);
+                          }
                         },
                       });
                       setShowConfirm(true);
@@ -402,7 +475,10 @@ const Shop = () => {
         isOpen={showConfirm}
         message={confirmConfig.message}
         onConfirm={confirmConfig.onConfirm}
-        onCancel={() => setShowConfirm(false)}
+        onCancel={() => {
+          console.log("Cancel button clicked");
+          setShowConfirm(false);
+        }}
       />
     </div>
   );

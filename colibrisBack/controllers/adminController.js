@@ -483,7 +483,7 @@ exports.deleteCollection = async (req, res) => {
       return res.status(404).json({ msg: "Collection not found" });
     }
 
-    await collection.remove();
+    await Collection.findByIdAndDelete(id); // Use findByIdAndDelete instead of remove
     res.json({ msg: "Collection deleted" });
   } catch (err) {
     console.error("Error deleting collection:", err);

@@ -13,7 +13,6 @@ const Packs = () => {
   const [packs, setPacks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [selectedPack, setSelectedPack] = useState(null);
   const [deliveryOption, setDeliveryOption] = useState("custom");
   const [deliveryDate, setDeliveryDate] = useState("");
@@ -40,34 +39,28 @@ const Packs = () => {
       }
     };
 
-    const fetchAvailableCollections = async () => {
+    const fetchUserBookedCollection = async () => {
       try {
-        const response = await axios.get("http://localhost:5001/available-collections", {
+        const response = await axios.get(`${BACKEND_URL}/next-booked-collection`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const collections = response.data;
-        if (collections && collections.length > 0) {
-          const dates = collections
-            .map((col) => moment(col.date, "DD/MM/YYYY").toDate())
-            .filter((d) => d && !isNaN(d.getTime()) && d > new Date())
-            .sort((a, b) => a - b);
-          if (dates.length > 0) {
-            setNextCollectionDate(dates[0]);
-          } else {
-            setNextCollectionDate(null);
-          }
+        const { date } = response.data;
+        if (date) {
+          const parsedDate = moment(date, "DD/MM/YYYY").toDate();
+          console.log("Fetched nextCollectionDate:", date, "Parsed:", parsedDate);
+          setNextCollectionDate(parsedDate);
         } else {
           setNextCollectionDate(null);
         }
       } catch (error) {
-        console.error("Error fetching available collections:", error.response?.data || error);
-        setError("Failed to load collection dates.");
+        console.error("Error fetching next booked collection:", error.response?.data || error);
+        setError("Failed to load booked collection date.");
       }
     };
 
     fetchPacks();
     if (token) {
-      fetchAvailableCollections();
+      fetchUserBookedCollection();
     }
   }, [token]);
 
@@ -88,22 +81,36 @@ const Packs = () => {
       return;
     }
     if (deliveryOption === "collection" && !nextCollectionDate) {
-      setError("No collection date available.");
+      setError("No booked collection date available.");
       return;
     }
 
+    let formattedDeliveryDate;
+    if (deliveryOption === "custom") {
+      const parsedCustomDate = moment(deliveryDate, "YYYY-MM-DD");
+      if (!parsedCustomDate.isValid()) {
+        setError("Invalid custom delivery date.");
+        return;
+      }
+      formattedDeliveryDate = parsedCustomDate.format("DD/MM/YYYY");
+    } else {
+      formattedDeliveryDate = moment(nextCollectionDate).format("DD/MM/YYYY");
+    }
+
+    console.log("Sending purchase request with deliveryDate:", formattedDeliveryDate, "Option:", deliveryOption);
+
     const purchaseData = {
       deliveryOption: deliveryOption || "custom",
-      deliveryDate:
-        deliveryOption === "custom"
-          ? new Date(deliveryDate)
-          : nextCollectionDate,
+      deliveryDate: formattedDeliveryDate,
       location: "none",
     };
     try {
       await purchasePack(selectedPack._id, purchaseData, token);
       setShowConfirmPopup(false);
-      setShowSuccessPopup(true);
+      toast.success(
+        `La demande d'achat pour "${selectedPack.name}" a été envoyée avec succès. Vous gagnerez ${selectedPack.points} points et ${selectedPack.collecteNumber} collectes gratuites.`,
+        { autoClose: 3000 }
+      );
       setSelectedPack(null);
     } catch (error) {
       console.error("Purchase pack error:", error.response?.data || error);
@@ -208,8 +215,8 @@ const Packs = () => {
                 />
                 Prochain jour de collecte (
                 {nextCollectionDate
-                  ? new Date(nextCollectionDate).toLocaleDateString("fr-TN")
-                  : "Pas de collecte disponible"}
+                  ? moment(nextCollectionDate).format("DD/MM/YYYY")
+                  : "Aucune collecte réservée"}
                 )
               </label>
               <div className="popup-buttons">
@@ -233,27 +240,6 @@ const Packs = () => {
                   Confirmer
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showSuccessPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <h2 className="popup-title">Purchase Requested</h2>
-            <p>
-              Your purchase request for the "{selectedPack?.name}" pack has been submitted.
-              An admin will grant you access after payment confirmation.
-              Upon approval, you will receive {selectedPack?.points} points and {selectedPack?.collecteNumber} free collections.
-            </p>
-            <div className="popup-buttons">
-              <button
-                className="popup-confirm-btn"
-                onClick={() => setShowSuccessPopup(false)}
-              >
-                OK
-              </button>
             </div>
           </div>
         </div>

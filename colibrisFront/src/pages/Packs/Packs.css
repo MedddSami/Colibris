@@ -45,7 +45,6 @@
   color: var(--text-dark);
   margin-bottom: 0.25rem;
   text-align: left;
-  margin-left: none;
 }
 
 .packs-title {
@@ -139,7 +138,7 @@
 .packs-card-points {
   font-size: 0.95rem;
   color: var(--text-lighter);
-  margin-bottom: 1.75rem;
+  margin-bottom: 0.5rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;

@@ -40,6 +40,11 @@ const RefillShop = () => {
     price: [],
   });
   const [hasAccess, setHasAccess] = useState(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [confirmConfig, setConfirmConfig] = useState({
+    message: "",
+    onConfirm: () => {},
+  });
   const token = localStorage.getItem("authToken");
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -52,18 +57,21 @@ const RefillShop = () => {
     indexOfLastProduct
   );
 
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [confirmConfig, setConfirmConfig] = useState({
-    message: "",
-    onConfirm: () => {},
-  });
-
   useEffect(() => {
     const verifyAccess = async () => {
       if (!token) {
         setHasAccess(false);
         toast.error(
-          "Veuillez vous connecter pour accéder à la boutique de produits liquides."
+          "Veuillez vous connecter pour accéder à la boutique de produits liquides.",
+          {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            toastId: "refill-access-error",
+          }
         );
         return;
       }
@@ -77,7 +85,16 @@ const RefillShop = () => {
         );
         setHasAccess(false);
         toast.error(
-          "Erreur lors de la vérification de l'accès. Veuillez réessayer."
+          "Erreur lors de la vérification de l'accès. Veuillez réessayer.",
+          {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            toastId: "refill-access-error",
+          }
         );
       }
     };
@@ -157,14 +174,14 @@ const RefillShop = () => {
       const fetchArticles = async () => {
         try {
           const data = await getRefillArticles();
-          console.log("Fetched refill articles:", data); // Debug log
+          console.log("Fetched refill articles:", data);
           const mappedProducts = data.map((item) => ({
             id: item._id,
             name: item.nom,
             description: item.description,
             price: item.prix || 0,
             points: item.points || 0,
-            CO2_refill: item.CO2_refill || 0,
+            CO2: item.CO2_refill || 0, // Changed to match Card.js prop
             image: item.photo
               ? `${BACKEND_URL}${item.photo}`
               : "/default-image.jpg",
@@ -201,6 +218,28 @@ const RefillShop = () => {
     setFilteredProducts(sorted);
     setCurrentPage(1);
   }, [sortOption]);
+
+  const handleResetSearch = () => {
+    setConfirmConfig({
+      title: "Confirm Reset Search",
+      message: "Are you sure you want to reset your search and filters?",
+      onConfirm: () => {
+        setSearchTerm("");
+        setActiveFilters({ category: [], price: [] });
+        setShowConfirm(false);
+        toast.success("Search and filters reset successfully!", {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          toastId: "reset-search-success",
+        });
+      },
+    });
+    setShowConfirm(true);
+  };
 
   if (hasAccess === null) {
     return <div>Loading...</div>;
@@ -290,7 +329,7 @@ const RefillShop = () => {
                     description={product.description}
                     price={product.price}
                     points={product.points}
-                    CO2={product.CO2_refill} // Changed from CO2_refill to CO2 to match Card component
+                    CO2={product.CO2}
                     image={product.image}
                     category={product.category}
                     stock={product.stock}
@@ -301,11 +340,78 @@ const RefillShop = () => {
                       isRefill,
                       volume
                     ) => {
+                      console.log(
+                        "onAddToCart called with:",
+                        name,
+                        isRefill,
+                        volume
+                      );
                       setConfirmConfig({
-                        message: `Etes vous sur d'ajouter ${name} (${volume}) à votre refill panier ?`,
-                        onConfirm: () => {
-                          addToCartCallback();
-                          setShowConfirm(false);
+                        title: "Confirm Add to Cart",
+                        message: `Etes-vous sur d'ajouter ${name} (${volume}) à votre refill panier ?`,
+                        onConfirm: async () => {
+                          console.log(
+                            "Confirm button clicked for:",
+                            name,
+                            isRefill,
+                            volume
+                          );
+                          try {
+                            if (!addToCartCallback) {
+                              console.error("addToCartCallback is undefined");
+                              toast.error(
+                                "Erreur: Action d'ajout au panier non définie.",
+                                {
+                                  position: "top-right",
+                                  autoClose: 3000,
+                                  hideProgressBar: false,
+                                  closeOnClick: true,
+                                  pauseOnHover: true,
+                                  draggable: true,
+                                  toastId: "add-to-cart-error",
+                                }
+                              );
+                              return;
+                            }
+                            await addToCartCallback();
+                            console.log(
+                              "addToCartCallback completed successfully"
+                            );
+                            console.log(
+                              "Attempting to show success toast for:",
+                              name,
+                              isRefill,
+                              volume
+                            );
+                            toast.success(
+                              `${name} (${volume}) ajouté au refill panier !`,
+                              {
+                                position: "top-right",
+                                autoClose: 3000,
+                                hideProgressBar: false,
+                                closeOnClick: true,
+                                pauseOnHover: true,
+                                draggable: true,
+                                toastId: `add-to-cart-${name}-${Date.now()}`,
+                              }
+                            );
+                            setShowConfirm(false);
+                          } catch (error) {
+                            console.error("Error adding to cart:", error);
+                            toast.error(
+                              error.message || "Échec de l'ajout au panier.",
+                              {
+                                position: "top-right",
+                                autoClose: 3000,
+                                hideProgressBar: false,
+                                closeOnClick: true,
+                                pauseOnHover: true,
+                                draggable: true,
+                                toastId: "add-to-cart-error",
+                              }
+                            );
+                            setShowConfirm(false);
+                          }
                         },
                       });
                       setShowConfirm(true);
@@ -316,6 +422,12 @@ const RefillShop = () => {
             ) : (
               <div className="no-results">
                 <p>Aucun produit liquide ne correspond à votre recherche.</p>
+                <button
+                  className="reset-search-btn"
+                  onClick={handleResetSearch}
+                >
+                  Réinitialiser la recherche
+                </button>
               </div>
             )}
           </div>
@@ -360,7 +472,10 @@ const RefillShop = () => {
         isOpen={showConfirm}
         message={confirmConfig.message}
         onConfirm={confirmConfig.onConfirm}
-        onCancel={() => setShowConfirm(false)}
+        onCancel={() => {
+          console.log("Cancel button clicked");
+          setShowConfirm(false);
+        }}
       />
     </div>
   );

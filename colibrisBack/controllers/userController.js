@@ -75,8 +75,44 @@ exports.getAvailableCollections = async (req, res) => {
       date: moment(collection.date).format("DD/MM/YYYY"),
     }));
     res.json(formattedCollections);
+    0;
   } catch (err) {
     console.error("Error in getAvailableCollections:", err.message);
+    res.status(500).json({ msg: "Server error", error: err.message });
+  }
+};
+
+exports.getNextBookedCollection = async (req, res) => {
+  const userId = req.user.id;
+  try {
+    const history = await History.find({ user: userId }).populate({
+      path: "reservation",
+      populate: { path: "collection" },
+    });
+
+    const futureReservations = history
+      .filter(
+        (entry) =>
+          entry.reservation?.collection?.date &&
+          entry.reservation.status === "confirmed" &&
+          moment(entry.reservation.collection.date, "DD/MM/YYYY").isAfter(
+            moment(),
+            "day"
+          )
+      )
+      .map((entry) => ({
+        date: moment(entry.reservation.collection.date, "DD/MM/YYYY").toDate(),
+      }))
+      .sort((a, b) => a.date - b.date);
+
+    if (futureReservations.length === 0) {
+      return res.status(200).json({ date: null });
+    }
+
+    const nextDate = moment(futureReservations[0].date).format("DD/MM/YYYY");
+    res.status(200).json({ date: nextDate });
+  } catch (err) {
+    console.error("Error fetching next booked collection:", err.message);
     res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
@@ -704,7 +740,7 @@ exports.updateUserInfo = async (req, res) => {
           }
         }
       }
-      user.profileImage = `/uploads/${profileImage.filename}`;
+      user.profileImage = `/Uploads/${profileImage.filename}`;
     }
 
     user.name = name;

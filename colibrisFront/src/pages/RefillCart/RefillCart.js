@@ -24,6 +24,7 @@ const RefillCart = () => {
   const [userPoints, setUserPoints] = useState(0);
   const [userCO2Saved, setUserCO2Saved] = useState(0);
   const navigate = useNavigate();
+  const authToken = localStorage.getItem("authToken");
 
   const getPriceMultiplier = (volume) => {
     switch (volume) {
@@ -51,7 +52,6 @@ const RefillCart = () => {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
         if (!authToken) {
           throw new Error("Please log in to view your cart");
         }
@@ -64,12 +64,12 @@ const RefillCart = () => {
             ...item,
             article: {
               ...item.article,
-              CO2: item.article.CO2_refill || 0, // Rename CO2_refill to CO2
+              CO2: item.article.CO2_refill || 0,
             },
             CO2:
               item.CO2_refill ||
               item.article.CO2_refill * getPriceMultiplier(item.volume) ||
-              0, // Use CO2
+              0,
           }));
         setProductCartItem(validItems);
       } catch (err) {
@@ -80,38 +80,35 @@ const RefillCart = () => {
       }
     };
 
-    const fetchAvailableCollections = async () => {
+    const fetchUserBookedCollection = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
         const response = await axios.get(
-          `${BACKEND_URL}/available-collections`,
+          `${BACKEND_URL}/next-booked-collection`,
           {
             headers: { Authorization: `Bearer ${authToken}` },
           }
         );
-        const collections = response.data;
-        if (collections && collections.length > 0) {
-          const dates = collections
-            .map((col) => moment(col.date, "DD/MM/YYYY").toDate())
-            .filter((d) => d && !isNaN(d.getTime()) && d > new Date())
-            .sort((a, b) => a - b);
-          if (dates.length > 0) {
-            setNextCollectionDate(dates[0]);
-          } else {
-            setNextCollectionDate(null);
-          }
+        const { date } = response.data;
+        if (date) {
+          const parsedDate = moment(date, "DD/MM/YYYY").toDate();
+          console.log(
+            "Fetched nextCollectionDate:",
+            date,
+            "Parsed:",
+            parsedDate
+          );
+          setNextCollectionDate(parsedDate);
         } else {
           setNextCollectionDate(null);
         }
       } catch (error) {
-        console.error("Error fetching available collections:", error);
-        setError("Failed to load collection dates.");
+        console.error("Error fetching next booked collection:", error);
+        setError("Failed to load booked collection date.");
       }
     };
 
     const fetchUserPoints = async () => {
       try {
-        const authToken = localStorage.getItem("authToken");
         const response = await axios.get(`${BACKEND_URL}/orders/points`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
@@ -124,13 +121,14 @@ const RefillCart = () => {
     };
 
     fetchCart();
-    fetchAvailableCollections();
-    fetchUserPoints();
-  }, []);
+    if (authToken) {
+      fetchUserBookedCollection();
+      fetchUserPoints();
+    }
+  }, [authToken]);
 
   const handleRemove = async (id) => {
     try {
-      const authToken = localStorage.getItem("authToken");
       await axios.delete(`${BACKEND_URL}/refill-cart/remove/${id}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -141,14 +139,13 @@ const RefillCart = () => {
       toast.success("Article supprimé du panier !");
     } catch (error) {
       console.error("Error removing item from refill cart:", error);
-      setError("Failed to remove item: " + error.message);
-      toast.error("Failed to remove item: " + error.message);
+      setError(error.response?.data?.message || "Failed to remove item.");
+      toast.error(error.response?.data?.message || "Failed to remove item.");
     }
   };
 
   const handleIncrease = async (id, volume) => {
     try {
-      const authToken = localStorage.getItem("authToken");
       const item = productCartItem.find(
         (p) => p.article._id === id && p.volume === volume
       );
@@ -156,18 +153,19 @@ const RefillCart = () => {
 
       if (item.article.stock < item.quantity + 1) {
         setError(`Insufficient stock for ${item.article.nom} (${volume}).`);
+        toast.error(`Insufficient stock for ${item.article.nom} (${volume}).`);
         return;
       }
 
       const newQuantity = item.quantity + 1;
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = item.article.prix * multiplier;
-      const adjustedCO2 = item.article.CO2 * multiplier; // Use CO2
+      const adjustedCO2 = item.article.CO2 * multiplier;
 
       setProductCartItem((prev) =>
         prev.map((p) =>
           p.article._id === id && p.volume === volume
-            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 } // Use CO2
+            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 }
             : p
         )
       );
@@ -180,20 +178,22 @@ const RefillCart = () => {
           quantity: newQuantity,
           volume,
           price: adjustedPrice,
-          CO2: adjustedCO2, // Use CO2
+          CO2: adjustedCO2,
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
+      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
-      setError("Failed to update quantity: " + error.message);
-      toast.error("Failed to update quantity: " + error.message);
+      setError(error.response?.data?.message || "Failed to update quantity.");
+      toast.error(
+        error.response?.data?.message || "Failed to update quantity."
+      );
     }
   };
 
   const handleDecrease = async (id, volume) => {
     try {
-      const authToken = localStorage.getItem("authToken");
       const item = productCartItem.find(
         (p) => p.article._id === id && p.volume === volume
       );
@@ -202,12 +202,12 @@ const RefillCart = () => {
       const newQuantity = item.quantity - 1;
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = item.article.prix * multiplier;
-      const adjustedCO2 = item.article.CO2 * multiplier; // Use CO2
+      const adjustedCO2 = item.article.CO2 * multiplier;
 
       setProductCartItem((prev) =>
         prev.map((p) =>
           p.article._id === id && p.volume === volume
-            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 } // Use CO2
+            ? { ...p, quantity: newQuantity, CO2: adjustedCO2 }
             : p
         )
       );
@@ -220,14 +220,17 @@ const RefillCart = () => {
           quantity: newQuantity,
           volume,
           price: adjustedPrice,
-          CO2: adjustedCO2, // Use CO2
+          CO2: adjustedCO2,
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
+      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
-      setError("Failed to update quantity: " + error.message);
-      toast.error("Failed to update quantity: " + error.message);
+      setError(error.response?.data?.message || "Failed to update quantity.");
+      toast.error(
+        error.response?.data?.message || "Failed to update quantity."
+      );
     }
   };
 
@@ -242,15 +245,6 @@ const RefillCart = () => {
 
   const handleConfirmCheckout = async () => {
     try {
-      const authToken = localStorage.getItem("authToken");
-      const items = productCartItem.map((product) => ({
-        articleId: product.article._id,
-        quantity: product.quantity,
-        volume: product.volume,
-        price: product.article.prix * getPriceMultiplier(product.volume),
-        CO2: product.CO2, // Use CO2
-      }));
-
       if (paymentMethod === "points" && userPoints < totalPointsRequired) {
         setError("Points insuffisants pour compléter cette commande.");
         toast.error("Points insuffisants pour compléter cette commande.");
@@ -263,15 +257,51 @@ const RefillCart = () => {
         return;
       }
 
+      if (deliveryOption === "custom" && !deliveryDate) {
+        setError("Veuillez sélectionner une date de livraison.");
+        toast.error("Veuillez sélectionner une date de livraison.");
+        return;
+      }
+      if (deliveryOption === "collection" && !nextCollectionDate) {
+        setError("Aucune date de collecte réservée disponible.");
+        toast.error("Aucune date de collecte réservée disponible.");
+        return;
+      }
+
+      let formattedDeliveryDate;
+      if (deliveryOption === "custom") {
+        const parsedCustomDate = moment(deliveryDate, "YYYY-MM-DD");
+        if (!parsedCustomDate.isValid()) {
+          setError("Date de livraison personnalisée invalide.");
+          toast.error("Date de livraison personnalisée invalide.");
+          return;
+        }
+        formattedDeliveryDate = parsedCustomDate.format("DD/MM/YYYY");
+      } else {
+        formattedDeliveryDate = moment(nextCollectionDate).format("DD/MM/YYYY");
+      }
+
+      console.log(
+        "Sending order with deliveryDate:",
+        formattedDeliveryDate,
+        "Option:",
+        deliveryOption
+      );
+
+      const items = productCartItem.map((product) => ({
+        articleId: product.article._id,
+        quantity: product.quantity,
+        volume: product.volume,
+        price: product.article.prix * getPriceMultiplier(product.volume),
+        CO2: product.CO2,
+      }));
+
       const response = await axios.post(
         `${BACKEND_URL}/orders/create`,
         {
           items,
           deliveryOption,
-          deliveryDate:
-            deliveryOption === "custom"
-              ? new Date(deliveryDate)
-              : nextCollectionDate,
+          deliveryDate: formattedDeliveryDate,
           usePoints: paymentMethod === "points",
           pointsToUse: paymentMethod === "hybrid" ? pointsToUse : 0,
           type: "refill",
@@ -280,6 +310,10 @@ const RefillCart = () => {
       );
 
       if (response.status === 201) {
+        // Clear backend cart
+        await axios.delete(`${BACKEND_URL}/refill-cart/clear-cart`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
         setProductCartItem([]);
         setShowDeliveryPopup(false);
         setShowNavigationPopup(true);
@@ -309,12 +343,12 @@ const RefillCart = () => {
   }, 0);
 
   const totalCO2Saved = productCartItem.reduce((acc, product) => {
-    const CO2 = product.CO2 ?? 0; // Use CO2
+    const CO2 = product.CO2 ?? 0;
     const quantity = product.quantity ?? 0;
     return acc + CO2 * quantity;
   }, 0);
 
-  const pointsValue = pointsToUse * 0.1; // 1 point = 0.1 TND
+  const pointsValue = pointsToUse * 0.1;
   const adjustedTotal =
     paymentMethod === "hybrid" ? finalTotal - pointsValue : finalTotal;
 
@@ -590,7 +624,7 @@ const RefillCart = () => {
                 />
                 Prochain jour de collecte (
                 {nextCollectionDate
-                  ? new Date(nextCollectionDate).toLocaleDateString("fr-TN")
+                  ? moment(nextCollectionDate).format("DD/MM/YYYY")
                   : "Pas de collecte disponible"}
                 )
               </label>

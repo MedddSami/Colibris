@@ -9,6 +9,7 @@ const fs = require("fs");
 const auth = require("../middleware/authMiddleware");
 const moment = require("moment");
 const axios = require("axios");
+const sendEmail = require("../utils/sendEmail");
 
 // Multer configuration for file uploads
 const storage = multer.diskStorage({
@@ -179,7 +180,7 @@ router.delete("/:id", auth, isAdmin, async (req, res) => {
 router.post("/purchase/:packId", auth, async (req, res) => {
   try {
     console.log(
-      "Using updated packRoutes.js with deliveryOption handling - Version 2025-07-03"
+      "Using updated packRoutes.js with deliveryOption handling - Version 2025-07-29"
     );
     const packId = req.params.packId;
     const { deliveryOption, deliveryDate, location } = req.body;
@@ -208,15 +209,6 @@ router.post("/purchase/:packId", auth, async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Check if pack is already purchased
-    const alreadyPurchased = user.purchasedPacks.some(
-      (p) => p.packId.toString() === packId && p.status === "pending"
-    );
-    if (alreadyPurchased) {
-      console.error("Pack already purchased:", packId);
-      return res.status(400).json({ message: "Pack already purchased" });
-    }
-
     // Explicitly validate deliveryOption
     const validDeliveryOptions = ["custom", "collection"];
     if (!deliveryOption || !validDeliveryOptions.includes(deliveryOption)) {
@@ -232,12 +224,32 @@ router.post("/purchase/:packId", auth, async (req, res) => {
         .status(400)
         .json({ message: "Delivery date is required for custom delivery" });
     }
-    if (deliveryDate && moment(deliveryDate).isBefore(moment(), "day")) {
-      return res
-        .status(400)
-        .json({ message: "Delivery date cannot be in the past" });
+
+    if (deliveryDate) {
+      const parsedDate = moment(deliveryDate, "DD/MM/YYYY", true);
+      if (!parsedDate.isValid()) {
+        console.error(`Invalid deliveryDate format: ${deliveryDate}`);
+        return res
+          .status(400)
+          .json({ message: "Invalid delivery date format. Use DD/MM/YYYY" });
+      }
+
+      const today = moment().startOf("day");
+      console.log(
+        "Parsed deliveryDate:",
+        parsedDate.format("DD/MM/YYYY"),
+        "Today:",
+        today.format("DD/MM/YYYY")
+      );
+      if (parsedDate.isBefore(today)) {
+        return res
+          .status(400)
+          .json({ message: "Delivery date cannot be in the past" });
+      }
     }
-    if (deliveryOption === "collection") {
+
+    // Validate collection date only for custom delivery
+    if (deliveryOption === "custom") {
       try {
         const response = await axios.get(
           "http://localhost:5001/available-collections",
@@ -253,7 +265,7 @@ router.post("/purchase/:packId", auth, async (req, res) => {
           moment(col.date, "DD/MM/YYYY").toDate()
         );
         const validCollectionDate = collectionDates.find((date) =>
-          moment(date).isSame(moment(deliveryDate), "day")
+          moment(date).isSame(moment(deliveryDate, "DD/MM/YYYY"), "day")
         );
         if (!validCollectionDate) {
           return res.status(400).json({ message: "Invalid collection date" });
@@ -265,6 +277,7 @@ router.post("/purchase/:packId", auth, async (req, res) => {
           .json({ message: "Error validating collection date" });
       }
     }
+    // Skip collection validation for deliveryOption: "collection" as it's a confirmed reservation
 
     // Log the data being pushed
     const purchaseData = {
@@ -272,7 +285,9 @@ router.post("/purchase/:packId", auth, async (req, res) => {
       status: "pending",
       location: location || "none",
       deliveryOption,
-      deliveryDate: deliveryDate ? new Date(deliveryDate) : null,
+      deliveryDate: deliveryDate
+        ? moment(deliveryDate, "DD/MM/YYYY").toDate()
+        : null,
     };
     console.log("Pushing to purchasedPacks:", purchaseData);
 
@@ -282,6 +297,22 @@ router.post("/purchase/:packId", auth, async (req, res) => {
     console.log(
       `Purchase request submitted for pack ${packId} by user ${userId}`
     );
+
+    const admin = await JWTUser.findOne({ role: "admin" });
+    if (admin) {
+      await sendEmail(
+        admin.email,
+        "Nouvelle demande d'achat",
+        `L'utilisateur ${
+          user.name
+        } a soumis une demande d'achat pour le pack "${
+          pack.name
+        }" avec livraison ${
+          deliveryOption === "custom" ? "personnalisée" : "le jour de collecte"
+        } le ${deliveryDate}.`
+      );
+    }
+
     res.json({ message: "Purchase request submitted" });
   } catch (error) {
     console.error("Error purchasing pack:", error.message, error.stack);

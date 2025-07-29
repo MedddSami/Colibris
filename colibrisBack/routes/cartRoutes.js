@@ -14,5 +14,6 @@ router.delete(
 );
 
 router.put("/update", authMiddleware, cartController.updateCartItemQuantity);
+router.delete("/clear", authMiddleware, cartController.clearCart);
 
 module.exports = router;
