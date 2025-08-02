@@ -1,9 +1,28 @@
 import React, { useState, useEffect } from "react";
-import { Package, Edit, Trash2, Plus, Upload } from "lucide-react";
-import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
+import { Package, Edit, Trash2, Plus, Upload, X } from "lucide-react";
 import "./PackManagement.css";
+import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
+const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="sm-confirmation-popup">
+      <div className="sm-confirmation-popup-content">
+        <p className="sm-confirmation-popup-message">{message}</p>
+        <div className="sm-confirmation-popup-actions">
+          <button className="sm-confirmation-popup-confirm" onClick={onConfirm}>
+            Confirmer
+          </button>
+          <button className="sm-confirmation-popup-cancel" onClick={onCancel}>
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const PackManagement = () => {
   const [packs, setPacks] = useState([]);
@@ -89,7 +108,7 @@ const PackManagement = () => {
       await grantPackAccess(userId, packId, token);
       const data = await getPendingPurchases(token);
       setPendingPurchases(data);
-      toast.success("Access granted successfully!");
+      toast.success("Accès accordé avec succès !");
     } catch (error) {
       console.error("Grant access error:", error.response?.data || error.message);
       toast.error("Error granting access: " + (error.response?.data?.message || error.message));
@@ -126,141 +145,175 @@ const PackManagement = () => {
       }
     }, [pack]);
 
+    const handleCancel = () => {
+      setShowForm(false);
+      setEditingPack(null);
+    };
+
+    const handleFileChange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        setFormData({
+          ...formData,
+          photo: file,
+          preview: URL.createObjectURL(file),
+        });
+      }
+    };
+
     return (
-      <form
-        className="pack-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit(formData);
-        }}
-      >
-        <div className="form-group">
-          <label htmlFor="photo-upload">Photo (jpg, jpeg, png)</label>
-          <div className="photo-upload-container">
-            <button
-              type="button"
-              className="photo-upload-btn"
-              onClick={() => document.getElementById("photo-upload").click()}
-            >
-              <Upload size={18} /> Upload Photo
+      <div className="sm-modal">
+        <div className="sm-modal-content">
+          <div className="sm-modal-header">
+            <h3>{pack ? "Modifier le paquet" : "Ajouter un paquet"}</h3>
+            <button className="sm-close-btn" onClick={handleCancel}>
+              <X size={18} />
             </button>
-            <input
-              id="photo-upload"
-              type="file"
-              accept="image/jpeg,image/jpg,image/png"
-              style={{ display: "none" }}
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  setFormData({
-                    ...formData,
-                    photo: file,
-                    preview: URL.createObjectURL(file),
-                  });
-                }
+          </div>
+          <div className="sm-modal-body">
+            <form
+              className="sm-article-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                onSubmit(formData);
               }}
-            />
-            {formData.preview && (
-              <img src={formData.preview} alt="Preview" className="form-preview-image" />
-            )}
+            >
+              <div className="sm-form-group">
+                <label>
+                  Photo {!editingPack && <span className="sm-required">*</span>}
+                </label>
+                <div className="sm-image-upload-container">
+                  <label className="sm-image-upload-label">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="sm-image-upload-input"
+                      required={!editingPack && !formData.preview}
+                    />
+                    <div className="sm-image-upload-content">
+                      {formData.preview ? (
+                        <img src={formData.preview} alt="Preview" className="sm-preview-image" />
+                      ) : (
+                        <div className="sm-upload-placeholder">
+                          <Upload size={24} />
+                          <span>Cliquez pour télécharger</span>
+                        </div>
+                      )}
+                    </div>
+                  </label>
+                  {formData.preview && (
+                    <button
+                      type="button"
+                      className="sm-remove-image-btn"
+                      onClick={() => setFormData({ ...formData, photo: null, preview: null })}
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="sm-form-group">
+                <label>
+                  Titre <span className="sm-required">*</span>
+                </label>
+                <input
+                  placeholder="Name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="sm-form-group">
+                <label>Description</label>
+                <input
+                  placeholder="Description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                />
+              </div>
+              <div className="sm-form-row">
+                <div className="sm-form-group">
+                  <label>
+                    Prix (Dt) <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Price (Dt)"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                    required
+                    min="0"
+                    step="0.01"
+                  />
+                  <label>
+                    Période d'accès (Mois) <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Access Period (Months)"
+                    value={formData.period}
+                    onChange={(e) => setFormData({ ...formData, period: Number(e.target.value) })}
+                    required
+                    min="1"
+                  />
+                </div>
+                <div className="sm-form-group">
+                  <label>
+                    Points <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Points"
+                    value={formData.points}
+                    onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
+                    required
+                    min="0"
+                  />
+                  <label>
+                    Nombre de collectes gratuites <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Free Collections"
+                    value={formData.collecteNumber}
+                    onChange={(e) => setFormData({ ...formData, collecteNumber: Number(e.target.value) })}
+                    required
+                    min="0"
+                  />
+                </div>
+              </div>
+              <div className="sm-form-group sm-checkbox-group">
+                <label className="sm-checkbox-label">
+                  Afficher
+                  <input
+                    type="checkbox"
+                    checked={formData.isDisplayed}
+                    onChange={(e) => setFormData({ ...formData, isDisplayed: e.target.checked })}
+                  />
+                </label>
+              </div>
+              <div className="sm-action-buttons">
+                <button type="submit" className="sm-submit-btn">
+                  {pack ? "Modifier" : "Ajouter"}
+                </button>
+                <button type="button" className="sm-cancel-btn" onClick={handleCancel}>
+                  Annuler
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-
-        <div className="form-group">
-          <label htmlFor="name">Titre</label>
-          <input
-            id="name"
-            placeholder="Name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="description">Description</label>
-          <input
-            id="description"
-            placeholder="Description"
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="price">Prix (Dt)</label>
-          <input
-            id="price"
-            type="number"
-            placeholder="Price (Dt)"
-            value={formData.price}
-            onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-            required
-            min="0"
-            step="0.01"
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="points">Points à gagner</label>
-          <input
-            id="points"
-            type="number"
-            placeholder="Points"
-            value={formData.points}
-            onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
-            required
-            min="0"
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="period">Période d'accès (Mois)</label>
-          <input
-            id="period"
-            type="number"
-            placeholder="Access Period (Months)"
-            value={formData.period}
-            onChange={(e) => setFormData({ ...formData, period: Number(e.target.value) })}
-            required
-            min="1"
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="collecteNumber">Nombre de collectes gratuites</label>
-          <input
-            id="collecteNumber"
-            type="number"
-            placeholder="Free Collections"
-            value={formData.collecteNumber}
-            onChange={(e) => setFormData({ ...formData, collecteNumber: Number(e.target.value) })}
-            required
-            min="0"
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="isDisplayed">Afficher</label>
-          <input
-            id="isDisplayed"
-            type="checkbox"
-            checked={formData.isDisplayed}
-            onChange={(e) => setFormData({ ...formData, isDisplayed: e.target.checked })}
-          />
-        </div>
-
-        <button type="submit" className="submit-btn">{pack ? "Update" : "Add"} Pack</button>
-      </form>
+      </div>
     );
   };
 
   return (
-    <div className="pack-container">
+    <div className="sm-container">
       <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover />
-      <div className="pack-header">
-        <h2><Package className="header-icon" /> Gestion des paquets</h2>
-        <button className="add-btn" onClick={() => { setShowForm(true); setEditingPack(null); }}>
+      <div className="sm-header">
+        <h2><Package className="sm-header-icon" /> Gestion des paquets</h2>
+        <button className="sm-add-btn" onClick={() => { setShowForm(true); setEditingPack(null); }}>
           <Plus size={18} /> Ajouter un paquet
         </button>
       </div>
@@ -268,45 +321,45 @@ const PackManagement = () => {
       {showForm && <PackForm pack={editingPack} onSubmit={editingPack ? modifierPack : ajouterPack} />}
 
       <h3>Paquets</h3>
-      <div className="table-container">
-        <table className="pack-table">
-          <thead>
-            <tr>
-              <th>Titre</th>
-              <th>Description</th>
-              <th>Prix</th>
-              <th>Points</th>
-              <th>Période (Months)</th>
-              <th>Collectes Gratuites</th>
-              <th>Photo</th>
-              <th>Affiché</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {packs.map((pack) => (
-              <tr key={pack._id}>
-                <td>{pack.name}</td>
-                <td>{pack.description || "N/A"}</td>
-                <td>{pack.price.toFixed(2)}</td>
-                <td>{pack.points}</td>
-                <td>{pack.period}</td>
-                <td>{pack.collecteNumber}</td>
-                <td>
-                  {pack.photo ? (
-                    <img
-                      src={`${BACKEND_URL}${pack.photo}`}
-                      alt={pack.name}
-                      className="table-image"
-                    />
-                  ) : (
-                    "No image"
-                  )}
-                </td>
-                <td>{pack.isDisplayed ? "Yes" : "No"}</td>
-                <td>
+      <table className="sm-table">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Description</th>
+            <th>Prix</th>
+            <th>Points</th>
+            <th>Période (Months)</th>
+            <th>Collectes Gratuites</th>
+            <th>Photo</th>
+            <th>Affiché</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {packs.map((pack) => (
+            <tr key={pack._id}>
+              <td>{pack.name}</td>
+              <td>{pack.description || "N/A"}</td>
+              <td>{pack.price.toFixed(2)}</td>
+              <td>{pack.points}</td>
+              <td>{pack.period}</td>
+              <td>{pack.collecteNumber}</td>
+              <td>
+                {pack.photo ? (
+                  <img
+                    src={`${BACKEND_URL}${pack.photo}`}
+                    alt={pack.name}
+                    className="sm-table-image"
+                  />
+                ) : (
+                  "No image"
+                )}
+              </td>
+              <td>{pack.isDisplayed ? "Yes" : "No"}</td>
+              <td>
+                <div className="sm-action-buttons">
                   <button
-                    className="edit-btn pack-edit-btn"
+                    className="sm-edit-btn"
                     onClick={() => {
                       setEditingPack(pack);
                       setShowForm(true);
@@ -315,143 +368,96 @@ const PackManagement = () => {
                     <Edit size={18} />
                   </button>
                   <button
-                    className="delete-btn pack-delete-btn"
+                    className="sm-delete-btn"
                     onClick={() => setShowDeleteConfirm(pack._id)}
                   >
                     <Trash2 size={18} />
                   </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
       {showDeleteConfirm && (
-        <div className="confirmation-popup">
-          <div className="confirmation-popup-content">
-            <div className="confirmation-popup-message">
-              Etes-vous sur de supprimer ce paquet ?
-            </div>
-            <div className="confirmation-popup-actions">
-              <button
-                className="confirmation-popup-confirm"
-                onClick={() => supprimerPack(showDeleteConfirm)}
-              >
-                Supprimer
-              </button>
-              <button
-                className="confirmation-popup-cancel"
-                onClick={() => setShowDeleteConfirm(null)}
-              >
-                Annuler
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationPopup
+          isOpen={true}
+          message="Etes-vous sur de supprimer ce paquet ?"
+          onConfirm={() => supprimerPack(showDeleteConfirm)}
+          onCancel={() => setShowDeleteConfirm(null)}
+        />
       )}
 
       <h3>Achats en attente</h3>
-      <div className="table-container">
-        <table className="pack-table">
-          <thead>
-            <tr>
-              <th>Nom prénom</th>
-              <th>Email</th>
-              <th>Numéro</th>
-              <th>Paquet</th>
-              <th>Localisation</th>
-              <th>Option de livraison</th>
-              <th>Date de livraison</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pendingPurchases.map((user) =>
-              user.purchasedPacks
-                .filter((p) => p.status === "pending")
-                .map((pack) => (
-                  <tr key={`${user._id}-${pack.packId._id}`}>
-                    <td>{user.name}</td>
-                    <td>{user.email}</td>
-                    <td>{user.number.join(", ")}</td>
-                    <td>{pack.packId.name}</td>
-                    <td>{pack.location}</td>
-                    <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
-                    <td>
-                      {pack.deliveryDate
-                        ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
-                        : "N/A"}
-                    </td>
-                    <td>
-                      <div className="action-buttons">
-                        <button
-                          className="grant-access-btn"
-                          onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
-                        >
-                          Donner accès
-                        </button>
-                        <button
-                          className="reject-access-btn"
-                          onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
-                        >
-                          Rejeter
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <table className="sm-table">
+        <thead>
+          <tr>
+            <th>Nom prénom</th>
+            <th>Email</th>
+            <th>Numéro</th>
+            <th>Paquet</th>
+            <th>Localisation</th>
+            <th>Option de livraison</th>
+            <th>Date de livraison</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pendingPurchases.map((user) =>
+            user.purchasedPacks
+              .filter((p) => p.status === "pending")
+              .map((pack) => (
+                <tr key={`${user._id}-${pack.packId._id}`}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.number.join(", ")}</td>
+                  <td>{pack.packId.name}</td>
+                  <td>{pack.location}</td>
+                  <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
+                  <td>
+                    {pack.deliveryDate
+                      ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
+                      : "N/A"}
+                  </td>
+                  <td>
+                    <div className="sm-action-buttons">
+                      <button
+                        className="sm-edit-btn"
+                        onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
+                      >
+                        Accepter
+                      </button>
+                      <button
+                        className="sm-delete-btn"
+                        onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
+                      >
+                        Rejeter
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+          )}
+        </tbody>
+      </table>
 
       {showGrantConfirm && (
-        <div className="confirmation-popup">
-          <div className="confirmation-popup-content">
-            <div className="confirmation-popup-message">
-              Etes-vous sur de vouloir accorder l'accès à ce paquet ?
-            </div>
-            <div className="confirmation-popup-actions">
-              <button
-                className="confirmation-popup-confirm"
-                onClick={() => grantAccess(showGrantConfirm.userId, showGrantConfirm.packId)}
-              >
-                Donner Accès
-              </button>
-              <button
-                className="confirmation-popup-cancel"
-                onClick={() => setShowGrantConfirm(null)}
-              >
-                Annuler
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationPopup
+          isOpen={true}
+          message="Etes-vous sur de vouloir accorder l'accès à ce paquet ?"
+          onConfirm={() => grantAccess(showGrantConfirm.userId, showGrantConfirm.packId)}
+          onCancel={() => setShowGrantConfirm(null)}
+        />
       )}
 
       {showRejectConfirm && (
-        <div className="confirmation-popup">
-          <div className="confirmation-popup-content">
-            <div className="confirmation-popup-message">
-              Etes-vous sur de vouloir rejeter l'accès à ce paquet ?
-            </div>
-            <div className="confirmation-popup-actions">
-              <button
-                className="confirmation-popup-confirm"
-                onClick={() => rejectAccess(showRejectConfirm.userId, showRejectConfirm.packId)}
-              >
-                Rejeter
-              </button>
-              <button
-                className="confirmation-popup-cancel"
-                onClick={() => setShowRejectConfirm(null)}
-              >
-                Annuler
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationPopup
+          isOpen={true}
+          message="Etes-vous sur de vouloir rejeter l'accès à ce paquet ?"
+          onConfirm={() => rejectAccess(showRejectConfirm.userId, showRejectConfirm.packId)}
+          onCancel={() => setShowRejectConfirm(null)}
+        />
       )}
     </div>
   );

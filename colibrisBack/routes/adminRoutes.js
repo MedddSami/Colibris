@@ -13,7 +13,8 @@ router.post(
   authMiddleware,
   adminController.setCollectionDates
 );
-
+router.get("/chiffres", adminController.getChiffres);
+router.put("/chiffres/:id", authMiddleware, adminController.updateChiffre);
 router.post(
   "/respond-to-suggested-collection/:id",
   authMiddleware,

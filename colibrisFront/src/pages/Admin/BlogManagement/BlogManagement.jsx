@@ -1,24 +1,15 @@
-/*import React, { useState, useEffect } from "react";
-import {
-  FileText,
-  Edit,
-  Trash2,
-  Plus,
-  Image,
-  X,
-  Calendar,
-  Eye,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FileText, Edit, Trash2, Plus, Image, X, Calendar, Eye } from "lucide-react";
 import "./BlogManagement.css";
-import axios from "axios";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const API_URL = "http://localhost:5001/blogs";
-const token = localStorage.getItem("authToken");
-console.log(token);
+
 const fetchWithAuth = async (url, options = {}) => {
   const token = localStorage.getItem("authToken");
   if (!token) {
-    console.error("❌ No authToken found!");
+    toast.error("Please log in as admin!");
     return {
       ok: false,
       status: 403,
@@ -31,9 +22,10 @@ const fetchWithAuth = async (url, options = {}) => {
     ...options.headers,
   };
 
-  // If body is FormData, remove Content-Type (let the browser set it)
   if (options.body instanceof FormData) {
     delete headers["Content-Type"];
+  } else if (options.body && typeof options.body === "object" && !(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
   }
 
   return fetch(url, {
@@ -42,374 +34,151 @@ const fetchWithAuth = async (url, options = {}) => {
   });
 };
 
-const PostForm = ({ post, onSubmit, onClose }) => {
-  const [formData, setFormData] = useState(
-    post || {
-      titre: "",
-      contenu: "",
-      imageFile: null,
-    }
-  );
-
-  const handleImageChange = (e) => {
-    setFormData({
-      ...formData,
-      imageFile: e.target.files[0],
-    });
-  };
-
+const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
+  if (!isOpen) return null;
   return (
-    <form
-      className="post-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit(formData);
-      }}
-    >
-      <div className="form-group">
-        <label>Titre du post</label>
-        <input
-          placeholder="Entrez le titre..."
-          value={formData.titre}
-          onChange={(e) => setFormData({ ...formData, titre: e.target.value })}
-          className="input-field"
-        />
-      </div>
-
-      <div className="form-group">
-        <label>Contenu</label>
-        <textarea
-          placeholder="Écrivez votre contenu..."
-          value={formData.contenu}
-          onChange={(e) =>
-            setFormData({ ...formData, contenu: e.target.value })
-          }
-          className="text-area"
-          rows={10}
-        />
-      </div>
-
-      <div className="form-group">
-        <label>Image</label>
-        <div className="image-upload">
-          <label className="upload-button">
-            <Image size={18} />
-            <span>Choisir une image</span>
-            <input type="file" accept="image/*" onChange={handleImageChange} />
-          </label>
-        </div>
-      </div>
-
-      <div className="form-buttons">
-        <button type="button" className="cancel-btn" onClick={onClose}>
-          Annuler
-        </button>
-        <button type="submit" className="submit-btn">
-          {post ? "Mettre à jour" : "Publier"}
-        </button>
-      </div>
-    </form>
-  );
-};
-
-const BlogManagement = () => {
-  const [posts, setPosts] = useState([]);
-  const [editingPost, setEditingPost] = useState(null);
-  const [showNewPostModal, setShowNewPostModal] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  useEffect(() => {
-    fetch(API_URL)
-      .then((res) => res.json())
-      .then(setPosts)
-      .catch((err) => console.error("Error fetching posts:", err));
-  }, []);
-
-  const handleAddPost = async (post) => {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      console.error("❌ No authToken found!");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("title", post.titre);
-    formData.append("cont", post.contenu);
-    if (post.imageFile) formData.append("image", post.imageFile);
-    console.log(formData);
-
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          // **Do NOT manually set Content-Type for FormData** (let the browser handle it)
-        },
-      });
-
-      console.log(" Response Status:", res.status); // Debugging response status
-
-      if (res.ok) {
-        const newPost = await res.json();
-        setPosts([newPost.blog, ...posts]);
-        setShowNewPostModal(false);
-      } else {
-        const errorData = await res.json();
-        console.error(" Error from backend:", errorData);
-      }
-    } catch (err) {
-      console.error(" Error adding post:", err);
-    }
-  };
-
-  const handleUpdatePost = async (post) => {
-    try {
-      const res = await fetchWithAuth(`${API_URL}/${post.id}`, {
-        method: "PUT",
-        body: JSON.stringify({ title: post.titre, cont: post.contenu }),
-      });
-      if (res.ok) {
-        const updatedPost = await res.json();
-        setPosts(posts.map((p) => (p.id === post.id ? updatedPost : p)));
-        setEditingPost(null);
-      }
-    } catch (err) {
-      console.error("Error updating post:", err);
-    }
-  };
-
-  const handleDeletePost = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) {
-      try {
-        const res = await fetchWithAuth(`${API_URL}/${id}`, {
-          method: "DELETE",
-        });
-        if (res.ok) setPosts(posts.filter((p) => p.id !== id));
-      } catch (err) {
-        console.error("Error deleting post:", err);
-      }
-    }
-  };
-
-  return (
-    <div className="blog-management">
-      <div className="dashboard-header">
-        <div className="header-title">
-          <FileText className="header-icon" />
-          <h2>Gestion du Blog</h2>
-        </div>
-        <div className="header-actions">
-          <input
-            type="text"
-            placeholder="Rechercher..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
-          <button className="add-btn" onClick={() => setShowNewPostModal(true)}>
-            <Plus size={18} />
-            <span>Nouveau Post</span>
+    <div className="bm-confirmation-popup">
+      <div className="bm-confirmation-popup-content">
+        <p className="bm-confirmation-popup-message">{message}</p>
+        <div className="bm-confirmation-popup-actions">
+          <button className="bm-confirmation-popup-confirm" onClick={onConfirm}>
+            Confirmer
+          </button>
+          <button className="bm-confirmation-popup-cancel" onClick={onCancel}>
+            Annuler
           </button>
         </div>
       </div>
-      <div className="posts-grid">
-        {posts.map((post) => (
-          <div className="post-card" key={post.id}>
-            <div className="post-image-container">
-              <img
-                src={`http://localhost:5001/${post.image}`}
-                alt={post.title}
-                className="post-image"
-              />
-            </div>
-            <div className="post-content">
-              <h3>{post.title}</h3>
-              <p className="post-excerpt">{post.cont.substring(0, 100)}...</p>
-              <div className="post-metadata">
-                <span className="post-date">
-                  <Calendar size={14} />
-                  {new Date(post.datePublication).toLocaleDateString()}
-                </span>
-                <span className="post-views">
-                  <Eye size={14} /> {Math.floor(Math.random() * 1000)} vues
-                </span>
-              </div>
-              <div className="post-actions">
-                <button
-                  className="edit-btn"
-                  onClick={() => setEditingPost(post)}
-                >
-                  <Edit size={16} /> Modifier
-                </button>
-                <button
-                  className="delete-btn"
-                  onClick={() => handleDeletePost(post.id)}
-                >
-                  <Trash2 size={16} /> Supprimer
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {showNewPostModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h3>Créer un nouveau post</h3>
-              <button
-                className="close-modal-btn"
-                onClick={() => setShowNewPostModal(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <PostForm
-              onSubmit={handleAddPost}
-              onClose={() => setShowNewPostModal(false)}
-            />
-          </div>
-        </div>
-      )}
-
-      {editingPost && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h3>Modifier le post</h3>
-              <button
-                className="close-modal-btn"
-                onClick={() => setEditingPost(null)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <PostForm
-              post={editingPost}
-              onSubmit={handleUpdatePost}
-              onClose={() => setEditingPost(null)}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-export default BlogManagement;*/
-import React, { useState, useEffect } from "react";
-import {
-  FileText,
-  Edit,
-  Trash2,
-  Plus,
-  Image,
-  X,
-  Calendar,
-  Eye,
-} from "lucide-react";
-import "./BlogManagement.css";
-import axios from "axios";
-
-const API_URL = "http://localhost:5001/blogs";
-const token = localStorage.getItem("authToken");
-console.log(token);
-const fetchWithAuth = async (url, options = {}) => {
-  const token = localStorage.getItem("authToken");
-  if (!token) {
-    console.error("❌ No authToken found!");
-    return {
-      ok: false,
-      status: 403,
-      json: async () => ({ message: "Forbidden" }),
-    };
-  }
-
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    ...options.headers,
-  };
-
-  // If body is FormData, remove Content-Type (let the browser set it)
-  if (options.body instanceof FormData) {
-    delete headers["Content-Type"];
-  }
-
-  return fetch(url, {
-    ...options,
-    headers,
-  });
-};
-
 const PostForm = ({ post, onSubmit, onClose }) => {
   const [formData, setFormData] = useState(
-    post || {
-      titre: "",
-      contenu: "",
-      imageFile: null,
-    }
+    post
+      ? {
+        titre: post.title || "",
+        contenu: post.cont || "",
+        imageFile: null,
+        preview: post.image ? `http://localhost:5001/${post.image}` : null,
+        id: post._id || "",
+      }
+      : {
+        titre: "",
+        contenu: "",
+        imageFile: null,
+        preview: null,
+        id: "",
+      }
   );
 
   const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({
+        ...formData,
+        imageFile: file,
+        preview: URL.createObjectURL(file),
+      });
+    }
+  };
+
+  const handleRemoveImage = () => {
     setFormData({
       ...formData,
-      imageFile: e.target.files[0],
+      imageFile: null,
+      preview: null,
     });
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
   return (
-    <form
-      className="post-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit(formData);
-      }}
-    >
-      <div className="form-group">
-        <label>Titre du post</label>
-        <input
-          placeholder="Entrez le titre..."
-          value={formData.titre}
-          onChange={(e) => setFormData({ ...formData, titre: e.target.value })}
-          className="input-field"
-        />
-      </div>
-
-      <div className="form-group">
-        <label>Contenu</label>
-        <textarea
-          placeholder="Écrivez votre contenu..."
-          value={formData.contenu}
-          onChange={(e) =>
-            setFormData({ ...formData, contenu: e.target.value })
-          }
-          className="text-area"
-          rows={10}
-        />
-      </div>
-
-      <div className="form-group">
-        <label>Image</label>
-        <div className="image-upload">
-          <label className="upload-button">
-            <Image size={18} />
-            <span>Choisir une image</span>
-            <input type="file" accept="image/*" onChange={handleImageChange} />
-          </label>
+    <div className="bm-modal">
+      <div className="bm-modal-content">
+        <div className="bm-modal-header">
+          <h3>{post ? "Modifier le post" : "Créer un nouveau post"}</h3>
+          <button className="bm-close-btn" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <div className="bm-modal-body">
+          <form className="bm-article-form" onSubmit={handleSubmit}>
+            <div className="bm-form-group">
+              <label>
+                Titre <span className="bm-required">*</span>
+              </label>
+              <input
+                placeholder="Entrez le titre..."
+                value={formData.titre}
+                onChange={(e) => setFormData({ ...formData, titre: e.target.value })}
+                className="bm-input-field"
+                required
+              />
+            </div>
+            <div className="bm-form-group">
+              <label>
+                Contenu <span className="bm-required">*</span>
+              </label>
+              <textarea
+                placeholder="Écrivez votre contenu..."
+                value={formData.contenu}
+                onChange={(e) => setFormData({ ...formData, contenu: e.target.value })}
+                className="bm-text-area"
+                rows={10}
+                required
+              />
+            </div>
+            <div className="bm-form-group">
+              <label>
+                Image {post ? "" : <span className="bm-required">*</span>}
+              </label>
+              <div className="bm-image-upload-container">
+                <label className="bm-image-upload-label">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="bm-image-upload-input"
+                    required={!post && !formData.preview}
+                  />
+                  <div className="bm-image-upload-content">
+                    {formData.preview ? (
+                      <img src={formData.preview} alt="Preview" className="bm-preview-image" />
+                    ) : (
+                      <div className="bm-upload-placeholder">
+                        <Image size={24} />
+                        <span>Cliquez pour télécharger</span>
+                      </div>
+                    )}
+                  </div>
+                </label>
+                {formData.preview && (
+                  <button
+                    type="button"
+                    className="bm-remove-image-btn"
+                    onClick={handleRemoveImage}
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="bm-action-buttons">
+              <button type="button" className="bm-cancel-btn" onClick={onClose}>
+                Annuler
+              </button>
+              <button type="submit" className="bm-submit-btn">
+                {post ? "Mettre à jour" : "Publier"}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
-
-      <div className="form-buttons">
-        <button type="button" className="cancel-btn" onClick={onClose}>
-          Annuler
-        </button>
-        <button type="submit" className="submit-btn">
-          {post ? "Mettre à jour" : "Publier"}
-        </button>
-      </div>
-    </form>
+    </div>
   );
 };
 
@@ -418,18 +187,54 @@ const BlogManagement = () => {
   const [editingPost, setEditingPost] = useState(null);
   const [showNewPostModal, setShowNewPostModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
 
   useEffect(() => {
-    fetch(API_URL)
-      .then((res) => res.json())
-      .then(setPosts)
-      .catch((err) => console.error("Error fetching posts:", err));
+    const fetchPosts = async () => {
+      try {
+        const res = await fetchWithAuth(API_URL);
+        if (res.ok) {
+          const data = await res.json();
+          console.log("Fetched posts:", data);
+          setPosts(data);
+        } else {
+          toast.error("Failed to fetch posts");
+        }
+      } catch (err) {
+        toast.error("Error fetching posts: " + err.message);
+      }
+    };
+    fetchPosts();
   }, []);
 
   const handleAddPost = async (post) => {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      console.error("❌ No authToken found!");
+    const formData = new FormData();
+    formData.append("title", post.titre);
+    formData.append("cont", post.contenu);
+    if (post.imageFile) formData.append("image", post.imageFile);
+
+    try {
+      const res = await fetchWithAuth(API_URL, {
+        method: "POST",
+        body: formData,
+      });
+      if (res.ok) {
+        const newPost = await res.json();
+        setPosts([newPost.blog, ...posts]);
+        setShowNewPostModal(false);
+        toast.success("Post créé avec succès !");
+      } else {
+        const errorData = await res.json();
+        toast.error("Error creating post: " + errorData.message);
+      }
+    } catch (err) {
+      toast.error("Error creating post: " + err.message);
+    }
+  };
+
+  const handleUpdatePost = async (post) => {
+    if (!editingPost || !editingPost._id) {
+      toast.error("Erreur: ID du post manquant ou invalide");
       return;
     }
 
@@ -437,115 +242,125 @@ const BlogManagement = () => {
     formData.append("title", post.titre);
     formData.append("cont", post.contenu);
     if (post.imageFile) formData.append("image", post.imageFile);
-    console.log(formData);
 
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          // **Do NOT manually set Content-Type for FormData** (let the browser handle it)
-        },
-      });
-
-      console.log(" Response Status:", res.status); // Debugging response status
-
-      if (res.ok) {
-        const newPost = await res.json();
-        setPosts([newPost.blog, ...posts]);
-        setShowNewPostModal(false);
-      } else {
-        const errorData = await res.json();
-        console.error(" Error from backend:", errorData);
-      }
-    } catch (err) {
-      console.error(" Error adding post:", err);
+    // Log FormData contents
+    console.log("FormData contents:");
+    for (const [key, value] of formData.entries()) {
+      console.log(`${key}: ${value}`);
     }
-  };
 
-  const handleUpdatePost = async (post) => {
     try {
-      const res = await fetchWithAuth(`${API_URL}/${post.id}`, {
+      console.log("Updating post with ID:", editingPost._id);
+      const res = await fetchWithAuth(`${API_URL}/${editingPost._id}`, {
         method: "PUT",
-        body: JSON.stringify({ title: post.titre, cont: post.contenu }),
+        body: formData,
       });
+      console.log("PUT response status:", res.status);
       if (res.ok) {
         const updatedPost = await res.json();
-        setPosts(posts.map((p) => (p.id === post.id ? updatedPost : p)));
+        console.log("Updated post:", updatedPost);
+        setPosts(posts.map((p) => (p._id === editingPost._id ? updatedPost : p)));
         setEditingPost(null);
+        toast.success("Post mis à jour avec succès !");
+        // Refresh posts to ensure UI consistency
+        const refreshRes = await fetchWithAuth(API_URL);
+        if (refreshRes.ok) {
+          setPosts(await refreshRes.json());
+        }
+      } else {
+        const errorData = await res.json();
+        console.log("PUT error response:", errorData);
+        toast.error("Error updating post: " + errorData.message);
       }
     } catch (err) {
-      console.error("Error updating post:", err);
+      console.error("Update error:", err);
+      toast.error("Error updating post: " + err.message);
     }
   };
 
   const handleDeletePost = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) {
-      try {
-        const res = await fetchWithAuth(`${API_URL}/${id}`, {
-          method: "DELETE",
-        });
-        if (res.ok) setPosts(posts.filter((p) => p.id !== id));
-      } catch (err) {
-        console.error("Error deleting post:", err);
+    try {
+      const res = await fetchWithAuth(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setPosts(posts.filter((p) => p._id !== id));
+        toast.success("Post supprimé avec succès !");
+      } else {
+        const errorData = await res.json();
+        toast.error("Error deleting post: " + errorData.message);
       }
+    } catch (err) {
+      toast.error("Error deleting post: " + err.message);
     }
+    setShowDeleteConfirm(null);
   };
 
+  const filteredPosts = posts.filter((post) =>
+    post.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <div className="blog-management">
-      <div className="dashboard-header">
-        <div className="header-title">
-          <FileText className="header-icon" />
+    <div className="bm-container">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover />
+      <div className="bm-header">
+        <div className="bm-header-title">
+          <FileText className="bm-header-icon" />
           <h2>Gestion du Blog</h2>
         </div>
-        <div className="header-actions">
-          <input
-            type="text"
-            placeholder="Rechercher..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
-          <button className="add-btn" onClick={() => setShowNewPostModal(true)}>
-            <Plus size={18} />
-            <span>Nouveau Post</span>
+        <div className="bm-header-actions">
+          <div className="bm-search-container">
+            <input
+              type="text"
+              placeholder="Rechercher..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="bm-search-input"
+            />
+          </div>
+          <button className="bm-add-btn" onClick={() => setShowNewPostModal(true)}>
+            <div className="bm-add-btn-content">
+              <Plus size={18} />
+              <span>Nouveau Post</span>
+            </div>
           </button>
         </div>
       </div>
-      <div className="posts-grid">
-        {posts.map((post) => (
-          <div className="post-card" key={post.id}>
-            <div className="post-image-container">
+      <div className="bm-posts-grid">
+        {filteredPosts.map((post) => (
+          <div className="bm-post-card" key={post._id}>
+            <div className="bm-post-image-container">
               <img
                 src={`http://localhost:5001/${post.image}`}
                 alt={post.title}
-                className="post-image"
+                className="bm-post-image"
               />
             </div>
-            <div className="post-content">
+            <div className="bm-post-content">
               <h3>{post.title}</h3>
-              <p className="post-excerpt">{post.cont.substring(0, 100)}...</p>
-              <div className="post-metadata">
-                <span className="post-date">
+              <p className="bm-post-excerpt">{post.cont.substring(0, 100)}...</p>
+              <div className="bm-post-metadata">
+                <span className="bm-post-date">
                   <Calendar size={14} />
-                  {new Date(post.datePublication).toLocaleDateString()}
+                  {new Date(post.datePublication).toLocaleDateString("fr-FR")}
                 </span>
-                <span className="post-views">
+                <span className="bm-post-views">
                   <Eye size={14} /> {Math.floor(Math.random() * 1000)} vues
                 </span>
               </div>
-              <div className="post-actions">
+              <div className="bm-post-actions">
                 <button
-                  className="edit-btn"
-                  onClick={() => setEditingPost(post)}
+                  className="bm-edit-btn"
+                  onClick={() => {
+                    console.log("Editing post:", post);
+                    setEditingPost(post);
+                  }}
                 >
                   <Edit size={16} /> Modifier
                 </button>
                 <button
-                  className="delete-btn"
-                  onClick={() => handleDeletePost(post.id)}
+                  className="bm-delete-btn"
+                  onClick={() => setShowDeleteConfirm(post._id)}
                 >
                   <Trash2 size={16} /> Supprimer
                 </button>
@@ -556,44 +371,27 @@ const BlogManagement = () => {
       </div>
 
       {showNewPostModal && (
-        <div className="modal-overlay">
-          <div className="modal-content-blog-management">
-            <div className="modal-header">
-              <h3>Créer un nouveau post</h3>
-              <button
-                className="close-modal-btn"
-                onClick={() => setShowNewPostModal(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <PostForm
-              onSubmit={handleAddPost}
-              onClose={() => setShowNewPostModal(false)}
-            />
-          </div>
-        </div>
+        <PostForm
+          onSubmit={handleAddPost}
+          onClose={() => setShowNewPostModal(false)}
+        />
       )}
 
       {editingPost && (
-        <div className="modal-overlay">
-          <div className="modal-content-blog-management">
-            <div className="modal-header">
-              <h3>Modifier le post</h3>
-              <button
-                className="close-modal-btn"
-                onClick={() => setEditingPost(null)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <PostForm
-              post={editingPost}
-              onSubmit={handleUpdatePost}
-              onClose={() => setEditingPost(null)}
-            />
-          </div>
-        </div>
+        <PostForm
+          post={editingPost}
+          onSubmit={handleUpdatePost}
+          onClose={() => setEditingPost(null)}
+        />
+      )}
+
+      {showDeleteConfirm && (
+        <ConfirmationPopup
+          isOpen={true}
+          message="Êtes-vous sûr de vouloir supprimer ce post ?"
+          onConfirm={() => handleDeletePost(showDeleteConfirm)}
+          onCancel={() => setShowDeleteConfirm(null)}
+        />
       )}
     </div>
   );

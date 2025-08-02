@@ -234,16 +234,13 @@ const SignUp = () => {
   };
 
   return (
-    <div className="signup-page">
-      <div className="signup-toast-container">
+    <div className="su-page">
+      <div className="su-toast-container">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`signup-toast signup-toast-${toast.type}`}
-          >
+          <div key={toast.id} className={`su-toast su-toast-${toast.type}`}>
             <span>{toast.message}</span>
             <button
-              className="signup-toast-close"
+              className="su-toast-close"
               onClick={() => removeToast(toast.id)}
             >
               ×
@@ -251,127 +248,119 @@ const SignUp = () => {
           </div>
         ))}
       </div>
-      <div className="signup-logo-wrapper">
-        <img src={logo1} alt="Logo" className="signup-logo-image" />
+      <div className="su-logo-wrapper">
+        <img src={logo1} alt="Logo" className="su-logo-image" />
       </div>
-      <div className="signup-form-wrapper">
+      <div className="su-form-wrapper">
         <h2>Bonjour !</h2>
         <p>Inscrivez-vous pour commencer</p>
-        <form id="signup-form" onSubmit={handleSubmit}>
-          <div className="signup-input-group">
-            <FaUser className="signup-icon" />
+        <form className="su-form" onSubmit={handleSubmit}>
+          <div className="su-input-group">
+            <FaUser className="su-icon" />
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="text"
               name="name"
               placeholder="Nom Prénom"
               value={formData.name}
               onChange={handleChange}
             />
-            {errors.name && <p className="signup-error">{errors.name}</p>}
+            {errors.name && <p className="su-error">{errors.name}</p>}
           </div>
-          <div className="signup-input-group">
-            <FaEnvelope className="signup-icon" />
+          <div className="su-input-group">
+            <FaEnvelope className="su-icon" />
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="email"
               name="email"
               placeholder="Email"
               value={formData.email}
               onChange={handleChange}
             />
-            {errors.email && <p className="signup-error">{errors.email}</p>}
+            {errors.email && <p className="su-error">{errors.email}</p>}
           </div>
-          <div className="signup-input-group">
-            <FaLock className="signup-icon" />
+          <div className="su-input-group">
+            <FaLock className="su-icon" />
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="password"
               name="password"
               placeholder="Mot de passe"
               value={formData.password}
               onChange={handleChange}
             />
-            {errors.password && (
-              <p className="signup-error">{errors.password}</p>
-            )}
+            {errors.password && <p className="su-error">{errors.password}</p>}
           </div>
-          <div className="signup-input-group">
-            <FaPhone className="signup-icon" />
+          <div className="su-input-group">
+            <FaPhone className="su-icon" />
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="tel"
               name="number1"
               placeholder="Téléphone 1"
               value={formData.number1}
               onChange={handleChange}
             />
-            {errors.number1 && <p className="signup-error">{errors.number1}</p>}
+            {errors.number1 && <p className="su-error">{errors.number1}</p>}
           </div>
-          <div className="signup-input-group">
-            <FaPhone className="signup-icon" />
+          <div className="su-input-group">
+            <FaPhone className="su-icon" />
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="tel"
               name="number2"
               placeholder="Téléphone 2 (facultatif)"
               value={formData.number2}
               onChange={handleChange}
             />
-            {errors.number2 && <p className="signup-error">{errors.number2}</p>}
+            {errors.number2 && <p className="su-error">{errors.number2}</p>}
           </div>
-          <div className="signup-input-group">
-            <button
-              type="button"
-              onClick={toggleMap}
-              className="signup-map-button"
-            >
+          <div className="su-input-group">
+            <button type="button" onClick={toggleMap} className="su-map-button">
               {showMap
                 ? "Cacher la carte"
                 : "Choisir la localisation sur la carte"}
             </button>
             {formData.location && (
-              <p className="signup-selected-location">
+              <p className="su-selected-location">
                 Localisation sélectionnée : {formData.location}
               </p>
             )}
-            {errors.location && (
-              <p className="signup-error">{errors.location}</p>
-            )}
+            {errors.location && <p className="su-error">{errors.location}</p>}
           </div>
           {showMap && (
             <div
               id="map"
-              className="signup-map-wrapper"
+              className="su-map-wrapper"
               ref={mapContainerRef}
             ></div>
           )}
-          <div className="signup-input-group">
+          <div className="su-input-group">
             <input
-              className="signup-input-field"
+              className="su-input-field"
               type="file"
               id="profileImage"
               name="profileImage"
               accept="image/*"
               onChange={handleChange}
             />
-            <label htmlFor="profileImage" className="signup-file-button">
-              <FaImage className="signup-icon" />
+            <label htmlFor="profileImage" className="su-file-button">
+              <FaImage className="su-icon" />
               Choisir une photo de profil
             </label>
             {selectedFileName && (
-              <p className="signup-selected-location">
+              <p className="su-selected-location">
                 Fichier sélectionné : {selectedFileName}
               </p>
             )}
             {errors.profileImage && (
-              <p className="signup-error">{errors.profileImage}</p>
+              <p className="su-error">{errors.profileImage}</p>
             )}
           </div>
-          <div className="signup-role-group">
-            <p className="signup-role-label">Vous êtes :</p>
-            <div className="signup-radio-options">
-              <label className="signup-radio-option">
+          <div className="su-role-group">
+            <p className="su-role-label">Vous êtes :</p>
+            <div className="su-radio-options">
+              <label className="su-radio-option">
                 <input
                   type="radio"
                   name="role"
@@ -381,7 +370,7 @@ const SignUp = () => {
                 />
                 <span>Particulier</span>
               </label>
-              <label className="signup-radio-option">
+              <label className="su-radio-option">
                 <input
                   type="radio"
                   name="role"
@@ -392,14 +381,10 @@ const SignUp = () => {
                 <span>Organisation</span>
               </label>
             </div>
-            {errors.role && <p className="signup-error">{errors.role}</p>}
+            {errors.role && <p className="su-error">{errors.role}</p>}
           </div>
           <button type="submit" disabled={isLoading}>
-            {isLoading ? (
-              <span className="signup-spinner"></span>
-            ) : (
-              "S'inscrire"
-            )}
+            {isLoading ? <span className="su-spinner"></span> : "S'inscrire"}
           </button>
         </form>
         <a href="/login">Déjà un compte ? Connectez-vous</a>

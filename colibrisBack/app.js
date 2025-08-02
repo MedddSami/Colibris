@@ -12,6 +12,7 @@ const cartRoutes = require("./routes/cartRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 const refillArticleRoutes = require("./routes/refillArticleRoutes");
 const refillCartRoutes = require("./routes/refillCartRoutes");
+const adminController = require("./controllers/adminController");
 const packRoutes = require("./routes/packRoutes");
 const passport = require("passport");
 const session = require("express-session");
@@ -76,6 +77,6 @@ app.use("/uploads/refill", express.static("uploads/refill"));
 app.use("/uploads/packs", express.static("uploads/packs"));
 
 createAdmin();
-
+adminController.initializeChiffres();
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));

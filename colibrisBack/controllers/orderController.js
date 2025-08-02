@@ -25,7 +25,8 @@ const createOrder = async (req, res) => {
     const requiredFields = ["name", "email", "number", "location"];
     const missingFields = requiredFields.filter(
       (field) =>
-        !user[field] || (Array.isArray(user[field]) && user[field].length === 0)
+        !user[field] ||
+        (typeof user[field] === "string" && user[field].trim() === "")
     );
     if (missingFields.length > 0) {
       return res.status(400).json({
@@ -110,8 +111,7 @@ const createOrder = async (req, res) => {
         name: user.name,
         email: user.email,
         number: user.number[0] || "",
-        location: user.location[0] || "",
-        location2: user.location2 || "none",
+        location: user.location || "",
       },
     });
 
@@ -221,6 +221,10 @@ const confirmOrder = async (req, res) => {
           .json({ message: `Insufficient stock for ${article.nom}` });
       }
       article[stockField] -= item.quantity;
+      // Ensure CO2_refill is set for RefillArticle to avoid validation error
+      if (order.type === "refill" && article.CO2_refill == null) {
+        article.CO2_refill = 0;
+      }
       await article.save();
     }
 
@@ -248,6 +252,39 @@ const getUserPoints = async (req, res) => {
       .json({ message: "Error fetching user points", error: error.message });
   }
 };
+const deleteOrder = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    const Model = order.type === "shop" ? Article : RefillArticle;
+    const stockField = order.type === "shop" ? "quantite" : "stock";
+
+    // Restore stock for each item in the order
+    for (const item of order.items) {
+      const article = await Model.findById(item.article);
+      if (!article) {
+        console.warn(
+          `Article ${item.article} not found during deletion, skipping stock restoration`
+        );
+        continue;
+      }
+      article[stockField] += item.quantity;
+      // Ensure CO2_refill is set for RefillArticle to avoid validation error
+      if (order.type === "refill" && article.CO2_refill == null) {
+        article.CO2_refill = 0;
+      }
+      await article.save();
+    }
+
+    // Delete the order
+    await Order.deleteOne({ _id: req.params.id });
+    res.status(200).json({ message: "Order deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting order:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
 
 module.exports = {
   createOrder,
@@ -258,4 +295,5 @@ module.exports = {
   getUserShopOrders,
   confirmOrder,
   getUserPoints,
+  deleteOrder,
 };

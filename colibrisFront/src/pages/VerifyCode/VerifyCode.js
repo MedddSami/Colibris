@@ -100,16 +100,13 @@ const VerifyCode = () => {
   };
 
   return (
-    <div className="verify-code-page">
-      <div className="verify-code-toast-container">
+    <div className="vc-page">
+      <div className="vc-toast-container">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`verify-code-toast verify-code-toast-${toast.type}`}
-          >
+          <div key={toast.id} className={`vc-toast vc-toast-${toast.type}`}>
             <span>{toast.message}</span>
             <button
-              className="verify-code-toast-close"
+              className="vc-toast-close"
               onClick={() => removeToast(toast.id)}
             >
               ×
@@ -117,17 +114,17 @@ const VerifyCode = () => {
           </div>
         ))}
       </div>
-      <div className="verify-code-logo-wrapper">
-        <img src={logo1} alt="Logo" className="verify-code-logo-image" />
+      <div className="vc-logo-wrapper">
+        <img src={logo1} alt="Logo" className="vc-logo-image" />
       </div>
-      <div className="verify-code-form-wrapper">
+      <div className="vc-form-wrapper">
         <h2>Vérification du code</h2>
         <p>Entrez le code reçu et votre nouveau mot de passe</p>
-        <form id="verify-code-form" onSubmit={handleSubmit}>
-          <div className="verify-code-input-group">
-            <FaEnvelope className="verify-code-icon" />
+        <form className="vc-form" onSubmit={handleSubmit}>
+          <div className="vc-input-group">
+            <FaEnvelope className="vc-icon" />
             <input
-              className="verify-code-input-field"
+              className="vc-input-field"
               id="email"
               type="email"
               name="email"
@@ -136,14 +133,12 @@ const VerifyCode = () => {
               onChange={handleChange}
               required
             />
-            {errors.email && (
-              <p className="verify-code-error">{errors.email}</p>
-            )}
+            {errors.email && <p className="vc-error">{errors.email}</p>}
           </div>
-          <div className="verify-code-input-group">
-            <FaLock className="verify-code-icon" />
+          <div className="vc-input-group">
+            <FaLock className="vc-icon" />
             <input
-              className="verify-code-input-field"
+              className="vc-input-field"
               id="newPassword"
               type="password"
               name="newPassword"
@@ -153,12 +148,12 @@ const VerifyCode = () => {
               required
             />
             {errors.newPassword && (
-              <p className="verify-code-error">{errors.newPassword}</p>
+              <p className="vc-error">{errors.newPassword}</p>
             )}
           </div>
-          <div className="verify-code-input-group">
+          <div className="vc-input-group">
             <input
-              className="verify-code-input-field"
+              className="vc-input-field"
               id="code"
               type="text"
               name="code"
@@ -168,12 +163,12 @@ const VerifyCode = () => {
               onChange={handleChange}
               required
             />
-            {errors.code && <p className="verify-code-error">{errors.code}</p>}
+            {errors.code && <p className="vc-error">{errors.code}</p>}
           </div>
           <button type="submit">Vérifier et réinitialiser</button>
+          <a href="/forget-password">Code non reçu ? Renvoyer</a>
+          <a href="/login">Retour à la connexion</a>
         </form>
-        <a href="/forget-password">Code non reçu ? Renvoyer</a>
-        <a href="/login">Retour à la connexion</a>
       </div>
     </div>
   );

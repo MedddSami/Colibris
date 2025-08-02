@@ -93,61 +93,6 @@ const StockManagement = () => {
     }
   };
 
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [articleToDelete, setArticleToDelete] = useState(null);
-
-  const openDeletePopup = (article) => {
-    setArticleToDelete(article);
-    setIsPopupOpen(true);
-  };
-
-  const closeDeletePopup = () => {
-    setIsPopupOpen(false);
-    setArticleToDelete(null);
-  };
-
-  const confirmDelete = async () => {
-    if (!articleToDelete) return;
-    try {
-      await deleteArticle(articleToDelete._id, token);
-      const data = await getArticles();
-      setArticles(data);
-      setError(null);
-      toast.success("Article supprimé avec succès.");
-    } catch (error) {
-      console.error("Error deleting article:", error);
-      setError(error.response?.data?.message || "Error deleting article.");
-      toast.error(error.response?.data?.message || "Error deleting article.");
-    } finally {
-      closeDeletePopup();
-    }
-  };
-
-  const [showConfirmation, setShowConfirmation] = useState(false);
-
-  const handleDeleteArticle = (article) => {
-    setArticleToDelete(article);
-    setShowConfirmation(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!articleToDelete) return;
-    try {
-      await deleteArticle(articleToDelete._id, token);
-      const data = await getArticles();
-      setArticles(data);
-      setError(null);
-      toast.success("Article supprimé avec succès.");
-    } catch (error) {
-      console.error("Error deleting article:", error);
-      setError(error.response?.data?.message || "Error deleting article.");
-      toast.error(error.response?.data?.message || "Error deleting article.");
-    } finally {
-      setShowConfirmation(false);
-      setArticleToDelete(null);
-    }
-  };
-
   const [showConfirm, setShowConfirm] = useState(false);
   const [confirmConfig, setConfirmConfig] = useState({
     message: "",
@@ -198,28 +143,28 @@ const StockManagement = () => {
     };
 
     return (
-      <div className="modal-stock-management">
-        <div className="modal-content-stock">
-          <div className="modal-header">
+      <div className="sm-modal">
+        <div className="sm-modal-content">
+          <div className="sm-modal-header">
             <h3>{article ? "Modifier l'article" : "Ajouter un article"}</h3>
-            <button className="close-btn" onClick={handleCancel}>
+            <button className="sm-close-btn" onClick={handleCancel}>
               <X size={18} />
             </button>
           </div>
 
-          <div className="modal-body-stock-management">
-            {error && <p className="error-message">{error}</p>}
+          <div className="sm-modal-body">
+            {error && <p className="sm-error-message">{error}</p>}
 
             <form
-              className="article-form-stock-management"
+              className="sm-article-form"
               onSubmit={(e) => {
                 e.preventDefault();
                 onSubmit(formData);
               }}
             >
-              <div className="form-group">
+              <div className="sm-form-group">
                 <label>
-                  Type <span className="required">*</span>
+                  Type <span className="sm-required">*</span>
                 </label>
                 <select
                   value={formData.type}
@@ -230,24 +175,24 @@ const StockManagement = () => {
                 </select>
               </div>
 
-              <div className="form-group">
+              <div className="sm-form-group">
                 <label>
-                  Photo {!editingArticle && <span className="required">*</span>}
+                  Photo {!editingArticle && <span className="sm-required">*</span>}
                 </label>
-                <div className="image-upload-container">
-                  <label className="image-upload-label">
+                <div className="sm-image-upload-container">
+                  <label className="sm-image-upload-label">
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleFileChange}
-                      className="image-upload-input"
+                      className="sm-image-upload-input"
                       required={!editingArticle && !formData.preview}
                     />
-                    <div className="image-upload-content">
+                    <div className="sm-image-upload-content">
                       {formData.preview ? (
-                        <img src={formData.preview} alt="Preview" className="preview-image" />
+                        <img src={formData.preview} alt="Preview" className="sm-preview-image" />
                       ) : (
-                        <div className="upload-placeholder">
+                        <div className="sm-upload-placeholder">
                           <Upload size={24} />
                           <span>Cliquez pour télécharger</span>
                         </div>
@@ -257,7 +202,7 @@ const StockManagement = () => {
                   {formData.preview && (
                     <button
                       type="button"
-                      className="remove-image-btn"
+                      className="sm-remove-image-btn"
                       onClick={() => setFormData({ ...formData, photo: null, preview: null })}
                     >
                       <X size={14} />
@@ -266,9 +211,9 @@ const StockManagement = () => {
                 </div>
               </div>
 
-              <div className="form-group">
+              <div className="sm-form-group">
                 <label>
-                  Nom <span className="required">*</span>
+                  Nom <span className="sm-required">*</span>
                 </label>
                 <input
                   placeholder="Nom"
@@ -278,7 +223,7 @@ const StockManagement = () => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className="sm-form-group">
                 <label>Description</label>
                 <input
                   placeholder="Description"
@@ -287,10 +232,10 @@ const StockManagement = () => {
                 />
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
+              <div className="sm-form-row">
+                <div className="sm-form-group">
                   <label>
-                    Quantité <span className="required">*</span>
+                    Quantité <span className="sm-required">*</span>
                   </label>
                   <input
                     type="number"
@@ -302,9 +247,9 @@ const StockManagement = () => {
                   />
                 </div>
 
-                <div className="form-group">
+                <div className="sm-form-group">
                   <label>
-                    Prix (TND) <span className="required">*</span>
+                    Prix (TND) <span className="sm-required">*</span>
                   </label>
                   <input
                     type="number"
@@ -317,7 +262,7 @@ const StockManagement = () => {
                   />
                 </div>
 
-                <div className="form-group">
+                <div className="sm-form-group">
                   <label>Points</label>
                   <input
                     type="number"
@@ -328,7 +273,7 @@ const StockManagement = () => {
                   />
                 </div>
 
-                <div className="form-group">
+                <div className="sm-form-group">
                   <label>CO2 (kg)</label>
                   <input
                     type="number"
@@ -342,10 +287,10 @@ const StockManagement = () => {
               </div>
 
               {formData.type === "code" && (
-                <div className="form-row">
-                  <div className="form-group">
+                <div className="sm-form-row">
+                  <div className="sm-form-group">
                     <label>
-                      Plateforme <span className="required">*</span>
+                      Plateforme <span className="sm-required">*</span>
                     </label>
                     <input
                       placeholder="Plateforme"
@@ -354,9 +299,9 @@ const StockManagement = () => {
                       required
                     />
                   </div>
-                  <div className="form-group">
+                  <div className="sm-form-group">
                     <label>
-                      Code <span className="required">*</span>
+                      Code <span className="sm-required">*</span>
                     </label>
                     <input
                       placeholder="Code"
@@ -368,11 +313,11 @@ const StockManagement = () => {
                 </div>
               )}
 
-              <div className="action-buttons">
-                <button type="submit" className="submit-btn">
+              <div className="sm-action-buttons">
+                <button type="submit" className="sm-submit-btn">
                   {article ? "Modifier" : "Ajouter"}
                 </button>
-                <button type="button" className="cancel-btn" onClick={handleCancel}>
+                <button type="button" className="sm-cancel-btn" onClick={handleCancel}>
                   Annuler
                 </button>
               </div>
@@ -386,14 +331,14 @@ const StockManagement = () => {
   const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
     if (!isOpen) return null;
     return (
-      <div className="confirmation-popup">
-        <div className="confirmation-popup-content">
-          <p className="confirmation-popup-message">{message}</p>
-          <div className="confirmation-popup-actions">
-            <button className="confirmation-popup-confirm" onClick={onConfirm}>
+      <div className="sm-confirmation-popup">
+        <div className="sm-confirmation-popup-content">
+          <p className="sm-confirmation-popup-message">{message}</p>
+          <div className="sm-confirmation-popup-actions">
+            <button className="sm-confirmation-popup-confirm" onClick={onConfirm}>
               Confirmer
             </button>
-            <button className="confirmation-popup-cancel" onClick={onCancel}>
+            <button className="sm-confirmation-popup-cancel" onClick={onCancel}>
               Annuler
             </button>
           </div>
@@ -417,17 +362,17 @@ const StockManagement = () => {
   };
 
   return (
-    <div className="stock-container">
-      <div className="stock-header">
+    <div className="sm-container">
+      <div className="sm-header">
         <h2>
-          <Package className="header-icon" /> Gestion du Stock
+          <Package className="sm-header-icon" /> Gestion du Stock
         </h2>
-        <button className="add-btn" onClick={() => { setShowForm(true); setEditingArticle(null); setError(null); }}>
+        <button className="sm-add-btn" onClick={() => { setShowForm(true); setEditingArticle(null); setError(null); }}>
           <Plus size={18} /> Ajouter un article
         </button>
       </div>
 
-      {error && !showForm && <p className="error-message">{error}</p>}
+      {error && !showForm && <p className="sm-error-message">{error}</p>}
 
       {showForm && (
         <ArticleForm
@@ -436,7 +381,7 @@ const StockManagement = () => {
         />
       )}
 
-      <table className="stock-table">
+      <table className="sm-table">
         <thead>
           <tr>
             <th>Type</th>
@@ -455,7 +400,7 @@ const StockManagement = () => {
         <tbody>
           {articles.map((article) => (
             <tr key={article._id}>
-              <td>{article.type === "code" ? <Tag className="icon-code" /> : <Package className="icon-product" />}</td>
+              <td>{article.type === "code" ? <Tag className="sm-icon-code" /> : <Package className="sm-icon-product" />}</td>
               <td>{article.nom}</td>
               <td>{article.description}</td>
               <td>{article.quantite}</td>
@@ -464,33 +409,35 @@ const StockManagement = () => {
               <td>{article.CO2 || 0}</td>
               <td>
                 {article.photo && (
-                  <img src={`${BACKEND_URL}${article.photo}`} alt="Article" className="table-image" />
+                  <img src={`${BACKEND_URL}${article.photo}`} alt="Article" className="sm-table-image" />
                 )}
               </td>
               <td>{article.plateforme || "-"}</td>
               <td>{article.code || "-"}</td>
               <td>
-                <button
-                  className="edit-btn"
-                  onClick={() => { setEditingArticle(article); setShowForm(true); setError(null); }}
-                >
-                  <Edit size={18} />
-                </button>
-                <button
-                  className="delete-btn"
-                  onClick={() => {
-                    setConfirmConfig({
-                      message: "Voulez-vous vraiment supprimer cet article ?",
-                      onConfirm: () => {
-                        supprimerArticle(article._id);
-                        setShowConfirm(false);
-                      },
-                    });
-                    setShowConfirm(true);
-                  }}
-                >
-                  <Trash2 size={18} />
-                </button>
+                <div className="sm-action-buttons">
+                  <button
+                    className="sm-edit-btn"
+                    onClick={() => { setEditingArticle(article); setShowForm(true); setError(null); }}
+                  >
+                    <Edit size={18} />
+                  </button>
+                  <button
+                    className="sm-delete-btn"
+                    onClick={() => {
+                      setConfirmConfig({
+                        message: "Voulez-vous vraiment supprimer cet article ?",
+                        onConfirm: () => {
+                          supprimerArticle(article._id);
+                          setShowConfirm(false);
+                        },
+                      });
+                      setShowConfirm(true);
+                    }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

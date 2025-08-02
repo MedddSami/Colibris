@@ -42,7 +42,7 @@ const UserInfo = ({ user, setUser }) => {
                 });
                 if (!response.ok) {
                     const text = await response.text();
-                    throw new Error(`Failed to fetch user data: ${text}`);
+                    throw new Error(`Échec de la récupération des données utilisateur: ${text}`);
                 }
                 const data = await response.json();
                 setFormData({
@@ -58,7 +58,7 @@ const UserInfo = ({ user, setUser }) => {
                 setUser({ ...data, profileImage: data.profileImage || '' });
                 setIsLoading(false);
             } catch (err) {
-                console.error('Fetch error:', err);
+                console.error('Erreur de récupération:', err);
                 setError(err.message);
                 setIsLoading(false);
             }
@@ -70,7 +70,7 @@ const UserInfo = ({ user, setUser }) => {
     useEffect(() => {
         if (showMap && mapContainerRef.current && !mapRef.current) {
             mapRef.current = L.map(mapContainerRef.current, {
-                center: [36.866667, 10.166667], // Center on Tunis, Tunisia
+                center: [36.8065, 10.1815], // Center on Tunis, Tunisia
                 zoom: 8,
                 layers: [
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -97,24 +97,27 @@ const UserInfo = ({ user, setUser }) => {
 
                 try {
                     const response = await fetch(
-                        `http://localhost:5001/reg-auth/reverse-geocode?lat=${lat}&lng=${lng}`,
+                        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=fr`,
                         {
                             headers: {
+                                'User-Agent': 'ColibrisApp/1.0 (contact@colibrisapp.com)',
                                 'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
                             },
                         }
                     );
                     if (!response.ok) {
                         const text = await response.text();
-                        throw new Error(`Failed to fetch location: ${text}`);
+                        throw new Error(`Échec de la récupération de la localisation: ${text}`);
                     }
                     const data = await response.json();
-                    const location = data.location || `${lat}, ${lng}`;
+                    const location = data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                     setFormData((prev) => ({ ...prev, location }));
                     setError(null);
                 } catch (error) {
-                    console.error('Error reverse geocoding:', error);
+                    console.error('Erreur de géocodage inversé:', error);
                     setError('Erreur lors de la récupération de la localisation. Veuillez réessayer.');
+                    toast.error('Erreur lors de la récupération de la localisation');
+                    setFormData((prev) => ({ ...prev, location: `${lat.toFixed(6)}, ${lng.toFixed(6)}` }));
                 }
             });
 
@@ -141,10 +144,12 @@ const UserInfo = ({ user, setUser }) => {
                 const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
                 if (!validTypes.includes(files[0].type)) {
                     setError('Images uniquement (jpeg, jpg, png, gif)');
+                    toast.error('Images uniquement (jpeg, jpg, png, gif)');
                     return;
                 }
                 if (files[0].size > 5 * 1024 * 1024) {
                     setError('L\'image doit être inférieure à 5 Mo');
+                    toast.error('L\'image doit être inférieure à 5 Mo');
                     return;
                 }
                 setFormData((prev) => ({ ...prev, profileImage: files[0] }));
@@ -179,7 +184,7 @@ const UserInfo = ({ user, setUser }) => {
             });
             if (!response.ok) {
                 const text = await response.text();
-                throw new Error(`Failed to update user: ${text}`);
+                throw new Error(`Échec de la mise à jour de l'utilisateur: ${text}`);
             }
             const result = await response.json();
             setUser({ ...user, ...result.user });
@@ -188,8 +193,9 @@ const UserInfo = ({ user, setUser }) => {
             setSelectedFileName('');
             toast.success('Profil mis à jour avec succès !');
         } catch (err) {
-            console.error('Update error:', err);
+            console.error('Erreur de mise à jour:', err);
             setError(err.message);
+            toast.error(err.message);
         }
     };
 
@@ -207,9 +213,11 @@ const UserInfo = ({ user, setUser }) => {
             } else {
                 const data = await response.json();
                 setError(data.msg || 'Échec de la suppression du compte');
+                toast.error(data.msg || 'Échec de la suppression du compte');
             }
         } catch (err) {
             setError('Erreur lors de la suppression du compte');
+            toast.error('Erreur lors de la suppression du compte');
         }
         setIsDeleteModalOpen(false);
     };
@@ -218,7 +226,7 @@ const UserInfo = ({ user, setUser }) => {
         setShowMap((prev) => !prev);
     };
 
-    if (isLoading) return <div>Loading...</div>;
+    if (isLoading) return <div>Chargement...</div>;
     if (error) return <div className="userinfo-error-message">{error}</div>;
 
     return (
@@ -394,7 +402,7 @@ const UserInfo = ({ user, setUser }) => {
                 </div>
             )}
 
-            <ToastContainer />
+            <ToastContainer position="top-right" autoClose={2500} hideProgressBar closeOnClick pauseOnHover />
         </div>
     );
 };

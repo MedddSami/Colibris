@@ -11,5 +11,6 @@ router.get("/user/refill", authMiddleware, orderController.getUserRefillOrders);
 router.get("/user/shop", authMiddleware, orderController.getUserShopOrders);
 router.patch("/confirm/:id", authMiddleware, orderController.confirmOrder);
 router.get("/points", authMiddleware, orderController.getUserPoints);
+router.delete("/:id", authMiddleware, orderController.deleteOrder);
 
 module.exports = router;

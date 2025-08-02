@@ -1,185 +1,222 @@
-.stock-container {
+/* Main container for refill stock management interface */
+.rs-container {
   padding: 20px;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  width: 100%;
   box-sizing: border-box;
 }
 
-.stock-header {
+/* Header section */
+.rs-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.header-icon {
+/* Header icon styling */
+.rs-header-icon {
   margin-right: 10px;
 }
 
-.stock-table-refill-management {
+/* Table styling */
+.rs-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
 }
 
-.stock-table-refill-management th,
-.stock-table-refill-management td {
+/* Table headers and cells */
+.rs-table th,
+.rs-table td {
   border: 1px solid #ddd;
   padding: 12px;
   text-align: left;
 }
 
-.stock-table-refill-management th {
+/* Table header specific styling */
+.rs-table th {
   background-color: #f4f4f4;
   white-space: nowrap;
 }
 
-.table-image {
+/* Image in table */
+.rs-table-image {
   width: 50px;
   height: 50px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-.action-buttons {
+/* Container for action buttons */
+.rs-action-buttons {
   display: flex;
-  gap: 8px;
+  gap: 12px; /* Spacing between buttons */
   justify-content: center;
 }
 
-.add-btn,
-.edit-btn,
-.delete-btn,
-.submit-btn,
-.close-btn,
-.photo-upload-btn {
-  padding: 8px 12px;
-  border: none;
+/* Common button styles */
+.rs-add-btn,
+.rs-edit-btn,
+.rs-delete-btn,
+.rs-submit-btn,
+.rs-cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 1rem;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  justify-content: center;
 }
 
-.add-btn {
-  background-color: #4caf50;
+/* Add button specific styling */
+.rs-container .rs-header .rs-add-btn {
+  padding: 0.75rem 1.5rem;
+  background-color: #39a848; /* Matches primary color */
   color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  min-width: 200px;
 }
 
-.add-btn:hover {
-  background-color: #45a049;
+.rs-container .rs-header .rs-add-btn:hover {
+  background-color: #2c8037;
 }
 
-.edit-btn {
+/* Edit button specific styling */
+.rs-edit-btn {
   background-color: #2196f3;
   color: white;
+  width: 60px;
 }
 
-.edit-btn:hover {
-  background-color: #1e88e5;
+.rs-edit-btn:hover {
+  background-color: #0b7dda;
 }
 
-.delete-btn {
+/* Delete button specific styling */
+.rs-delete-btn {
   background-color: #e74c3c;
   color: white;
+  width: 60px;
 }
 
-.delete-btn:hover {
+.rs-delete-btn:hover {
   background-color: #c0392b;
 }
 
-.submit-btn {
+/* Submit button specific styling */
+.rs-container .rs-article-form .rs-submit-btn {
   background-color: #4caf50;
   color: white;
+  width: 100px; /* Consistent width for form buttons */
 }
 
-.submit-btn:hover {
-  background-color: #45a049;
+.rs-container .rs-article-form .rs-submit-btn:hover {
+  background-color: #3d8b40;
 }
 
-.close-btn {
-  background-color: #ccc;
+/* Cancel button specific styling */
+.rs-container .rs-article-form .rs-cancel-btn {
+  background-color: #f1f1f1;
+  color: #333;
+  width: 100px; /* Consistent width for form buttons */
+}
+
+.rs-container .rs-article-form .rs-cancel-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Close button for modal */
+.rs-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  color: #666;
+}
+
+.rs-close-btn:hover {
   color: #333;
 }
 
-.close-btn:hover {
-  background-color: #bbb;
-}
-
-.photo-upload-btn {
-  background-color: #f0f8ff;
-  color: #1e90ff;
-  border: 1px solid #1e90ff;
-}
-
-.photo-upload-btn:hover {
-  background-color: #e6f2ff;
-}
-
-.article-form-refill-management-stock {
+/* Form styling */
+.rs-article-form {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  align-items: center;
 }
 
-.form-group {
+/* Form group styling */
+.rs-form-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.form-group label {
-  font-weight: 500;
-  color: #333;
+/* Form row for multiple inputs */
+.rs-form-row {
+  display: flex;
+  gap: 15px;
 }
 
-.article-form-refill-management-stock input,
-.article-form-refill-management-stock select {
-  padding: 8px;
+.rs-form-row .rs-form-group {
+  flex: 1;
+}
+
+/* Form input and select styling */
+.rs-article-form input,
+.rs-article-form select {
+  padding: 10px;
   border: 1px solid #ddd;
   border-radius: 4px;
-  font-size: 1rem;
+  font-size: 14px;
 }
 
-.article-form-refill-management-stock .required {
+/* Required field indicator */
+.rs-required {
   color: #e74c3c;
   font-weight: bold;
 }
 
-.photo-upload-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.form-preview-image {
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
+/* Image preview styling */
+.rs-preview-image {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  max-height: 200px;
+  object-fit: contain;
   border-radius: 4px;
-  margin-top: 10px;
+  border: 1px solid #eee;
 }
 
-.error-message {
+/* Error message styling */
+.rs-error-message {
   color: #e74c3c;
   font-size: 0.9rem;
-  margin-bottom: 10px;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #fdecea;
+  border-radius: 4px;
 }
 
-.success-message {
-  color: #2e7d32;
-  font-size: 0.9rem;
-  margin-bottom: 10px;
-}
-
-.modal {
+/* Modal overlay */
+.rs-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -190,20 +227,100 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  width: 100%;
+  padding: 60px;
 }
 
-.modal-content-refill-management {
+/* Modal content */
+.rs-modal-content {
   background: white;
-  padding: 20px;
   border-radius: 8px;
-  min-width: 600px;
-  max-width: 900px;
-  max-height: 90vh; /* Add this */
-  overflow-y: auto; /* Add this */
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Modal header */
+.rs-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rs-modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Modal body */
+.rs-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Image upload container */
+.rs-image-upload-container {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+/* Image upload label */
+.rs-image-upload-label {
+  display: block;
+  cursor: pointer;
+}
+
+/* Hidden file input */
+.rs-image-upload-input {
+  display: none;
+}
+
+/* Image upload content area */
+.rs-image-upload-content {
+  border: 2px dashed #ddd;
+  border-radius: 4px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.rs-image-upload-content:hover {
+  border-color: #aaa;
+}
+
+/* Upload placeholder */
+.rs-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+}
+
+/* Remove image button */
+.rs-remove-image-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
 }
 
 /* Confirmation Popup */
-.confirmation-popup {
+.rs-confirmation-popup {
   position: fixed;
   top: 0;
   left: 0;
@@ -215,7 +332,8 @@
   justify-content: center;
   z-index: 2000;
 }
-.confirmation-popup-content {
+
+.rs-confirmation-popup-content {
   background-color: white;
   padding: 1.5rem;
   border-radius: 8px;
@@ -223,100 +341,105 @@
   max-width: 400px;
   width: 90%;
 }
-.confirmation-popup-message {
+
+.rs-confirmation-popup-message {
   color: #4a5568;
   font-size: 1rem;
   margin-bottom: 1.5rem;
   text-align: center;
 }
-.confirmation-popup-actions {
+
+.rs-confirmation-popup-actions {
   display: flex;
   justify-content: center;
   gap: 1rem;
 }
-.confirmation-popup-confirm {
+
+.rs-confirmation-popup-confirm {
   padding: 0.5rem 1rem;
   background-color: #e74c3c;
   color: white;
-  border: none;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
+  width: 100px; /* Consistent width */
 }
-.confirmation-popup-confirm:hover {
+
+.rs-confirmation-popup-confirm:hover {
   background-color: #c0392b;
 }
-.confirmation-popup-cancel {
+
+.rs-confirmation-popup-cancel {
   padding: 0.5rem 1rem;
   background-color: #e2e8f0;
   color: #2d3748;
-  border: none;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
+  width: 100px; /* Consistent width */
 }
-.confirmation-popup-cancel:hover {
+
+.rs-confirmation-popup-cancel:hover {
   background-color: #cbd5e0;
 }
 
 /* Responsive styles */
 @media (max-width: 768px) {
-  .stock-container {
+  .rs-container {
     padding: 15px;
   }
 
-  .stock-table-refill-management {
+  .rs-table {
     font-size: 0.9rem;
     width: 100%;
   }
 
-  .table-image {
-    width: 40px;
-    height: 40px;
-  }
-
-  .add-btn,
-  .edit-btn,
-  .delete-btn,
-  .submit-btn,
-  .close-btn,
-  .photo-upload-btn {
-    padding: 6px 10px;
+  .rs-add-btn,
+  .rs-edit-btn,
+  .rs-delete-btn,
+  .rs-submit-btn,
+  .rs-cancel-btn {
+    padding: 6px 12px;
     font-size: 0.9rem;
+    width: 90px; /* Adjusted for smaller screens */
   }
 
-  .modal-content {
-    min-width: 300px;
+  .rs-container .rs-header .rs-add-btn {
+    width: 140px; /* Slightly smaller for responsive */
+    padding: 6px 16px;
+  }
+
+  .rs-form-row {
+    flex-direction: column;
+    gap: 10px;
   }
 }
 
 @media (max-width: 640px) {
-  .stock-table-refill-management {
+  .rs-table {
     display: block;
     overflow-x: auto;
     width: 100%;
     box-sizing: border-box;
   }
 
-  .stock-table-refill-management thead,
-  .stock-table-refill-management tbody {
+  .rs-table thead,
+  .rs-table tbody {
     display: table;
     width: 100%;
   }
 
-  .stock-table-refill-management th,
-  .stock-table-refill-management td {
+  .rs-table th,
+  .rs-table td {
     min-width: 100px;
   }
 
-  .article-form-refill-management-stock {
-    padding: 10px;
-  }
-
-  .form-preview-image {
-    width: 80px;
-    height: 80px;
+  .rs-modal-content {
+    width: 95%;
+    max-height: 95vh;
   }
 }

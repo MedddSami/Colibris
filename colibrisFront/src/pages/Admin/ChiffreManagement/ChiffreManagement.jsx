@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { Table, Form, Button, Modal, Input, message } from "antd"
 import { EditOutlined } from "@ant-design/icons"
 import "./ChiffreManagement.css"
+import axios from "axios"
 
 // Import des vraies images de votre projet
 import PickupIcon from "../../../assets/images/pickups.png"
@@ -28,7 +29,7 @@ const ChiffreManagement = () => {
         5: { icon: RecycleIcon, name: "taux.png" },
     }
 
-    // Simuler le chargement des données depuis une API
+    // Fetch chiffres from API
     useEffect(() => {
         fetchChiffres()
     }, [])
@@ -36,60 +37,22 @@ const ChiffreManagement = () => {
     const fetchChiffres = async () => {
         setLoading(true)
         try {
-            // Remplacer par votre appel API réel
-            // const response = await fetch('/api/chiffres');
-            // const data = await response.json();
-
-            // Données simulées avec les vraies valeurs de votre composant Statistics
-            const data = [
-                {
-                    id: 1,
-                    valeur: "21,000",
-                    label: "Pickups",
-                    icon: PickupIcon,
-                    iconName: "pickups.png",
-                    numericValue: 21000,
-                },
-                {
-                    id: 2,
-                    valeur: "380 T",
-                    label: "Quantités",
-                    icon: QuantityIcon,
-                    iconName: "qtés.png",
-                    numericValue: 380,
-                    suffix: " T",
-                },
-                {
-                    id: 3,
-                    valeur: "3,000",
-                    label: "Ménages",
-                    icon: HouseIcon,
-                    iconName: "ménages.png",
-                    numericValue: 3000,
-                },
-                {
-                    id: 4,
-                    valeur: "34",
-                    label: "Entreprises",
-                    icon: EnterpriseIcon,
-                    iconName: "entreprises.png",
-                    numericValue: 34,
-                },
-                {
-                    id: 5,
-                    valeur: "70%",
-                    label: "Taux de recyclage",
-                    icon: RecycleIcon,
-                    iconName: "taux.png",
-                    numericValue: 70,
-                    suffix: "%",
-                },
-            ]
-
+            const token = localStorage.getItem("authToken")
+            if (!token) {
+                throw new Error("No auth token found")
+            }
+            const response = await axios.get("http://localhost:5001/admin/chiffres", {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            const data = response.data.chiffres.map(chiffre => ({
+                ...chiffre,
+                icon: staticIcons[chiffre.id]?.icon || "/placeholder.svg",
+                iconName: staticIcons[chiffre.id]?.name || chiffre.iconName
+            }))
             setChiffres(data)
         } catch (error) {
-            console.error("Erreur lors du chargement des chiffres:", error)
-            message.error("Impossible de charger les données")
+            console.error("Error fetching chiffres:", error.response?.data || error.message)
+            message.error(error.response?.data?.message || "Impossible de charger les données")
         } finally {
             setLoading(false)
         }
@@ -98,10 +61,8 @@ const ChiffreManagement = () => {
     const showModal = (record = null) => {
         setCurrentChiffre(record)
         if (record) {
-            // Extraire la valeur numérique pour l'édition
-            const numericValue = record.numericValue || Number.parseInt(record.valeur.replace(/[^\d]/g, ""))
             form.setFieldsValue({
-                valeur: numericValue.toString(),
+                valeur: record.numericValue.toString(),
                 label: record.label,
             })
         } else {
@@ -116,7 +77,6 @@ const ChiffreManagement = () => {
     }
 
     const formatValue = (numericValue, suffix = "") => {
-        // Formater la valeur avec des virgules pour les milliers
         const formatted = numericValue.toLocaleString("fr-FR")
         return formatted + suffix
     }
@@ -127,34 +87,37 @@ const ChiffreManagement = () => {
             const numericValue = Number.parseInt(values.valeur)
 
             if (currentChiffre) {
-                // Déterminer le suffixe basé sur l'ID
                 let suffix = ""
                 if (currentChiffre.id === 2) suffix = " T"
                 if (currentChiffre.id === 5) suffix = "%"
 
                 const updatedChiffre = {
-                    ...currentChiffre,
                     valeur: formatValue(numericValue, suffix),
                     label: values.label,
                     numericValue: numericValue,
                     suffix: suffix,
                 }
 
-                // Remplacer par votre appel API réel
-                // await fetch(`/api/chiffres/${currentChiffre.id}`, {
-                //   method: 'PUT',
-                //   headers: { 'Content-Type': 'application/json' },
-                //   body: JSON.stringify({ valeur: numericValue, label: values.label }),
-                // });
+                const token = localStorage.getItem("authToken")
+                if (!token) {
+                    throw new Error("No auth token found")
+                }
 
-                setChiffres(chiffres.map((item) => (item.id === currentChiffre.id ? updatedChiffre : item)))
+                await axios.put(`http://localhost:5001/admin/chiffres/${currentChiffre.id}`, updatedChiffre, {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+
+                setChiffres(chiffres.map((item) =>
+                    item.id === currentChiffre.id ? { ...item, ...updatedChiffre } : item
+                ))
                 message.success("Chiffre mis à jour avec succès")
             }
 
             setIsModalVisible(false)
             form.resetFields()
         } catch (error) {
-            console.error("Erreur lors de la soumission:", error)
+            console.error("Error updating chiffre:", error.response?.data || error.message)
+            message.error(error.response?.data?.message || "Erreur lors de la mise à jour")
         }
     }
 
@@ -166,7 +129,7 @@ const ChiffreManagement = () => {
             width: 100,
             render: (icon, record) => (
                 <div className="icon-display">
-                    <img src={icon || "/placeholder.svg"} alt={record.label} />
+                    <img src={icon} alt={record.label} />
                 </div>
             ),
         },
@@ -254,7 +217,7 @@ const ChiffreManagement = () => {
                     <div className="current-icon-display">
                         <label>Icône :</label>
                         <div className="icon-preview-modal">
-                            <img src={currentChiffre.icon || "/placeholder.svg"} alt="Icône actuelle" />
+                            <img src={currentChiffre.icon} alt="Icône actuelle" />
                             <span>{currentChiffre.iconName}</span>
                         </div>
                     </div>
@@ -270,7 +233,7 @@ const ChiffreManagement = () => {
                             <div key={chiffre.id} className="chiffre-item">
                                 <div className="chiffre-value">{chiffre.valeur}</div>
                                 <div className="chiffre-icon">
-                                    <img src={chiffre.icon || "/placeholder.svg"} alt={chiffre.label} />
+                                    <img src={chiffre.icon} alt={chiffre.label} />
                                 </div>
                                 <div className="chiffre-label">{chiffre.label}</div>
                             </div>

@@ -8,7 +8,106 @@ const moment = require("moment");
 const History = require("../models/History");
 require("dotenv").config();
 const Action = require("../models/action");
+const Chiffre = require("../models/Chiffre");
 
+exports.getChiffres = async (req, res) => {
+  try {
+    const chiffres = await Chiffre.find().sort({ id: 1 });
+    res.status(200).json({ chiffres });
+  } catch (err) {
+    console.error("Error fetching chiffres:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// Update a chiffre
+exports.updateChiffre = async (req, res) => {
+  const { id } = req.params;
+  const { valeur, label, numericValue, suffix } = req.body;
+
+  try {
+    const chiffre = await Chiffre.findOne({ id });
+    if (!chiffre) {
+      return res.status(404).json({ message: "Chiffre not found" });
+    }
+
+    if (!numericValue || isNaN(numericValue) || numericValue < 0) {
+      return res
+        .status(400)
+        .json({ message: "Numeric value must be a positive number" });
+    }
+
+    if (!label) {
+      return res.status(400).json({ message: "Label is required" });
+    }
+
+    chiffre.valeur = valeur || chiffre.valeur;
+    chiffre.label = label;
+    chiffre.numericValue = parseInt(numericValue);
+    chiffre.suffix = suffix || "";
+
+    await chiffre.save();
+    res.status(200).json({ chiffre });
+  } catch (err) {
+    console.error("Error updating chiffre:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// Initialize default chiffres (optional, for first-time setup)
+exports.initializeChiffres = async () => {
+  try {
+    const count = await Chiffre.countDocuments();
+    if (count === 0) {
+      const defaultChiffres = [
+        {
+          id: 1,
+          valeur: "21,000",
+          label: "Pickups",
+          iconName: "pickups.png",
+          numericValue: 21000,
+          suffix: "",
+        },
+        {
+          id: 2,
+          valeur: "380 T",
+          label: "Quantités",
+          iconName: "qtés.png",
+          numericValue: 380,
+          suffix: " T",
+        },
+        {
+          id: 3,
+          valeur: "3,000",
+          label: "Ménages",
+          iconName: "ménages.png",
+          numericValue: 3000,
+          suffix: "",
+        },
+        {
+          id: 4,
+          valeur: "34",
+          label: "Entreprises",
+          iconName: "entreprises.png",
+          numericValue: 34,
+          suffix: "",
+        },
+        {
+          id: 5,
+          valeur: "70%",
+          label: "Taux de recyclage",
+          iconName: "taux.png",
+          numericValue: 70,
+          suffix: "%",
+        },
+      ];
+      await Chiffre.insertMany(defaultChiffres);
+      console.log("Default chiffres initialized");
+    }
+  } catch (err) {
+    console.error("Error initializing chiffres:", err);
+  }
+};
 // get users by role
 exports.getUsersByRole = async (req, res) => {
   try {

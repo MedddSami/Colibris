@@ -105,16 +105,13 @@ const Login = () => {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-toast-container">
+    <div className="lg-page">
+      <div className="lg-toast-container">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`login-toast login-toast-${toast.type}`}
-          >
+          <div key={toast.id} className={`lg-toast lg-toast-${toast.type}`}>
             <span>{toast.message}</span>
             <button
-              className="login-toast-close"
+              className="lg-toast-close"
               onClick={() => removeToast(toast.id)}
             >
               ×
@@ -122,29 +119,29 @@ const Login = () => {
           </div>
         ))}
       </div>
-      <div className="login-logo-wrapper">
-        <img src={logo1} alt="Logo" className="login-logo-image" />
+      <div className="lg-logo-wrapper">
+        <img src={logo1} alt="Logo" className="lg-logo-image" />
       </div>
-      <div className="login-form-wrapper">
+      <div className="lg-form-wrapper">
         <h2>Bonjour à nouveau !</h2>
         <p>Content de vous revoir</p>
-        <form id="login-form" onSubmit={handleSubmit}>
-          <div className="login-input-group">
-            <FaEnvelope className="login-icon" />
+        <form className="lg-form" onSubmit={handleSubmit}>
+          <div className="lg-input-group">
+            <FaEnvelope className="lg-icon" />
             <input
-              className="login-input-field"
+              className="lg-input-field"
               name="email"
               placeholder="Adresse e-mail"
               value={formData.email}
               onChange={handleChange}
               required
             />
-            {errors.email && <p className="login-error">{errors.email}</p>}
+            {errors.email && <p className="lg-error">{errors.email}</p>}
           </div>
-          <div className="login-input-group">
-            <FaLock className="login-icon" />
+          <div className="lg-input-group">
+            <FaLock className="lg-icon" />
             <input
-              className="login-input-field"
+              className="lg-input-field"
               type="password"
               name="password"
               placeholder="Mot de passe"
@@ -152,9 +149,7 @@ const Login = () => {
               onChange={handleChange}
               required
             />
-            {errors.password && (
-              <p className="login-error">{errors.password}</p>
-            )}
+            {errors.password && <p className="lg-error">{errors.password}</p>}
           </div>
           <button type="submit">Se connecter</button>
         </form>

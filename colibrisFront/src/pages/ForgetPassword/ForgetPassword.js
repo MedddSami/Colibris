@@ -66,16 +66,13 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="forgot-password-page">
-      <div className="forgot-password-toast-container">
+    <div className="fp-page">
+      <div className="fp-toast-container">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`forgot-password-toast forgot-password-toast-${toast.type}`}
-          >
+          <div key={toast.id} className={`fp-toast fp-toast-${toast.type}`}>
             <span>{toast.message}</span>
             <button
-              className="forgot-password-toast-close"
+              className="fp-toast-close"
               onClick={() => removeToast(toast.id)}
             >
               ×
@@ -83,17 +80,17 @@ const ForgotPassword = () => {
           </div>
         ))}
       </div>
-      <div className="forgot-password-logo-wrapper">
-        <img src={logo1} alt="Logo" className="forgot-password-logo-image" />
+      <div className="fp-logo-wrapper">
+        <img src={logo1} alt="Logo" className="fp-logo-image" />
       </div>
-      <div className="forgot-password-form-wrapper">
+      <div className="fp-form-wrapper">
         <h2>Mot de passe oublié ?</h2>
         <p>Entrez votre email pour réinitialiser votre mot de passe</p>
-        <form id="forgot-password-form" onSubmit={handleSubmit}>
-          <div className="forgot-password-input-group">
-            <FaEnvelope className="forgot-password-icon" />
+        <form className="fp-form" onSubmit={handleSubmit}>
+          <div className="fp-input-group">
+            <FaEnvelope className="fp-icon" />
             <input
-              className="forgot-password-input-field"
+              className="fp-input-field"
               id="email"
               type="email"
               placeholder="Adresse e-mail"
@@ -101,14 +98,12 @@ const ForgotPassword = () => {
               onChange={(e) => setEmail(e.target.value.trim())}
               required
             />
-            {errors.email && (
-              <p className="forgot-password-error">{errors.email}</p>
-            )}
+            {errors.email && <p className="fp-error">{errors.email}</p>}
           </div>
           <button type="submit">Envoyer le code de réinitialisation</button>
+          <a href="/login">Retour à la connexion</a>
+          <a href="/signUp">Pas de compte ? Créez-en un</a>
         </form>
-        <a href="/login">Retour à la connexion</a>
-        <a href="/signUp">Pas de compte ? Créez-en un</a>
       </div>
     </div>
   );

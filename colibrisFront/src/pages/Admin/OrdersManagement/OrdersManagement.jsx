@@ -1,260 +1,9 @@
-/*import React, { useState, useEffect } from "react";
-import axios from "axios";
-import "./OrdersManagement.css";
-import { Package, CheckCircle, XCircle, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
-const OrdersManagement = () => {
-    const [orders, setOrders] = useState([]);
-    const [error, setError] = useState(null);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [isDropdownOpen, setIsDropdownOpen] = useState({});
-    const [showConfirmDialog, setShowConfirmDialog] = useState(null);
-    const [showDeleteDialog, setShowDeleteDialog] = useState(null);
-    const rowsPerPage = 5;
-    const token = localStorage.getItem("authToken");
-
-    useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const response = await axios.get(
-                    "http://localhost:5001/orders/admin/shop",
-                    {
-                        headers: { Authorization: `Bearer ${token}` },
-                    }
-                );
-                setOrders(response.data);
-                setError(null);
-            } catch (error) {
-                console.error("Failed to fetch shop orders:", error);
-                setError(error.response?.data?.message || "Failed to load shop orders.");
-            }
-        };
-        fetchOrders();
-    }, [token]);
-
-    const confirmOrder = async (id) => {
-        try {
-            await axios.patch(
-                `http://localhost:5001/orders/confirm/${id}`,
-                {},
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-            setOrders((prevOrders) =>
-                prevOrders.map((order) =>
-                    order._id === id ? { ...order, status: "confirmed" } : order
-                )
-            );
-            setError(null);
-            toast.success("Commande confirmée avec succès !");
-        } catch (error) {
-            console.error("Error confirming shop order:", error);
-            setError(error.response?.data?.message || "Failed to confirm shop order.");
-            toast.error("Failed to confirm shop order.");
-        }
-        setShowConfirmDialog(null);
-    };
-
-    const deleteOrder = async (id) => {
-        try {
-            // Replace with actual delete request when ready
-            // await axios.delete(`http://localhost:5001/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-            setOrders((prevOrders) => prevOrders.filter((order) => order._id !== id));
-            toast.success("Order deleted successfully!");
-        } catch (error) {
-            toast.error("Failed to delete order.");
-        }
-        setShowDeleteDialog(null);
-    };
-
-    const toggleDropdown = (orderId) => {
-        setIsDropdownOpen((prev) => ({
-            ...prev,
-            [orderId]: !prev[orderId],
-        }));
-    };
-
-    // Pagination logic
-    const indexOfLastOrder = currentPage * rowsPerPage;
-    const indexOfFirstOrder = indexOfLastOrder - rowsPerPage;
-    const currentOrders = orders.slice(indexOfFirstOrder, indexOfLastOrder);
-    const totalPages = Math.ceil(orders.length / rowsPerPage);
-
-    const paginate = (pageNumber) => setCurrentPage(pageNumber);
-
-    return (
-        <div className="orders-container">
-            <ToastContainer position="top-right" autoClose={2500} />
-            <div className="orders-header">
-                <h2>
-                    <Package className="header-icon" /> Gestion des Commandes Shop
-                </h2>
-            </div>
-
-            {error && <p className="error-message">{error}</p>}
-
-            <div className="table-wrapper">
-                <table className="orders-table">
-                    <thead>
-                        <tr>
-                            <th>Produits</th>
-                            <th>Prix total</th>
-                            <th>Total des points</th>
-                            <th>Points utilisés</th>
-                            <th>Méthode de paiement</th>
-                            <th>Options de livraison</th>
-                            <th>Date de livraison</th>
-                            <th>Informations d'utilisateur</th>
-                            <th>Statut</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {currentOrders.map((order) => (
-                            <tr key={order._id}>
-                                <td>
-                                    {order.items.map((item) => (
-                                        <div key={item.article?._id || item._id}>
-                                            {item.article?.nom || "Unknown Article"} (Qty: {item.quantity})
-                                        </div>
-                                    ))}
-                                </td>
-                                <td>{order.totalPrice.toFixed(2)} TND</td>
-                                <td>{order.totalPoints}</td>
-                                <td>{order.pointsUsed || 0}</td>
-                                <td>{order.paymentMethod || (order.paidWithPoints ? "Points" : "Argent")}</td>
-                                <td>{order.deliveryOption}</td>
-                                <td>{new Date(order.deliveryDate).toLocaleDateString()}</td>
-                                <td>
-                                    <div className="dropdown">
-                                        <button
-                                            className="dropdown-toggle"
-                                            onClick={() => toggleDropdown(order._id)}
-                                        >
-                                            Name: {order.userInfo.firstName} {order.userInfo.lastName}
-                                            {isDropdownOpen[order._id] ? (
-                                                <ChevronUp size={18} />
-                                            ) : (
-                                                <ChevronDown size={18} />
-                                            )}
-                                        </button>
-                                        {isDropdownOpen[order._id] && (
-                                            <div className="dropdown-content">
-                                                <div>Email: {order.userInfo.email}</div>
-                                                <div>Phone: {order.userInfo.phone}</div>
-                                                <div>Location1: {order.userInfo.location1}</div>
-                                                <div>Location2: {order.userInfo.location2}</div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className={`status-${order.status}`}>
-                                    {order.status}
-                                </td>
-                                <td>
-                                    <div className="action-buttons">
-                                        {order.status === "pending" && (
-                                            <>
-                                                <button
-                                                    className="submit-btn"
-                                                    onClick={() => setShowConfirmDialog(order._id)}
-                                                >
-                                                    <CheckCircle size={18} /> Confirm
-                                                </button>
-                                                <button
-                                                    className="delete-btn delete-order-btn"
-                                                    onClick={() => setShowDeleteDialog(order._id)}
-                                                >
-                                                    <Trash2 size={18} /> Delete
-                                                </button>
-                                            </>
-                                        )}
-                                        {order.status !== "pending" && (
-                                            <span>
-                                                {order.status === "confirmed" ? (
-                                                    <CheckCircle size={18} />
-                                                ) : (
-                                                    <XCircle size={18} />
-                                                )}
-                                            </span>
-                                        )}
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {showConfirmDialog && (
-                <div className="confirmation-dialog">
-                    <div className="dialog-content">
-                        <p>Etes-vous sur de confirmer cette commande ?</p>
-                        <div className="dialog-buttons">
-                            <button
-                                className="submit-btn"
-                                onClick={() => confirmOrder(showConfirmDialog)}
-                            >
-                                Confirmer
-                            </button>
-                            <button
-                                className="cancel-btn"
-                                onClick={() => setShowConfirmDialog(null)}
-                            >
-                                Annuler
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {showDeleteDialog && (
-                <div className="confirmation-dialog">
-                    <div className="dialog-content">
-                        <p>Etes-vous sur de supprimer cette commande ?</p>
-                        <div className="dialog-buttons">
-                            <button
-                                className="delete-btn"
-                                onClick={() => deleteOrder(showDeleteDialog)}
-                            >
-                                Supprimer
-                            </button>
-                            <button
-                                className="cancel-btn"
-                                onClick={() => setShowDeleteDialog(null)}
-                            >
-                                Annuler
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="pagination">
-                {Array.from({ length: totalPages }, (_, index) => (
-                    <button
-                        key={index + 1}
-                        onClick={() => paginate(index + 1)}
-                        className={currentPage === index + 1 ? "active" : ""}
-                    >
-                        {index + 1}
-                    </button>
-                ))}
-            </div>
-
-            <ToastContainer />
-        </div>
-    );
-};
-
-export default OrdersManagement;*/
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "./OrdersManagement.css";
 import { Package, CheckCircle, XCircle, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "./OrdersManagement.css";
 
 const OrdersManagement = () => {
     const [orders, setOrders] = useState([]);
@@ -266,7 +15,34 @@ const OrdersManagement = () => {
     const rowsPerPage = 5;
     const token = localStorage.getItem("authToken");
 
+    // Translation function for backend values
+    const translateToFrench = (key, value) => {
+        const translations = {
+            status: {
+                pending: "En attente",
+                confirmed: "Confirmée",
+                cancelled: "Annulée",
+            },
+            paymentMethod: {
+                points: "Points",
+                money: "Argent",
+                hybrid: "Hybride",
+            },
+            deliveryOption: {
+                custom: "Personnalisée",
+                collection: "Collecte",
+            },
+        };
+        return translations[key]?.[value] || value; // Return original value if no translation exists
+    };
+
     useEffect(() => {
+        if (!token) {
+            setError("Aucun jeton d'authentification trouvé. Veuillez vous connecter.");
+            toast.error("Aucun jeton d'authentification trouvé. Veuillez vous connecter.");
+            return;
+        }
+
         const fetchOrders = async () => {
             try {
                 const response = await axios.get(
@@ -275,11 +51,16 @@ const OrdersManagement = () => {
                         headers: { Authorization: `Bearer ${token}` },
                     }
                 );
+                console.log("Commandes récupérées:", response.data);
                 setOrders(response.data);
                 setError(null);
             } catch (error) {
-                console.error("Failed to fetch shop orders:", error);
-                setError(error.response?.data?.message || "Failed to load shop orders.");
+                console.error("Échec de la récupération des commandes:", error);
+                const errorMessage =
+                    error.response?.data?.message ||
+                    "Échec du chargement des commandes. Vérifiez votre connexion ou l'état du serveur.";
+                setError(errorMessage);
+                toast.error(errorMessage);
             }
         };
         fetchOrders();
@@ -300,33 +81,39 @@ const OrdersManagement = () => {
             setError(null);
             toast.success("Commande confirmée avec succès !");
         } catch (error) {
-            console.error("Error confirming shop order:", error);
-            setError(error.response?.data?.message || "Failed to confirm shop order.");
-            toast.error("Failed to confirm shop order.");
+            console.error("Erreur lors de la confirmation de la commande:", error);
+            const errorMessage =
+                error.response?.data?.message || "Échec de la confirmation de la commande.";
+            setError(errorMessage);
+            toast.error(errorMessage);
         }
         setShowConfirmDialog(null);
     };
 
     const deleteOrder = async (id) => {
         try {
-            // Replace with actual delete request when ready
-            // await axios.delete(`http://localhost:5001/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+            const response = await axios.delete(`http://localhost:5001/orders/${id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
             setOrders((prevOrders) => prevOrders.filter((order) => order._id !== id));
-            toast.success("Order deleted successfully!");
+            toast.success(response.data.message || "Commande supprimée avec succès !");
         } catch (error) {
-            toast.error("Failed to delete order.");
+            console.error("Erreur lors de la suppression de la commande:", error);
+            const errorMessage =
+                error.response?.data?.message || "Échec de la suppression de la commande.";
+            setError(errorMessage);
+            toast.error(errorMessage);
         }
         setShowDeleteDialog(null);
     };
 
-    const toggleDropdown = (orderId) => {
+    const toggleDropdown = (key) => {
         setIsDropdownOpen((prev) => ({
             ...prev,
-            [orderId]: !prev[orderId],
+            [key]: !prev[key],
         }));
     };
 
-    // Pagination logic
     const indexOfLastOrder = currentPage * rowsPerPage;
     const indexOfFirstOrder = indexOfLastOrder - rowsPerPage;
     const currentOrders = orders.slice(indexOfFirstOrder, indexOfLastOrder);
@@ -335,98 +122,116 @@ const OrdersManagement = () => {
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
-        <div className="orders-container">
-            <ToastContainer position="top-right" autoClose={2500} />
-            <div className="orders-header">
+        <div className="om-container">
+            <ToastContainer position="top-right" autoClose={2500} hideProgressBar closeOnClick pauseOnHover />
+            <div className="om-header">
                 <h2>
-                    <Package className="header-icon" /> Gestion des Commandes Shop
+                    <Package className="om-header-icon" /> Gestion des Commandes
                 </h2>
             </div>
 
-            {error && <p className="error-message">{error}</p>}
+            {error && <p className="om-error">{error}</p>}
 
-            <div className="table-wrapper">
-                <table className="orders-table">
+            <div className="om-table-wrapper">
+                <table className="om-table">
                     <thead>
                         <tr>
                             <th>Produits</th>
-                            <th>Prix total</th>
-                            <th>Total des points</th>
-                            <th>Points utilisés</th>
-                            <th>Méthode de paiement</th>
-                            <th>Options de livraison</th>
-                            <th>Date de livraison</th>
-                            <th>Informations d'utilisateur</th>
+                            <th>Prix Total</th>
+                            <th>Total des Points</th>
+                            <th>Points Utilisés</th>
+                            <th>Méthode de Paiement</th>
+                            <th>Option de Livraison</th>
+                            <th>Date de Livraison</th>
+                            <th>Informations Utilisateur</th>
+                            <th>Localisation</th>
                             <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {currentOrders.map((order) => (
-                            <tr key={order._id}>
+                        {currentOrders.map((order, index) => (
+                            <tr key={order._id} className={index % 2 === 0 ? "om-row-even" : "om-row-odd"}>
                                 <td>
                                     {order.items.map((item) => (
-                                        <div key={item.article?._id || item._id}>
-                                            {item.article?.nom || "Unknown Article"} (Qty: {item.quantity})
+                                        <div key={item.article?._id || item._id} className="om-item">
+                                            {item.article?.nom || "Article inconnu"} (Qté: {item.quantity})
                                         </div>
                                     ))}
                                 </td>
                                 <td>{(order.totalPrice || 0).toFixed(2)} TND</td>
                                 <td>{order.totalPoints || 0}</td>
                                 <td>{order.pointsUsed || 0}</td>
-                                <td>{order.paymentMethod || (order.paidWithPoints ? "Points" : "Argent")}</td>
-                                <td>{order.deliveryOption}</td>
-                                <td>{new Date(order.deliveryDate).toLocaleDateString()}</td>
+                                <td>{translateToFrench("paymentMethod", order.paymentMethod)}</td>
+                                <td>{translateToFrench("deliveryOption", order.deliveryOption)}</td>
+                                <td>{new Date(order.deliveryDate).toLocaleDateString("fr-FR")}</td>
                                 <td>
-                                    <div className="dropdown">
+                                    <div className="om-dropdown">
                                         <button
-                                            className="dropdown-toggle"
-                                            onClick={() => toggleDropdown(order._id)}
+                                            className="om-dropdown-toggle"
+                                            onClick={() => toggleDropdown(`user-${order._id}`)}
                                         >
-                                            Name: {order.userInfo.name}
-                                            {isDropdownOpen[order._id] ? (
-                                                <ChevronUp size={18} />
+                                            {order.userInfo.name}
+                                            {isDropdownOpen[`user-${order._id}`] ? (
+                                                <ChevronUp size={16} />
                                             ) : (
-                                                <ChevronDown size={18} />
+                                                <ChevronDown size={16} />
                                             )}
                                         </button>
-                                        {isDropdownOpen[order._id] && (
-                                            <div className="dropdown-content">
+                                        {isDropdownOpen[`user-${order._id}`] && (
+                                            <div className="om-dropdown-content">
                                                 <div>Email: {order.userInfo.email}</div>
-                                                <div>Phone: {order.userInfo.number}</div>
-                                                <div>Location: {order.userInfo.location}</div>
-                                                <div>Location2: {order.userInfo.location2}</div>
+                                                <div>Téléphone: {order.userInfo.number || "Non spécifié"}</div>
                                             </div>
                                         )}
                                     </div>
                                 </td>
-                                <td className={`status-${order.status}`}>
-                                    {order.status}
+                                <td>
+                                    <div className="om-dropdown">
+                                        <button
+                                            className="om-dropdown-toggle"
+                                            onClick={() => toggleDropdown(`location-${order._id}`)}
+                                        >
+                                            {order.userInfo.location ? "Voir Localisation" : "Non spécifiée"}
+                                            {isDropdownOpen[`location-${order._id}`] ? (
+                                                <ChevronUp size={16} />
+                                            ) : (
+                                                <ChevronDown size={16} />
+                                            )}
+                                        </button>
+                                        {isDropdownOpen[`location-${order._id}`] && (
+                                            <div className="om-dropdown-content">
+                                                <div>{order.userInfo.location || "Non spécifiée"}</div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </td>
+                                <td className={`om-status om-status-${order.status}`}>
+                                    {translateToFrench("status", order.status)}
                                 </td>
                                 <td>
-                                    <div className="action-buttons">
-                                        {order.status === "pending" && (
+                                    <div className="om-actions">
+                                        {order.status === "pending" ? (
                                             <>
                                                 <button
-                                                    className="submit-btn"
+                                                    className="om-btn om-btn-confirm"
                                                     onClick={() => setShowConfirmDialog(order._id)}
                                                 >
-                                                    <CheckCircle size={18} /> Confirm
+                                                    <CheckCircle size={16} /> Confirmer
                                                 </button>
                                                 <button
-                                                    className="delete-btn delete-order-btn"
+                                                    className="om-btn om-btn-delete"
                                                     onClick={() => setShowDeleteDialog(order._id)}
                                                 >
-                                                    <Trash2 size={18} /> Delete
+                                                    <Trash2 size={16} /> Supprimer
                                                 </button>
                                             </>
-                                        )}
-                                        {order.status !== "pending" && (
+                                        ) : (
                                             <span>
                                                 {order.status === "confirmed" ? (
-                                                    <CheckCircle size={18} />
+                                                    <CheckCircle size={20} className="om-status-icon" />
                                                 ) : (
-                                                    <XCircle size={18} />
+                                                    <XCircle size={20} className="om-status-icon" />
                                                 )}
                                             </span>
                                         )}
@@ -439,18 +244,18 @@ const OrdersManagement = () => {
             </div>
 
             {showConfirmDialog && (
-                <div className="confirmation-dialog">
-                    <div className="dialog-content">
-                        <p>Etes-vous sur de confirmer cette commande ?</p>
-                        <div className="dialog-buttons">
+                <div className="om-dialog-overlay">
+                    <div className="om-dialog">
+                        <p>Êtes-vous sûr de vouloir confirmer cette commande ?</p>
+                        <div className="om-dialog-buttons">
                             <button
-                                className="submit-btn"
+                                className="om-btn om-btn-confirm"
                                 onClick={() => confirmOrder(showConfirmDialog)}
                             >
                                 Confirmer
                             </button>
                             <button
-                                className="cancel-btn"
+                                className="om-btn om-btn-cancel"
                                 onClick={() => setShowConfirmDialog(null)}
                             >
                                 Annuler
@@ -461,18 +266,18 @@ const OrdersManagement = () => {
             )}
 
             {showDeleteDialog && (
-                <div className="confirmation-dialog">
-                    <div className="dialog-content">
-                        <p>Etes-vous sur de supprimer cette commande ?</p>
-                        <div className="dialog-buttons">
+                <div className="om-dialog-overlay">
+                    <div className="om-dialog">
+                        <p>Êtes-vous sûr de vouloir supprimer cette commande ?</p>
+                        <div className="om-dialog-buttons">
                             <button
-                                className="delete-btn"
+                                className="om-btn om-btn-delete"
                                 onClick={() => deleteOrder(showDeleteDialog)}
                             >
                                 Supprimer
                             </button>
                             <button
-                                className="cancel-btn"
+                                className="om-btn om-btn-cancel"
                                 onClick={() => setShowDeleteDialog(null)}
                             >
                                 Annuler
@@ -482,19 +287,17 @@ const OrdersManagement = () => {
                 </div>
             )}
 
-            <div className="pagination">
+            <div className="om-pagination">
                 {Array.from({ length: totalPages }, (_, index) => (
                     <button
                         key={index + 1}
                         onClick={() => paginate(index + 1)}
-                        className={currentPage === index + 1 ? "active" : ""}
+                        className={currentPage === index + 1 ? "om-btn om-btn-active" : "om-btn"}
                     >
                         {index + 1}
                     </button>
                 ))}
             </div>
-
-            <ToastContainer />
         </div>
     );
 };

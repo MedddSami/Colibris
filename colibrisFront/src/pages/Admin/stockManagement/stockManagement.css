@@ -1,4 +1,5 @@
-.stock-container {
+/* Main container for stock management interface */
+.sm-container {
   padding: 20px;
   background: white;
   border-radius: 8px;
@@ -9,55 +10,63 @@
   box-sizing: border-box;
 }
 
-.stock-header {
+/* Header section */
+.sm-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.header-icon {
+/* Header icon styling */
+.sm-header-icon {
   margin-right: 10px;
 }
 
-.stock-table {
+/* Table styling */
+.sm-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
 }
 
-.stock-table th,
-.stock-table td {
+/* Table headers and cells */
+.sm-table th,
+.sm-table td {
   border: 1px solid #ddd;
   padding: 12px;
   text-align: left;
 }
 
-.stock-table th {
+/* Table header specific styling */
+.sm-table th {
   background-color: #f4f4f4;
   white-space: nowrap;
 }
 
-.table-image {
+/* Image in table */
+.sm-table-image {
   width: 50px;
   height: 50px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-.action-buttons {
+/* Container for action buttons */
+.sm-action-buttons {
   display: flex;
-  gap: 8px;
+  gap: 12px; /* Spacing between buttons */
   justify-content: center;
 }
 
-.add-btn,
-.edit-btn,
-.delete-btn,
-.submit-btn,
-.cancel-btn {
+/* Common button styles */
+.sm-add-btn,
+.sm-edit-btn,
+.sm-delete-btn,
+.sm-submit-btn,
+.sm-cancel-btn {
   padding: 8px 16px;
-  border: none;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -65,62 +74,80 @@
   gap: 5px;
   font-size: 14px;
   transition: all 0.2s ease;
+  justify-content: center;
 }
 
-.add-btn {
-  background-color: #4caf50;
+/* Add button specific styling */
+.sm-container .sm-header .sm-add-btn {
+  padding: 0.75rem 1.5rem;
+  background-color: #39a848; /* Matches --primary-color from RefillStockManagement */
   color: white;
+  border: none;
+  border-radius: 8px; /* Matches --radius */
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease; /* Matches --transition */
+  min-width: 200px; /* Matches rs-add-btn */
 }
 
-.add-btn:hover {
+.sm-container .sm-header .sm-add-btn:hover {
+  background-color: #2c8037; /* Matches --primary-dark */
+}
+
+.sm-container .sm-header .sm-add-btn:hover {
   background-color: #3d8b40;
 }
 
-.edit-btn {
+/* Edit button specific styling */
+.sm-edit-btn {
   background-color: #2196f3;
   color: white;
   width: 60px;
-  height: 36px;
-  justify-content: center;
-  border-radius: 4px;
 }
 
-.edit-btn:hover {
+.sm-edit-btn:hover {
   background-color: #0b7dda;
 }
 
-.delete-btn {
+/* Delete button specific styling */
+.sm-delete-btn {
   background-color: #e74c3c;
   color: white;
   width: 60px;
-  height: 36px;
-  justify-content: center;
-  border-radius: 4px;
 }
 
-.delete-btn:hover {
+.sm-delete-btn:hover {
   background-color: #c0392b;
 }
 
-.submit-btn {
+/* Submit button specific styling */
+.sm-container .sm-article-form .sm-submit-btn {
   background-color: #4caf50;
   color: white;
+  width: 100px; /* Consistent width for form buttons */
 }
 
-.submit-btn:hover {
+.sm-container .sm-article-form .sm-submit-btn:hover {
   background-color: #3d8b40;
 }
 
-.cancel-btn {
+/* Cancel button specific styling */
+.sm-container .sm-article-form .sm-cancel-btn {
   background-color: #f1f1f1;
   color: #333;
+  width: 100px; /* Consistent width for form buttons */
 }
 
-.cancel-btn:hover {
+.sm-container .sm-article-form .sm-cancel-btn:hover {
   background-color: #e0e0e0;
 }
 
-.close-btn {
+/* Close button for modal */
+.sm-close-btn {
   background: none;
   border: none;
   cursor: pointer;
@@ -128,45 +155,51 @@
   color: #666;
 }
 
-.close-btn:hover {
+.sm-close-btn:hover {
   color: #333;
 }
 
-.article-form-stock-management {
+/* Form styling */
+.sm-article-form {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.form-group {
+/* Form group styling */
+.sm-form-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.form-row {
+/* Form row for multiple inputs */
+.sm-form-row {
   display: flex;
   gap: 15px;
 }
 
-.form-row .form-group {
+.sm-form-row .sm-form-group {
   flex: 1;
 }
 
-.article-form-stock-management input,
-.article-form-stock-management select {
+/* Form input and select styling */
+.sm-article-form input,
+.sm-article-form select {
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 14px;
 }
 
-.article-form-stock-management .required {
+/* Required field indicator */
+.sm-required {
   color: #e74c3c;
   font-weight: bold;
 }
 
-.preview-image {
+/* Image preview styling */
+.sm-preview-image {
   width: 100%;
   max-width: 200px;
   height: auto;
@@ -176,7 +209,8 @@
   border: 1px solid #eee;
 }
 
-.error-message {
+/* Error message styling */
+.sm-error-message {
   color: #e74c3c;
   font-size: 0.9rem;
   margin: 10px 0;
@@ -185,7 +219,8 @@
   border-radius: 4px;
 }
 
-.modal-stock-management {
+/* Modal overlay */
+.sm-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -200,7 +235,8 @@
   padding: 60px;
 }
 
-.modal-content-stock {
+/* Modal content */
+.sm-modal-content {
   background: white;
   border-radius: 8px;
   width: 90%;
@@ -211,7 +247,8 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
-.modal-header {
+/* Modal header */
+.sm-modal-header {
   padding: 16px 20px;
   border-bottom: 1px solid #eee;
   display: flex;
@@ -219,31 +256,36 @@
   align-items: center;
 }
 
-.modal-header h3 {
+.sm-modal-header h3 {
   margin: 0;
   font-size: 1.2rem;
 }
 
-.modal-body-stock-management {
+/* Modal body */
+.sm-modal-body {
   padding: 20px;
   overflow-y: auto;
 }
 
-.image-upload-container {
+/* Image upload container */
+.sm-image-upload-container {
   position: relative;
   margin-bottom: 10px;
 }
 
-.image-upload-label {
+/* Image upload label */
+.sm-image-upload-label {
   display: block;
   cursor: pointer;
 }
 
-.image-upload-input {
+/* Hidden file input */
+.sm-image-upload-input {
   display: none;
 }
 
-.image-upload-content {
+/* Image upload content area */
+.sm-image-upload-content {
   border: 2px dashed #ddd;
   border-radius: 4px;
   padding: 20px;
@@ -251,11 +293,12 @@
   transition: all 0.3s ease;
 }
 
-.image-upload-content:hover {
+.sm-image-upload-content:hover {
   border-color: #aaa;
 }
 
-.upload-placeholder {
+/* Upload placeholder */
+.sm-upload-placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -263,7 +306,8 @@
   color: #666;
 }
 
-.remove-image-btn {
+/* Remove image button */
+.sm-remove-image-btn {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -279,13 +323,14 @@
   color: white;
 }
 
-.icon-code,
-.icon-product {
+/* Icons for table */
+.sm-icon-code,
+.sm-icon-product {
   color: #666;
 }
 
 /* Confirmation Popup */
-.confirmation-popup {
+.sm-confirmation-popup {
   position: fixed;
   top: 0;
   left: 0;
@@ -297,7 +342,8 @@
   justify-content: center;
   z-index: 2000;
 }
-.confirmation-popup-content {
+
+.sm-confirmation-popup-content {
   background-color: white;
   padding: 1.5rem;
   border-radius: 8px;
@@ -305,90 +351,104 @@
   max-width: 400px;
   width: 90%;
 }
-.confirmation-popup-message {
+
+.sm-confirmation-popup-message {
   color: #4a5568;
   font-size: 1rem;
   margin-bottom: 1.5rem;
   text-align: center;
 }
-.confirmation-popup-actions {
+
+.sm-confirmation-popup-actions {
   display: flex;
   justify-content: center;
   gap: 1rem;
 }
-.confirmation-popup-confirm {
+
+.sm-confirmation-popup-confirm {
   padding: 0.5rem 1rem;
   background-color: #e74c3c;
   color: white;
-  border: none;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
+  width: 100px; /* Consistent width */
 }
-.confirmation-popup-confirm:hover {
+
+.sm-confirmation-popup-confirm:hover {
   background-color: #c0392b;
 }
-.confirmation-popup-cancel {
+
+.sm-confirmation-popup-cancel {
   padding: 0.5rem 1rem;
   background-color: #e2e8f0;
   color: #2d3748;
-  border: none;
+  border: 1px solid transparent; /* Consistent border */
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
+  width: 100px; /* Consistent width */
 }
-.confirmation-popup-cancel:hover {
+
+.sm-confirmation-popup-cancel:hover {
   background-color: #cbd5e0;
 }
 
 /* Responsive styles */
 @media (max-width: 768px) {
-  .stock-container {
+  .sm-container {
     padding: 15px;
   }
 
-  .stock-table {
+  .sm-table {
     font-size: 0.9rem;
     width: 100%;
   }
 
-  .add-btn,
-  .edit-btn,
-  .delete-btn,
-  .submit-btn,
-  .cancel-btn {
+  .sm-add-btn,
+  .sm-edit-btn,
+  .sm-delete-btn,
+  .sm-submit-btn,
+  .sm-cancel-btn {
     padding: 6px 12px;
     font-size: 0.9rem;
+    width: 90px; /* Adjusted for smaller screens */
   }
 
-  .form-row {
+  .sm-container .sm-header .sm-add-btn {
+    width: 140px; /* Slightly smaller for responsive */
+    padding: 6px 16px;
+  }
+
+  .sm-form-row {
     flex-direction: column;
     gap: 10px;
   }
 }
 
 @media (max-width: 640px) {
-  .stock-table {
+  .sm-table {
     display: block;
     overflow-x: auto;
     width: 100%;
     box-sizing: border-box;
   }
 
-  .stock-table thead,
-  .stock-table tbody {
+  .sm-table thead,
+  .sm-table tbody {
     display: table;
     width: 100%;
   }
 
-  .stock-table th,
-  .stock-table td {
+  .sm-table th,
+  .sm-table td {
     min-width: 100px;
   }
 
-  .modal-content-stock {
+  .sm-modal-content {
     width: 95%;
     max-height: 95vh;
   }

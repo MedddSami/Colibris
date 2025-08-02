@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import CountUp from "react-countup";
 import { useInView } from "react-intersection-observer";
 import "../../fonts.css";
 import "./Statistics.css";
-import PickupIcon from "../../assets/images/pickups.png"; 
+import axios from "axios";
+import PickupIcon from "../../assets/images/pickups.png";
 import QuantityIcon from "../../assets/images/qtés.png";
 import HouseIcon from "../../assets/images/ménages.png";
 import EnterpriseIcon from "../../assets/images/entreprises.png";
@@ -12,6 +13,36 @@ import RecycleIcon from "../../assets/images/taux.png";
 const Statistics = () => {
   const { ref, inView } = useInView({ triggerOnce: true });
   const [hasStarted, setHasStarted] = useState(false);
+  const [chiffres, setChiffres] = useState([]);
+
+  const staticIcons = {
+    1: PickupIcon,
+    2: QuantityIcon,
+    3: HouseIcon,
+    4: EnterpriseIcon,
+    5: RecycleIcon,
+  };
+
+  useEffect(() => {
+    const fetchChiffres = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:5001/admin/chiffres"
+        );
+        const data = response.data.chiffres.map((chiffre) => ({
+          ...chiffre,
+          icon: staticIcons[chiffre.id] || "/placeholder.svg",
+        }));
+        setChiffres(data);
+      } catch (error) {
+        console.error(
+          "Error fetching chiffres:",
+          error.response?.data || error.message
+        );
+      }
+    };
+    fetchChiffres();
+  }, []);
 
   if (inView && !hasStarted) {
     setHasStarted(true);
@@ -21,57 +52,20 @@ const Statistics = () => {
     <div className="statistics" ref={ref}>
       <h2 className="statisticsTitle">Colibris en chiffres</h2>
       <div className="stats-container">
-        <div className="stat-item">
-          <h3>
-            {hasStarted ? (
-              <CountUp start={0} end={21000} duration={4} />
-            ) : (
-              "200"
-            )}
-          </h3>
-          <img src={PickupIcon} alt="Pickup Icon" />
-
-          <p>Pickups</p>
-        </div>
-        <div className="stat-item">
-          <h3 id="h1">
-            {hasStarted ? (
-              <CountUp start={0} end={380} duration={4} />
-            ) : (
-              "200"
-            )}{" "}
-            T
-          </h3>
-          <div className="center"><img id="i1" src={QuantityIcon} alt="Quantity Icon" />
-          <p id="q1">Quantités</p>
-        </div>
-        </div>
-        <div className="stat-item">
-          <h3>
-            {hasStarted ? (
-              <CountUp start={0} end={3000} duration={4} />
-            ) : (
-              "200"
-            )}
-          </h3>
-          <img src={HouseIcon} alt="House Icon" />
-          <p>Ménages </p>
-        </div>
-        <div className="stat-item">
-          <h3>
-            {hasStarted ? <CountUp start={0} end={34} duration={4} /> : "200"}
-          </h3>
-          <img src={EnterpriseIcon} alt="Enterprise Icon" />
-          <p>Entreprises </p>
-        </div>
-        <div className="stat-item">
-          <h3>
-            {hasStarted ? <CountUp start={0} end={70} duration={4} /> : "200"}
-            %
-          </h3>
-          <img src={RecycleIcon} alt="Recycle Icon" />
-          <p>Taux de recyclage</p>
-        </div>
+        {chiffres.map((chiffre) => (
+          <div key={chiffre.id} className="stat-item">
+            <h3>
+              {hasStarted ? (
+                <CountUp start={0} end={chiffre.numericValue} duration={4} />
+              ) : (
+                "200"
+              )}
+              {chiffre.suffix}
+            </h3>
+            <img src={chiffre.icon} alt={chiffre.label} />
+            <p>{chiffre.label}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

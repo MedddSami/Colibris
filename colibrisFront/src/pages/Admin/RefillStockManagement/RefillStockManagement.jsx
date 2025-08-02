@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload, X } from "lucide-react";
-import "./RefillStockManagement.css";
+import "../stockManagement/stockManagement.css";
 import { getRefillArticles, createRefillArticle, deleteRefillArticle, updateRefillArticle } from "../../../Api/api";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -8,14 +8,14 @@ import "react-toastify/dist/ReactToastify.css";
 const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
     if (!isOpen) return null;
     return (
-        <div className="confirmation-popup">
-            <div className="confirmation-popup-content">
-                <p className="confirmation-popup-message">{message}</p>
-                <div className="confirmation-popup-actions">
-                    <button className="confirmation-popup-confirm" onClick={onConfirm}>
+        <div className="sm-confirmation-popup">
+            <div className="sm-confirmation-popup-content">
+                <p className="sm-confirmation-popup-message">{message}</p>
+                <div className="sm-confirmation-popup-actions">
+                    <button className="sm-confirmation-popup-confirm" onClick={onConfirm}>
                         Confirmer
                     </button>
-                    <button className="confirmation-popup-cancel" onClick={onCancel}>
+                    <button className="sm-confirmation-popup-cancel" onClick={onCancel}>
                         Annuler
                     </button>
                 </div>
@@ -36,8 +36,7 @@ const RefillStockManagement = () => {
             try {
                 setError(null);
                 const data = await getRefillArticles();
-                console.log("Fetched articles:", data); // Debug log
-                // Ensure stock and CO2_refill are defined
+                console.log("Fetched articles:", data);
                 const articlesWithDefaults = data.map(article => ({
                     ...article,
                     stock: article.stock !== undefined ? article.stock : 0,
@@ -57,7 +56,6 @@ const RefillStockManagement = () => {
 
     const ajouterArticle = async (article) => {
         try {
-            // Validate required fields
             if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.CO2_refill === undefined || article.stock < 0 || (!article.photo && !editingArticle)) {
                 setError("Name, price, points, stock (non-negative), CO2 refill, and photo are required.");
                 return;
@@ -75,7 +73,7 @@ const RefillStockManagement = () => {
             }
 
             const newArticle = await createRefillArticle(formData, token);
-            console.log("Created article:", newArticle); // Debug log
+            console.log("Created article:", newArticle);
             setArticles([...articles, { ...newArticle, stock: newArticle.stock || 0, CO2_refill: newArticle.CO2_refill || 0 }]);
             setShowForm(false);
             setError(null);
@@ -90,7 +88,6 @@ const RefillStockManagement = () => {
 
     const modifierArticle = async (article) => {
         try {
-            // Validate required fields
             if (!article.nom || article.prix === undefined || article.points === undefined || article.stock === undefined || article.CO2_refill === undefined || article.stock < 0) {
                 setError("Name, price, points, stock (non-negative), and CO2 refill are required.");
                 return;
@@ -108,7 +105,7 @@ const RefillStockManagement = () => {
             }
 
             const updatedArticle = await updateRefillArticle(article._id, formData, token);
-            console.log("Updated article:", updatedArticle); // Debug log
+            console.log("Updated article:", updatedArticle);
             setArticles((prevArticles) =>
                 prevArticles.map((a) => (a._id === article._id ? { ...updatedArticle, stock: updatedArticle.stock || 0, CO2_refill: updatedArticle.CO2_refill || 0 } : a))
             );
@@ -173,7 +170,7 @@ const RefillStockManagement = () => {
 
         useEffect(() => {
             if (article) {
-                console.log("Editing article:", article); // Debug log
+                console.log("Editing article:", article);
                 setFormData({
                     ...article,
                     stock: article.stock !== undefined ? article.stock : 0,
@@ -189,153 +186,168 @@ const RefillStockManagement = () => {
             setError(null);
         };
 
+        const handleFileChange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                setFormData({
+                    ...formData,
+                    photo: file,
+                    preview: URL.createObjectURL(file),
+                });
+            }
+        };
+
         return (
-            <div className="modal">
-                <div className="modal-content-refill-management">
-                    <form
-                        className="article-form-refill-management-stock"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            onSubmit(formData);
-                        }}
-                    >
+            <div className="sm-modal">
+                <div className="sm-modal-content">
+                    <div className="sm-modal-header">
                         <h3>{article ? "Modifier l'article" : "Ajouter un article"}</h3>
-                        {error && <p className="error-message">{error}</p>}
-                        <div className="form-group">
-                            <label htmlFor="photo-upload">
-                                Photo <span className="required">{editingArticle ? "(optional)" : "*"}</span>
-                            </label>
-                            <div className="photo-upload-container">
-                                <button
-                                    type="button"
-                                    className="photo-upload-btn"
-                                    onClick={() => document.getElementById("photo-upload").click()}
-                                >
-                                    <Upload size={18} /> Upload Photo
-                                </button>
-                                <input
-                                    id="photo-upload"
-                                    type="file"
-                                    accept="image/jpeg,image/jpg,image/png"
-                                    style={{ display: "none" }}
-                                    required={!editingArticle}
-                                    onChange={(e) => {
-                                        const file = e.target.files[0];
-                                        if (file) {
-                                            setFormData({
-                                                ...formData,
-                                                photo: file,
-                                                preview: URL.createObjectURL(file),
-                                            });
-                                        }
-                                    }}
-                                />
-                                {formData.preview && (
-                                    <img src={formData.preview} alt="Preview" className="form-preview-image" />
-                                )}
+                        <button className="sm-close-btn" onClick={handleCancel}>
+                            <X size={18} />
+                        </button>
+                    </div>
+                    <div className="sm-modal-body">
+                        {error && <p className="sm-error-message">{error}</p>}
+                        <form
+                            className="sm-article-form"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                onSubmit(formData);
+                            }}
+                        >
+                            <div className="sm-form-group">
+                                <label>
+                                    Photo {!editingArticle && <span className="sm-required">*</span>}
+                                </label>
+                                <div className="sm-image-upload-container">
+                                    <label className="sm-image-upload-label">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleFileChange}
+                                            className="sm-image-upload-input"
+                                            required={!editingArticle && !formData.preview}
+                                        />
+                                        <div className="sm-image-upload-content">
+                                            {formData.preview ? (
+                                                <img src={formData.preview} alt="Preview" className="sm-preview-image" />
+                                            ) : (
+                                                <div className="sm-upload-placeholder">
+                                                    <Upload size={24} />
+                                                    <span>Cliquez pour télécharger</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </label>
+                                    {formData.preview && (
+                                        <button
+                                            type="button"
+                                            className="sm-remove-image-btn"
+                                            onClick={() => setFormData({ ...formData, photo: null, preview: null })}
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="nom">
-                                Nom <span className="required">*</span>
-                            </label>
-                            <input
-                                id="nom"
-                                placeholder="Nom"
-                                value={formData.nom}
-                                onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-                                required
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="description">Description</label>
-                            <input
-                                id="description"
-                                placeholder="Description"
-                                value={formData.description}
-                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="stock">
-                                Stock (L) <span className="required">*</span>
-                            </label>
-                            <input
-                                id="stock"
-                                type="number"
-                                placeholder="Stock (L)"
-                                value={formData.stock}
-                                onChange={(e) => setFormData({ ...formData, stock: Number(e.target.value) })}
-                                required
-                                min="0"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="prix">
-                                Prix (TND) <span className="required">*</span>
-                            </label>
-                            <input
-                                id="prix"
-                                type="number"
-                                placeholder="Prix (TND)"
-                                value={formData.prix}
-                                onChange={(e) => setFormData({ ...formData, prix: Number(e.target.value) })}
-                                required
-                                min="0"
-                                step="0.01"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="points">
-                                Points <span className="required">*</span>
-                            </label>
-                            <input
-                                id="points"
-                                type="number"
-                                placeholder="Points"
-                                value={formData.points}
-                                onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
-                                required
-                                min="0"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="CO2_refill">
-                                CO2 Refill (kg) <span className="required">*</span>
-                            </label>
-                            <input
-                                id="CO2_refill"
-                                type="number"
-                                placeholder="CO2 Refill (kg)"
-                                value={formData.CO2_refill}
-                                onChange={(e) => setFormData({ ...formData, CO2_refill: Number(e.target.value) })}
-                                required
-                                min="0"
-                                step="0.01"
-                            />
-                        </div>
-                        <div className="action-buttons">
-                            <button type="submit" className="submit-btn">
-                                {article ? "Modifier" : "Ajouter"}
-                            </button>
-                            <button type="button" className="close-btn" onClick={handleCancel}>
-                                <X size={18} /> Annuler
-                            </button>
-                        </div>
-                    </form>
+                            <div className="sm-form-group">
+                                <label>
+                                    Nom <span className="sm-required">*</span>
+                                </label>
+                                <input
+                                    placeholder="Nom"
+                                    value={formData.nom}
+                                    onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                                    required
+                                />
+                            </div>
+                            <div className="sm-form-group">
+                                <label>Description</label>
+                                <input
+                                    placeholder="Description"
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                />
+                            </div>
+                            <div className="sm-form-row">
+                                <div className="sm-form-group">
+                                    <label>
+                                        Stock (L) <span className="sm-required">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        placeholder="Stock (L)"
+                                        value={formData.stock}
+                                        onChange={(e) => setFormData({ ...formData, stock: Number(e.target.value) })}
+                                        required
+                                        min="0"
+                                    />
+                                </div>
+                                <div className="sm-form-group">
+                                    <label>
+                                        Prix (TND) <span className="sm-required">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        placeholder="Prix (TND)"
+                                        value={formData.prix}
+                                        onChange={(e) => setFormData({ ...formData, prix: Number(e.target.value) })}
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </div>
+                                <div className="sm-form-group">
+                                    <label>
+                                        Points <span className="sm-required">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        placeholder="Points"
+                                        value={formData.points}
+                                        onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
+                                        required
+                                        min="0"
+                                    />
+                                </div>
+                                <div className="sm-form-group">
+                                    <label>
+                                        CO2 Refill (kg) <span className="sm-required">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        placeholder="CO2 Refill (kg)"
+                                        value={formData.CO2_refill}
+                                        onChange={(e) => setFormData({ ...formData, CO2_refill: Number(e.target.value) })}
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                    />
+                                </div>
+                            </div>
+                            <div className="sm-action-buttons">
+                                <button type="submit" className="sm-submit-btn">
+                                    {article ? "Modifier" : "Ajouter"}
+                                </button>
+                                <button type="button" className="sm-cancel-btn" onClick={handleCancel}>
+                                    Annuler
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         );
     };
 
     return (
-        <div className="stock-container">
-            <div className="stock-header">
+        <div className="sm-container">
+            <div className="sm-header">
                 <h2>
-                    <Package className="header-icon" /> Gestion du Stock - Refill
+                    <Package className="sm-header-icon" /> Gestion du Stock - Refill
                 </h2>
                 <button
-                    className="add-btn"
+                    className="sm-add-btn"
                     onClick={() => {
                         setShowForm(true);
                         setEditingArticle(null);
@@ -347,12 +359,12 @@ const RefillStockManagement = () => {
                 </button>
             </div>
 
-            {error && !showForm && <div className="error-message">{error}</div>}
-            {success && !showForm && <div className="success-message">{success}</div>}
+            {error && !showForm && <div className="sm-error-message">{error}</div>}
+            {success && !showForm && <div className="sm-error-message">{success}</div>}
 
             {showForm && <ArticleForm article={editingArticle} onSubmit={editingArticle ? modifierArticle : ajouterArticle} />}
 
-            <table className="stock-table-refill-management">
+            <table className="sm-table">
                 <thead>
                     <tr>
                         <th>Nom</th>
@@ -379,30 +391,32 @@ const RefillStockManagement = () => {
                                     <img
                                         src={`${BACKEND_URL}${article.photo}`}
                                         alt={article.nom}
-                                        className="table-image"
+                                        className="sm-table-image"
                                     />
                                 ) : (
                                     "No image"
                                 )}
                             </td>
                             <td>
-                                <button
-                                    className="edit-btn"
-                                    onClick={() => {
-                                        setEditingArticle(article);
-                                        setShowForm(true);
-                                        setSuccess(null);
-                                        setError(null);
-                                    }}
-                                >
-                                    <Edit size={18} />
-                                </button>
-                                <button
-                                    className="delete-btn"
-                                    onClick={() => handleDeleteArticle(article)}
-                                >
-                                    <Trash2 size={18} />
-                                </button>
+                                <div className="sm-action-buttons">
+                                    <button
+                                        className="sm-edit-btn"
+                                        onClick={() => {
+                                            setEditingArticle(article);
+                                            setShowForm(true);
+                                            setSuccess(null);
+                                            setError(null);
+                                        }}
+                                    >
+                                        <Edit size={18} />
+                                    </button>
+                                    <button
+                                        className="sm-delete-btn"
+                                        onClick={() => handleDeleteArticle(article)}
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     ))}

@@ -1,158 +1,192 @@
-/* ordersManagement.css */
-.orders-container {
-  padding: 20px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 1400px;
+/* OrdersManagement.css */
+.om-container {
+  max-width: 1280px;
   margin: 0 auto;
-  box-sizing: border-box;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.orders-header {
+.om-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
-.header-icon {
-  margin-right: 10px;
+.om-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
 }
 
-.table-wrapper {
+.om-header-icon {
+  margin-right: 8px;
+  width: 24px;
+  height: 24px;
+  color: #60a5fa;
+}
+
+.om-error {
+  color: #dc2626;
+  text-align: center;
+  padding: 12px;
+  font-size: 0.95rem;
+}
+
+.om-table-wrapper {
   width: 100%;
   overflow-x: auto;
 }
 
-.orders-table {
+.om-table {
   width: 100%;
-  min-width: 1200px; /* Ensures table is wide enough */
   border-collapse: collapse;
-  table-layout: auto;
+  font-size: 0.95rem;
 }
 
-.orders-table th,
-.orders-table td {
-  border: 1px solid rgb(225, 239, 255);
-  padding: 16px;
+.om-table th,
+.om-table td {
+  padding: 12px;
   text-align: left;
-  vertical-align: top;
-  min-width: 150px; /* Increased column width */
+  vertical-align: middle;
 }
 
-.orders-table th {
-  background-color: #e1efff;
-  color: #1e3a8a;
+.om-table th {
+  background: #f3f4f6;
+  color: #1f2937;
   font-weight: 600;
-  white-space: nowrap;
-  text-align: center; /* Center header content */
 }
 
-/* Specifically center the Actions column header */
-.orders-table th:last-child {
-  text-align: center;
+.om-row-even {
+  background: #ffffff;
 }
 
-.orders-table td {
-  color: #333;
+.om-row-odd {
+  background: #f9fafb;
 }
 
-.orders-table td div {
-  margin-bottom: 5px;
+.om-item {
+  margin-bottom: 4px;
 }
 
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  align-items: center; /* Center vertically */
-  text-align: center; /* Center horizontally */
-}
-
-.submit-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background-color: #4caf50;
-  color: white;
-  font-size: 1rem;
-  height: 38px; /* Ensures same height */
-  min-width: 100px; /* Ensures same width */
-}
-
-.submit-btn:hover {
-  background-color: #45a049;
-}
-
-.delete-order-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background-color: #e74c3c;
-  color: white;
-  font-size: 1rem;
-  height: 38px; /* Ensures same height */
-  min-width: 100px; /* Ensures same width */
-}
-
-.delete-order-btn:hover {
-  background-color: #c0392b;
-}
-
-.status-pending {
-  color: #f39c12;
-  font-weight: 500;
-}
-
-.status-confirmed {
-  color: #4caf50;
-  font-weight: 500;
-  padding: 20px; /* Increased padding for confirmed status */
-}
-
-.status-cancelled {
-  color: #e74c3c;
-  font-weight: 500;
-}
-
-.dropdown {
+.om-dropdown {
   position: relative;
 }
 
-.dropdown-toggle {
+.om-dropdown-toggle {
   background: none;
   border: none;
   cursor: pointer;
+  color: #1f2937;
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: #333;
-  width: 100%;
-  text-align: left;
+  gap: 6px;
+  font-size: 0.95rem;
 }
 
-.dropdown-content {
+.om-dropdown-toggle:hover {
+  color: #60a5fa;
+}
+
+.om-dropdown-content {
   position: absolute;
-  background: white;
-  border: 1px solid rgb(225, 239, 255);
-  border-radius: 4px;
-  padding: 10px;
-  z-index: 10;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px;
+  z-index: 100;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  min-width: 200px;
+  min-width: 180px;
+  max-width: 280px;
+  word-wrap: break-word;
+  top: 100%;
+  left: 0;
 }
 
-.confirmation-dialog {
+.om-status-pending {
+  color: #f59e0b;
+  font-weight: 500;
+}
+
+.om-status-confirmed {
+  color: #4ade80;
+  font-weight: 500;
+}
+
+.om-status-cancelled {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.om-status-icon {
+  color: inherit;
+}
+
+.om-status-confirmed .om-status-icon {
+  color: #4ade80;
+}
+
+.om-status-cancelled .om-status-icon {
+  color: #dc2626;
+}
+
+.om-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.om-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background-color 0.2s;
+}
+
+.om-btn-confirm {
+  background: #4ade80;
+  color: #ffffff;
+}
+
+.om-btn-confirm:hover {
+  background: #22c55e;
+}
+
+.om-btn-delete {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.om-btn-delete:hover {
+  background: #b91c1c;
+}
+
+.om-btn-cancel {
+  background: #6b7280;
+  color: #ffffff;
+}
+
+.om-btn-cancel:hover {
+  background: #4b5563;
+}
+
+.om-btn-active {
+  background: #60a5fa;
+  color: #ffffff;
+}
+
+.om-btn-active:hover {
+  background: #3b82f6;
+}
+
+.om-dialog-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -165,128 +199,104 @@
   z-index: 1000;
 }
 
-.dialog-content {
-  background: white;
-  padding: 20px;
+.om-dialog {
+  background: #ffffff;
+  padding: 24px;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   text-align: center;
+  max-width: 400px;
+  width: 90%;
 }
 
-.dialog-buttons {
+.om-dialog p {
+  color: #1f2937;
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+.om-dialog-buttons {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 12px;
 }
 
-.cancel-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background-color: #6b7280;
-  color: white;
-}
-
-.cancel-btn:hover {
-  background-color: #4b5563;
-}
-
-.pagination {
+.om-pagination {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 8px;
+  margin-top: 24px;
 }
 
-.pagination button {
-  padding: 8px 12px;
-  border: 1px solid rgb(225, 239, 255);
-  border-radius: 4px;
-  background-color: #f8fafc; /* Slightly darker background */
-  color: #1e3a8a; /* Darker text color */
-  cursor: pointer;
-  font-weight: 600; /* Bolder text for clarity */
+.om-pagination .om-btn {
+  background: #f3f4f6;
+  color: #1f2937;
 }
 
-.pagination button.active {
-  background-color: #1e3a8a; /* Darker active background */
-  color: white;
+.om-pagination .om-btn:hover:not(.om-btn-active) {
+  background: #e5e7eb;
 }
 
-.pagination button:hover:not(.active) {
-  background-color: #cbd5e1; /* Darker hover background */
-}
-
-/* Right-align and enlarge icons in the Actions column */
-.orders-table td:last-child span {
-  display: flex;
-  justify-content: flex-end; /* Align icons to the right */
-  align-items: center; /* Center vertically */
-  font-size: 1.4rem; /* Larger icons for Actions column */
-}
-
-/* New styles for order action buttons */
-.delete-order-btn {
-  background-color: #e74c3c;
-  color: white;
-}
-.delete-order-btn:hover {
-  background-color: #c0392b;
-}
-
-.edit-order-btn {
-  background-color: #3498db;
-  color: white;
-}
-.edit-order-btn:hover {
-  background-color: #217dbb;
-}
-
-/* Responsive styles */
+/* Responsive Styles */
 @media (max-width: 768px) {
-  .orders-container {
-    padding: 15px;
+  .om-container {
+    padding: 16px;
   }
 
-  .orders-table {
+  .om-table {
     font-size: 0.9rem;
+    min-width: 600px;
   }
 
-  .submit-btn,
-  .delete-order-btn,
-  .cancel-btn {
+  .om-table th,
+  .om-table td {
+    padding: 10px;
+  }
+
+  .om-btn {
     padding: 6px 10px;
     font-size: 0.9rem;
   }
 
-  .orders-table td:last-child span {
-    font-size: 1.3rem; /* Slightly smaller for smaller screens */
+  .om-dropdown-content {
+    min-width: 150px;
+    max-width: 220px;
+  }
+
+  .om-header h2 {
+    font-size: 1.25rem;
   }
 }
 
 @media (max-width: 640px) {
-  .orders-table {
+  .om-table {
+    font-size: 0.85rem;
+    min-width: 500px;
+  }
+
+  .om-table th,
+  .om-table td {
+    padding: 8px;
+  }
+
+  .om-btn {
+    padding: 6px 8px;
     font-size: 0.85rem;
   }
 
-  .orders-table th,
-  .orders-table td {
+  .om-dropdown-content {
     min-width: 120px;
-  }
-
-  .orders-table td:last-child span {
-    font-size: 1.2rem; /* Adjust icon size for very small screens */
+    max-width: 200px;
   }
 }
 
 @media (max-width: 500px) {
-  .dialog-buttons {
+  .om-dialog-buttons {
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
-  .dialog-buttons button {
+
+  .om-dialog-buttons .om-btn {
     width: 100%;
   }
 }

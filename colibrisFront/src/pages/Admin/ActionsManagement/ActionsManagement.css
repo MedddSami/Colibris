@@ -1,253 +1,392 @@
-.actions-container {
+/* Main container for actions management interface */
+.am-container {
   padding: 20px;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
   width: 100%;
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
-.actions-header {
+/* Header section */
+.am-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.header-icon {
+/* Header icon styling */
+.am-header-icon {
   margin-right: 10px;
 }
 
-.action-form {
-  background: #f9fafb;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-group label {
-  display: block;
-  font-weight: 600;
-  color: #2d3748;
-  margin-bottom: 5px;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-  color: #333;
-}
-
-.form-group textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-.form-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.submit-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background-color: #4caf50;
+/* Add button specific styling */
+.am-container .am-header .am-add-btn {
+  padding: 0.75rem 1.5rem;
+  background-color: #39a848; /* Matches sm-add-btn */
   color: white;
+  border: none;
+  border-radius: 8px;
   font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  min-width: 200px;
 }
 
-.submit-btn:hover {
-  background-color: #45a049;
+.am-container .am-header .am-add-btn:hover {
+  background-color: #2c8037; /* Matches sm-add-btn:hover */
 }
 
-.cancel-btn {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background-color: #6b7280;
-  color: white;
-}
-
-.cancel-btn:hover {
-  background-color: #4b5563;
-}
-
-.edit-btn {
-  background-color: #3498db;
-  color: white;
-}
-
-.edit-btn:hover {
-  background-color: #217dbb;
-}
-
-.delete-btn {
-  background-color: #e74c3c;
-  color: white;
-}
-
-.delete-btn:hover {
-  background-color: #c0392b;
-}
-
-.table-wrapper {
+/* Table styling */
+.am-table {
   width: 100%;
-  overflow-x: auto;
-}
-
-.actions-table {
-  width: 100%;
-  min-width: 1200px;
   border-collapse: collapse;
   table-layout: auto;
 }
 
-.actions-table th,
-.actions-table td {
-  border: 1px solid #e1efff;
-  padding: 16px;
+/* Table headers and cells */
+.am-table th,
+.am-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
   text-align: left;
-  vertical-align: middle;
 }
 
-.actions-table th {
-  background-color: #e1efff;
-  color: #1e3a8a;
-  font-weight: 600;
-  text-align: center;
+/* Table header specific styling */
+.am-table th {
+  background-color: #f4f4f4;
+  white-space: nowrap;
 }
 
-.actions-table th:last-child {
-  text-align: center;
-}
-
-.actions-table td {
-  color: #333;
-}
-
-.progress-bar-container {
+/* Progress bar container */
+.am-progress-bar-container {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.progress-bar {
+/* Progress bar */
+.am-progress-bar {
   height: 10px;
   background-color: #4caf50;
   border-radius: 5px;
   transition: width 0.3s ease;
 }
 
-.status-active {
+/* Status styles */
+.am-status-active {
   color: #4caf50;
   font-weight: 500;
 }
 
-.status-completed {
+.am-status-completed {
   color: #2ecc71;
   font-weight: 500;
 }
 
-.status-expired {
+.am-status-expired {
   color: #e74c3c;
   font-weight: 500;
 }
 
-.action-buttons {
+/* Action buttons container */
+.am-action-buttons {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   justify-content: center;
-  align-items: center;
 }
 
-.confirmation-dialog {
+/* Button styles */
+.am-edit-btn,
+.am-delete-btn,
+.am-submit-btn,
+.am-cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  justify-content: center;
+  width: 60px; /* Matches sm-edit-btn, sm-delete-btn */
+}
+
+/* Edit button */
+.am-edit-btn {
+  background-color: #2196f3;
+  color: white;
+}
+
+.am-edit-btn:hover {
+  background-color: #0b7dda;
+}
+
+/* Delete button */
+.am-delete-btn {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.am-delete-btn:hover {
+  background-color: #c0392b;
+}
+
+/* Modal overlay */
+.am-modal {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  width: 100%;
+  padding: 60px;
 }
 
-.dialog-content {
+/* Modal content */
+.am-modal-content {
   background: white;
-  padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Modal header */
+.am-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.am-modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Modal body */
+.am-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Close button */
+.am-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  color: #666;
+}
+
+.am-close-btn:hover {
+  color: #333;
+}
+
+/* Form styling */
+.am-action-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Form group */
+.am-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Form inputs */
+.am-action-form input,
+.am-action-form textarea {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.am-action-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Required field indicator */
+.am-required {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+/* Form buttons */
+.am-action-form .am-submit-btn {
+  background-color: #4caf50;
+  color: white;
+  width: 100px;
+}
+
+.am-action-form .am-submit-btn:hover {
+  background-color: #3d8b40;
+}
+
+.am-action-form .am-cancel-btn {
+  background-color: #f1f1f1;
+  color: #333;
+  width: 100px;
+}
+
+.am-action-form .am-cancel-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Error message */
+.am-error-message {
+  color: #e74c3c;
+  font-size: 0.9rem;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #fdecea;
+  border-radius: 4px;
+}
+
+/* Confirmation popup */
+.am-confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+/* Confirmation popup content */
+.am-confirmation-popup-content {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 90%;
+}
+
+/* Confirmation popup message */
+.am-confirmation-popup-message {
+  color: #4a5568;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
   text-align: center;
 }
 
-.dialog-buttons {
+/* Confirmation popup actions */
+.am-confirmation-popup-actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 1rem;
 }
 
-.error-message {
-  color: #e74c3c;
-  text-align: center;
-  margin-bottom: 20px;
+/* Confirmation popup buttons */
+.am-confirmation-popup-confirm {
+  padding: 0.5rem 1rem;
+  background-color: #e74c3c;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100px;
+}
+
+.am-confirmation-popup-confirm:hover {
+  background-color: #c0392b;
+}
+
+.am-confirmation-popup-cancel {
+  padding: 0.5rem 1rem;
+  background-color: #e2e8f0;
+  color: #2d3748;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100px;
+}
+
+.am-confirmation-popup-cancel:hover {
+  background-color: #cbd5e0;
 }
 
 /* Responsive styles */
 @media (max-width: 768px) {
-  .actions-container {
+  .am-container {
     padding: 15px;
   }
 
-  .actions-table {
+  .am-table {
     font-size: 0.9rem;
+    width: 100%;
   }
 
-  .submit-btn,
-  .cancel-btn,
-  .edit-btn,
-  .delete-btn {
-    padding: 6px 10px;
+  .am-add-btn,
+  .am-edit-btn,
+  .am-delete-btn,
+  .am-submit-btn,
+  .am-cancel-btn {
+    padding: 6px 12px;
     font-size: 0.9rem;
+    width: 90px;
+  }
+
+  .am-container .am-header .am-add-btn {
+    width: 140px;
+    padding: 6px 16px;
   }
 }
 
 @media (max-width: 640px) {
-  .actions-table {
-    font-size: 0.85rem;
-  }
-
-  .actions-table th,
-  .actions-table td {
-    min-width: 120px;
-  }
-}
-
-@media (max-width: 500px) {
-  .dialog-buttons {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .dialog-buttons button {
+  .am-table {
+    display: block;
+    overflow-x: auto;
     width: 100%;
+    box-sizing: border-box;
+  }
+
+  .am-table thead,
+  .am-table tbody {
+    display: table;
+    width: 100%;
+  }
+
+  .am-table th,
+  .am-table td {
+    min-width: 100px;
+  }
+
+  .am-modal-content {
+    width: 95%;
+    max-height: 95vh;
   }
 }
