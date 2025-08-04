@@ -95,10 +95,6 @@
 }
 
 .sm-container .sm-header .sm-add-btn:hover {
-  background-color: #2c8037; /* Matches --primary-dark */
-}
-
-.sm-container .sm-header .sm-add-btn:hover {
   background-color: #3d8b40;
 }
 

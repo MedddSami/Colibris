@@ -297,6 +297,8 @@ const RefillStockManagement = () => {
                                         step="0.01"
                                     />
                                 </div>
+                            </div>
+                            <div className="sm-form-row">
                                 <div className="sm-form-group">
                                     <label>
                                         Points <span className="sm-required">*</span>

@@ -246,7 +246,6 @@ const StockManagement = () => {
                     min="0"
                   />
                 </div>
-
                 <div className="sm-form-group">
                   <label>
                     Prix (TND) <span className="sm-required">*</span>
@@ -261,7 +260,9 @@ const StockManagement = () => {
                     step="0.01"
                   />
                 </div>
+              </div>
 
+              <div className="sm-form-row">
                 <div className="sm-form-group">
                   <label>Points</label>
                   <input
@@ -272,7 +273,6 @@ const StockManagement = () => {
                     min="0"
                   />
                 </div>
-
                 <div className="sm-form-group">
                   <label>CO2 (kg)</label>
                   <input
@@ -367,19 +367,21 @@ const StockManagement = () => {
         <h2>
           <Package className="sm-header-icon" /> Gestion du Stock
         </h2>
-        <button className="sm-add-btn" onClick={() => { setShowForm(true); setEditingArticle(null); setError(null); }}>
+        <button
+          className="sm-add-btn"
+          onClick={() => {
+            setShowForm(true);
+            setEditingArticle(null);
+            setError(null);
+          }}
+        >
           <Plus size={18} /> Ajouter un article
         </button>
       </div>
 
       {error && !showForm && <p className="sm-error-message">{error}</p>}
 
-      {showForm && (
-        <ArticleForm
-          article={editingArticle}
-          onSubmit={editingArticle ? modifierArticle : ajouterArticle}
-        />
-      )}
+      {showForm && <ArticleForm article={editingArticle} onSubmit={editingArticle ? modifierArticle : ajouterArticle} />}
 
       <table className="sm-table">
         <thead>
@@ -408,9 +410,7 @@ const StockManagement = () => {
               <td>{article.points}</td>
               <td>{article.CO2 || 0}</td>
               <td>
-                {article.photo && (
-                  <img src={`${BACKEND_URL}${article.photo}`} alt="Article" className="sm-table-image" />
-                )}
+                {article.photo && <img src={`${BACKEND_URL}${article.photo}`} alt="Article" className="sm-table-image" />}
               </td>
               <td>{article.plateforme || "-"}</td>
               <td>{article.code || "-"}</td>
@@ -418,7 +418,11 @@ const StockManagement = () => {
                 <div className="sm-action-buttons">
                   <button
                     className="sm-edit-btn"
-                    onClick={() => { setEditingArticle(article); setShowForm(true); setError(null); }}
+                    onClick={() => {
+                      setEditingArticle(article);
+                      setShowForm(true);
+                      setError(null);
+                    }}
                   >
                     <Edit size={18} />
                   </button>

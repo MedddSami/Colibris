@@ -15,6 +15,8 @@ import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
 import { DndContext, closestCenter, useSensor, useSensors, PointerSensor } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { batchGeocodeAddresses, geocodeAddress, generateGoogleMapsLink } from "../geocodeUtils";
+import { MapPin, RefreshCw, Edit2 } from "lucide-react";
 
 const locales = {
   fr: fr,
@@ -88,6 +90,11 @@ const RdvManagement = () => {
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
   const [routeLocations, setRouteLocations] = useState([]);
   const [orderedLocations, setOrderedLocations] = useState([]);
+  const [geocodingProgress, setGeocodingProgress] = useState({});
+  const [isAddressEditModalOpen, setIsAddressEditModalOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(null);
+  const [newAddress, setNewAddress] = useState("");
+  const [correctedAddresses, setCorrectedAddresses] = useState({});
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
@@ -149,7 +156,12 @@ const RdvManagement = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      const formattedReservations = response.data.reservations.map((res) => {
+      const addresses = response.data.reservations
+        .map(res => correctedAddresses[res._id] || res.tempLocation || res.user?.location || 'N/A')
+        .filter(address => address !== 'N/A');
+      const geocodedResults = await batchGeocodeAddresses(addresses);
+
+      const formattedReservations = response.data.reservations.map((res, index) => {
         let formattedDateTime = "";
         if (res.collection?.date) {
           const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
@@ -163,6 +175,16 @@ const RdvManagement = () => {
           console.warn("Reservation missing _id:", res);
         }
 
+        const address = correctedAddresses[res._id] || res.tempLocation || res.user?.location || 'N/A';
+        const geocodeResult = geocodedResults.find(result => result.formattedAddress === address) || {
+          googleMapsUrl: "Inconnu",
+          formattedAddress: address,
+          lat: null,
+          lng: null,
+        };
+
+        setGeocodingProgress(prev => ({ ...prev, [address]: true }));
+
         return {
           _id: res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`,
           collecteId: res.collection?._id || '',
@@ -173,7 +195,10 @@ const RdvManagement = () => {
           userEmail: res.user?.email || res.email || '',
           userPhone: res.user?.number || res.number || '',
           userTempPhone: res.tempPhone || 'N/A',
-          userLocation: res.tempLocation || res.user?.location || '',
+          userLocation: geocodeResult.formattedAddress,
+          googleMapsUrl: geocodeResult.googleMapsUrl,
+          lat: geocodeResult.lat,
+          lng: geocodeResult.lng,
           status: res.status || 'pending',
           isPaid: res.isPaid || false,
           usedFreeCollecte: res.usedFreeCollecte || false,
@@ -195,6 +220,63 @@ const RdvManagement = () => {
     } catch (error) {
       console.error("Error fetching reservations:", error);
       alert("Erreur lors du chargement des réservations");
+    }
+  };
+
+  const retryLink = async (address) => {
+    setGeocodingProgress(prev => ({ ...prev, [address]: false }));
+    const linkResult = generateGoogleMapsLink(address, true);
+    setReservations(prev =>
+      prev.map(res =>
+        (res.userLocation === address || res.tempLocation === address)
+          ? { ...res, googleMapsUrl: linkResult.googleMapsUrl, userLocation: linkResult.formattedAddress }
+          : res
+      )
+    );
+    setGeocodingProgress(prev => ({ ...prev, [address]: true }));
+  };
+
+  const openAddressEditModal = (reservation) => {
+    setEditingAddress(reservation);
+    setNewAddress(reservation.userLocation);
+    setIsAddressEditModalOpen(true);
+  };
+
+  const saveEditedAddress = async () => {
+    if (!newAddress || newAddress.trim() === "") {
+      alert("L'adresse ne peut pas être vide");
+      return;
+    }
+
+    setCorrectedAddresses(prev => ({
+      ...prev,
+      [editingAddress._id]: newAddress,
+    }));
+
+    const linkResult = generateGoogleMapsLink(newAddress, true);
+    setReservations(prev =>
+      prev.map(res =>
+        res._id === editingAddress._id
+          ? { ...res, userLocation: linkResult.formattedAddress, googleMapsUrl: linkResult.googleMapsUrl }
+          : res
+      )
+    );
+
+    setIsAddressEditModalOpen(false);
+    setNewAddress("");
+    setEditingAddress(null);
+
+    // Optionally sync with backend
+    try {
+      await axios.patch(
+        `http://localhost:5001/admin/reservations/${editingAddress._id}`,
+        { tempLocation: newAddress },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      console.log(`Updated address for reservation ${editingAddress._id} on backend`);
+    } catch (error) {
+      console.error("Error updating address on backend:", error);
+      alert("Adresse mise à jour localement, mais échec de la synchronisation avec le serveur");
     }
   };
 
@@ -455,25 +537,6 @@ const RdvManagement = () => {
       return;
     }
 
-    console.log("Generated locations:", locations.map(loc => ({
-      _id: loc._id,
-      userName: loc.userName,
-      userEmail: loc.userEmail,
-      userPhone: loc.userPhone,
-      userTempPhone: loc.userTempPhone,
-      location: loc.userLocation,
-      collecteTitle: loc.collecteTitle,
-      date: loc.date,
-      time: loc.time,
-      status: loc.status,
-      isPaid: loc.isPaid,
-      usedFreeCollecte: loc.usedFreeCollecte,
-      collectionType: loc.collectionType,
-      collectionTypeOther: loc.collectionTypeOther,
-      estimatedVolume: loc.estimatedVolume,
-      estimatedVolumeOther: loc.estimatedVolumeOther,
-    })));
-
     setRouteLocations(locations);
     setOrderedLocations(locations);
     setIsRouteModalOpen(true);
@@ -494,44 +557,7 @@ const RdvManagement = () => {
     });
   };
 
-  async function geocodeAddress(address) {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&addressdetails=1`,
-        {
-          headers: {
-            "User-Agent": "YourAppName/1.0 (your.email@example.com)",
-          },
-        }
-      );
-      const data = await response.json();
-      if (data.length > 0) {
-        return { lat: data[0].lat, lng: data[0].lon };
-      }
-      console.warn(`No geocoding results for address: ${address}`);
-      return null;
-    } catch (error) {
-      console.error(`Error geocoding address ${address}:`, error);
-      return null;
-    }
-  }
-
-  const geocodeCache = new Map();
-
   const generateCSV = async () => {
-    const locationPromises = orderedLocations.map(async (loc) => {
-      const address = loc.userLocation || 'N/A';
-      if (geocodeCache.has(address)) {
-        return { ...loc, googleMapsUrl: geocodeCache.get(address) };
-      }
-      const coords = await geocodeAddress(address);
-      const url = coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : 'N/A';
-      geocodeCache.set(address, url);
-      return { ...loc, googleMapsUrl: url };
-    });
-
-    const locationsWithUrls = await Promise.all(locationPromises);
-
     const headers = [
       "#",
       "Titre",
@@ -549,7 +575,7 @@ const RdvManagement = () => {
       "Volume estimé",
     ];
 
-    const rows = locationsWithUrls.map((loc, index) => [
+    const rows = orderedLocations.map((loc, index) => [
       index + 1,
       loc.collecteTitle || 'N/A',
       loc.date || 'N/A',
@@ -558,7 +584,7 @@ const RdvManagement = () => {
       loc.userPhone || 'N/A',
       loc.userTempPhone || 'N/A',
       loc.userLocation || 'N/A',
-      loc.googleMapsUrl,
+      loc.googleMapsUrl || 'Inconnu',
       loc.status === 'confirmed' ? 'Confirmé' : loc.status === 'reported' ? 'Reporté' : loc.status === 'cancelled' ? 'Annulé' : 'En attente',
       loc.isPaid ? 'Payé' : 'Non payé',
       loc.usedFreeCollecte ? 'Gratuit' : 'Argent',
@@ -755,6 +781,7 @@ const RdvManagement = () => {
                   <th>Téléphone</th>
                   <th>Téléphone Temporaire</th>
                   <th>Localisation</th>
+                  <th>Lien Google Maps</th>
                   <th>Type de collecte</th>
                   <th>Volume estimé</th>
                   <th>Statut</th>
@@ -777,7 +804,41 @@ const RdvManagement = () => {
                     <td>{reservation.userEmail}</td>
                     <td>{reservation.userPhone}</td>
                     <td>{reservation.userTempPhone}</td>
-                    <td>{reservation.userLocation}</td>
+                    <td>{geocodingProgress[reservation.userLocation] ? reservation.userLocation : 'Chargement...'}</td>
+                    <td>
+                      {geocodingProgress[reservation.userLocation] ? (
+                        reservation.googleMapsUrl === 'Inconnu' ? (
+                          <div className="maps-actions">
+                            <span>Inconnu</span>
+                            <button
+                              className="retry-btn"
+                              onClick={() => retryLink(reservation.userLocation)}
+                              title="Réessayer le lien"
+                            >
+                              <RefreshCw size={16} />
+                            </button>
+                            <button
+                              className="edit-address-btn"
+                              onClick={() => openAddressEditModal(reservation)}
+                              title="Modifier l'adresse"
+                            >
+                              <Edit2 size={16} />
+                            </button>
+                          </div>
+                        ) : (
+                          <a
+                            href={reservation.googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="maps-button"
+                          >
+                            <MapPin size={16} className="maps-icon" />
+                          </a>
+                        )
+                      ) : (
+                        'Chargement...'
+                      )}
+                    </td>
                     <td>{reservation.collectionType}{reservation.collectionTypeOther ? `: ${reservation.collectionTypeOther}` : ''}</td>
                     <td>{reservation.estimatedVolume}{reservation.estimatedVolumeOther ? `: ${reservation.estimatedVolumeOther}` : ''}</td>
                     <td>
@@ -1150,6 +1211,52 @@ const RdvManagement = () => {
           </div>
         )}
 
+        {isAddressEditModalOpen && editingAddress && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Modifier l'adresse</h3>
+              <p>Réservation de {editingAddress.userName}</p>
+              <div className="modal-form">
+                <div className="form-group">
+                  <label>
+                    Adresse actuelle: <strong>{editingAddress.userLocation}</strong>
+                  </label>
+                </div>
+                <div className="form-group">
+                  <label>
+                    Nouvelle adresse <span className="required">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={newAddress}
+                    onChange={(e) => setNewAddress(e.target.value)}
+                    placeholder="Entrez la nouvelle adresse"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="cancel-btn"
+                  onClick={() => {
+                    setIsAddressEditModalOpen(false);
+                    setNewAddress("");
+                    setEditingAddress(null);
+                  }}
+                >
+                  Annuler
+                </button>
+                <button
+                  className="confirm-btn"
+                  onClick={saveEditedAddress}
+                >
+                  Enregistrer
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {isRouteModalOpen && (
           <div className="modal-overlay">
             <div className="modal-content-route">
@@ -1236,26 +1343,14 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
 
         const waypoints = [];
         for (const loc of locations) {
-          try {
-            const response = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.userLocation)}&addressdetails=1`,
-              {
-                headers: {
-                  "User-Agent": "YourAppName/1.0 (your.email@example.com)",
-                },
-              }
-            );
-            const data = await response.json();
-            if (data.length > 0) {
-              waypoints.push({
-                latLng: L.latLng(data[0].lat, data[0].lon),
-                name: loc.userName,
-              });
-            } else {
-              console.warn(`No geocoding results for location: ${loc.userLocation}`);
-            }
-          } catch (error) {
-            console.error("Error geocoding location:", loc.userLocation, error);
+          const geocodeResult = await geocodeAddress(loc.userLocation);
+          if (geocodeResult.lat && geocodeResult.lng) {
+            waypoints.push({
+              latLng: L.latLng(geocodeResult.lat, geocodeResult.lng),
+              name: loc.userName,
+            });
+          } else {
+            console.warn(`No geocoding results for location: ${loc.userLocation}`);
           }
         }
 
@@ -1305,26 +1400,14 @@ function RouteMapInitializer({ mapRef, mapInstanceRef, markerRef, routingControl
 
         const waypoints = [{ latLng: L.latLng(lat, lng), name: "Point de départ" }];
         for (const loc of locations) {
-          try {
-            const response = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(loc.userLocation)}&addressdetails=1`,
-              {
-                headers: {
-                  "User-Agent": "YourAppName/1.0 (your.email@example.com)",
-                },
-              }
-            );
-            const data = await response.json();
-            if (data.length > 0) {
-              waypoints.push({
-                latLng: L.latLng(data[0].lat, data[0].lon),
-                name: loc.userName,
-              });
-            } else {
-              console.warn(`No geocoding results for location: ${loc.userLocation}`);
-            }
-          } catch (error) {
-            console.error("Error geocoding location:", loc.userLocation, error);
+          const geocodeResult = await geocodeAddress(loc.userLocation);
+          if (geocodeResult.lat && geocodeResult.lng) {
+            waypoints.push({
+              latLng: L.latLng(geocodeResult.lat, geocodeResult.lng),
+              name: loc.userName,
+            });
+          } else {
+            console.warn(`No geocoding results for location: ${loc.userLocation}`);
           }
         }
 

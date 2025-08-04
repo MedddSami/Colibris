@@ -133,9 +133,7 @@ const PostForm = ({ post, onSubmit, onClose }) => {
               />
             </div>
             <div className="bm-form-group">
-              <label>
-                Image {post ? "" : <span className="bm-required">*</span>}
-              </label>
+              <label>Image</label>
               <div className="bm-image-upload-container">
                 <label className="bm-image-upload-label">
                   <input
@@ -143,7 +141,6 @@ const PostForm = ({ post, onSubmit, onClose }) => {
                     accept="image/*"
                     onChange={handleImageChange}
                     className="bm-image-upload-input"
-                    required={!post && !formData.preview}
                   />
                   <div className="bm-image-upload-content">
                     {formData.preview ? (
@@ -198,7 +195,8 @@ const BlogManagement = () => {
           console.log("Fetched posts:", data);
           setPosts(data);
         } else {
-          toast.error("Failed to fetch posts");
+          const errorData = await res.json();
+          toast.error("Failed to fetch posts: " + errorData.message);
         }
       } catch (err) {
         toast.error("Error fetching posts: " + err.message);
@@ -243,33 +241,19 @@ const BlogManagement = () => {
     formData.append("cont", post.contenu);
     if (post.imageFile) formData.append("image", post.imageFile);
 
-    // Log FormData contents
-    console.log("FormData contents:");
-    for (const [key, value] of formData.entries()) {
-      console.log(`${key}: ${value}`);
-    }
-
     try {
       console.log("Updating post with ID:", editingPost._id);
       const res = await fetchWithAuth(`${API_URL}/${editingPost._id}`, {
         method: "PUT",
         body: formData,
       });
-      console.log("PUT response status:", res.status);
       if (res.ok) {
         const updatedPost = await res.json();
-        console.log("Updated post:", updatedPost);
         setPosts(posts.map((p) => (p._id === editingPost._id ? updatedPost : p)));
         setEditingPost(null);
         toast.success("Post mis à jour avec succès !");
-        // Refresh posts to ensure UI consistency
-        const refreshRes = await fetchWithAuth(API_URL);
-        if (refreshRes.ok) {
-          setPosts(await refreshRes.json());
-        }
       } else {
         const errorData = await res.json();
-        console.log("PUT error response:", errorData);
         toast.error("Error updating post: " + errorData.message);
       }
     } catch (err) {
@@ -330,11 +314,18 @@ const BlogManagement = () => {
         {filteredPosts.map((post) => (
           <div className="bm-post-card" key={post._id}>
             <div className="bm-post-image-container">
-              <img
-                src={`http://localhost:5001/${post.image}`}
-                alt={post.title}
-                className="bm-post-image"
-              />
+              {post.image ? (
+                <img
+                  src={`http://localhost:5001/${post.image}`}
+                  alt={post.title}
+                  className="bm-post-image"
+                />
+              ) : (
+                <div className="bm-post-image-placeholder">
+                  <Image size={24} />
+                  <span>Aucune image</span>
+                </div>
+              )}
             </div>
             <div className="bm-post-content">
               <h3>{post.title}</h3>

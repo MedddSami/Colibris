@@ -107,6 +107,11 @@
   left: 0;
 }
 
+.om-items-dropdown {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 .om-status-pending {
   color: #f59e0b;
   font-weight: 500;

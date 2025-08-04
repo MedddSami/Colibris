@@ -153,11 +153,28 @@ const OrdersManagement = () => {
                         {currentOrders.map((order, index) => (
                             <tr key={order._id} className={index % 2 === 0 ? "om-row-even" : "om-row-odd"}>
                                 <td>
-                                    {order.items.map((item) => (
-                                        <div key={item.article?._id || item._id} className="om-item">
-                                            {item.article?.nom || "Article inconnu"} (Qté: {item.quantity})
-                                        </div>
-                                    ))}
+                                    <div className="om-dropdown">
+                                        <button
+                                            className="om-dropdown-toggle"
+                                            onClick={() => toggleDropdown(`items-${order._id}`)}
+                                        >
+                                            Voir {order.items.length} produit{order.items.length > 1 ? "s" : ""}
+                                            {isDropdownOpen[`items-${order._id}`] ? (
+                                                <ChevronUp size={16} />
+                                            ) : (
+                                                <ChevronDown size={16} />
+                                            )}
+                                        </button>
+                                        {isDropdownOpen[`items-${order._id}`] && (
+                                            <div className="om-dropdown-content om-items-dropdown">
+                                                {order.items.map((item) => (
+                                                    <div key={item.article?._id || item._id} className="om-item">
+                                                        {item.article?.nom || "Article inconnu"} (Qté: {item.quantity})
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
                                 </td>
                                 <td>{(order.totalPrice || 0).toFixed(2)} TND</td>
                                 <td>{order.totalPoints || 0}</td>
