@@ -121,6 +121,8 @@ exports.bookCollection = async (req, res) => {
   const { id: collectionId } = req.params;
   const {
     tempLocation,
+    lat,
+    lng,
     selectedTime,
     useFreeCollecte,
     tempPhone,
@@ -142,6 +144,10 @@ exports.bookCollection = async (req, res) => {
     }
 
     const user = await JWTUser.findById(userId);
+    if (!user) {
+      return res.status(404).json({ msg: "User not found" });
+    }
+
     if (useFreeCollecte && (!user.freeCollectes || user.freeCollectes <= 0)) {
       return res.status(400).json({ msg: "No free collectes available" });
     }
@@ -195,6 +201,32 @@ exports.bookCollection = async (req, res) => {
         .json({ msg: "Please specify estimated volume for 'Autre'" });
     }
 
+    // Validate latitude and longitude if provided
+    if ((lat && !lng) || (!lat && lng)) {
+      return res.status(400).json({
+        msg: "Both latitude and longitude must be provided if one is included",
+      });
+    }
+    if (lat && lng && (isNaN(parseFloat(lat)) || isNaN(parseFloat(lng)))) {
+      return res
+        .status(400)
+        .json({ msg: "Invalid latitude or longitude format" });
+    }
+
+    // Use user's location and coordinates if tempLocation is not provided
+    const finalLocation = tempLocation || user.location;
+    const finalLat = lat || user.latitude;
+    const finalLng = lng || user.longitude;
+
+    if (!finalLocation) {
+      return res.status(400).json({ msg: "Location is required" });
+    }
+    if (!finalLat || !finalLng) {
+      return res
+        .status(400)
+        .json({ msg: "Latitude and longitude are required" });
+    }
+
     const isFull = collection.maxCollection <= 0;
 
     const newReservation = new Reservation({
@@ -202,7 +234,9 @@ exports.bookCollection = async (req, res) => {
       collection: collectionId,
       status: isFull ? "pending" : "confirmed",
       isPaid: useFreeCollecte ? true : false,
-      tempLocation: tempLocation || null,
+      tempLocation: finalLocation,
+      lat: parseFloat(finalLat), // Store as number
+      lng: parseFloat(finalLng), // Store as number
       usedFreeCollecte: useFreeCollecte || false,
       selectedTime,
       tempPhone: tempPhone || null,
@@ -249,9 +283,7 @@ exports.bookCollection = async (req, res) => {
             collection.date
           ).format(
             "DD/MM/YYYY"
-          )} à ${selectedTime} est en attente de confirmation. Lieu temporaire: ${
-            tempLocation || "Non spécifié"
-          }. Téléphone temporaire: ${
+          )} à ${selectedTime} est en attente de confirmation. Lieu temporaire: ${finalLocation}. Téléphone temporaire: ${
             tempPhone || "Non spécifié"
           }. Type de collecte: ${collectionType}${
             collectionTypeOther ? `: ${collectionTypeOther}` : ""
@@ -266,9 +298,7 @@ exports.bookCollection = async (req, res) => {
             collection.date
           ).format(
             "DD/MM/YYYY"
-          )} à ${selectedTime} a été confirmée. Lieu temporaire: ${
-            tempLocation || "Non spécifié"
-          }. Téléphone temporaire: ${
+          )} à ${selectedTime} a été confirmée. Lieu temporaire: ${finalLocation}. Téléphone temporaire: ${
             tempPhone || "Non spécifié"
           }. Type de collecte: ${collectionType}${
             collectionTypeOther ? `: ${collectionTypeOther}` : ""
@@ -288,8 +318,8 @@ exports.bookCollection = async (req, res) => {
       reservation: newReservation,
     });
   } catch (err) {
-    console.error("Error during booking process:", err);
-    res.status(500).send("Server error");
+    console.error("Error during booking:", err);
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 
@@ -302,23 +332,25 @@ exports.getHistory = async (req, res) => {
       populate: [{ path: "collection" }, { path: "suggestedCollection" }],
     });
 
-    const formattedHistory = history.map((entry) => ({
-      ...entry._doc,
-      reservation: {
-        ...entry.reservation._doc,
-        tempPhone: entry.reservation.tempPhone || "N/A",
-        collectionType: entry.reservation.collectionType || "N/A",
-        collectionTypeOther: entry.reservation.collectionTypeOther || "",
-        estimatedVolume: entry.reservation.estimatedVolume || "N/A",
-        estimatedVolumeOther: entry.reservation.estimatedVolumeOther || "",
-        status: entry.reservation.status,
-      },
-    }));
+    const formattedHistory = history
+      .filter((entry) => entry.reservation != null) // Skip entries with null reservations
+      .map((entry) => ({
+        ...entry._doc,
+        reservation: {
+          ...entry.reservation._doc,
+          tempPhone: entry.reservation.tempPhone || "N/A",
+          collectionType: entry.reservation.collectionType || "N/A",
+          collectionTypeOther: entry.reservation.collectionTypeOther || "",
+          estimatedVolume: entry.reservation.estimatedVolume || "N/A",
+          estimatedVolumeOther: entry.reservation.estimatedVolumeOther || "",
+          status: entry.reservation.status || "N/A",
+        },
+      }));
 
     res.status(200).json(formattedHistory);
   } catch (err) {
     console.error("Error retrieving history:", err);
-    res.status(500).send("Server error");
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 
@@ -675,7 +707,8 @@ exports.cancelReservation = async (req, res) => {
 exports.updateUserInfo = async (req, res) => {
   const userId = req.params.userId;
   const authUserId = req.user.id;
-  const { name, email, number1, number2, location } = req.body;
+  const { name, email, number1, number2, location, latitude, longitude } =
+    req.body;
   const profileImage = req.file;
 
   if (!userId || !mongoose.isValidObjectId(userId)) {
@@ -700,6 +733,22 @@ exports.updateUserInfo = async (req, res) => {
     return res
       .status(400)
       .json({ msg: "Chaque numéro doit comporter 8 chiffres" });
+  }
+
+  // Validate latitude and longitude if provided
+  if ((latitude && !longitude) || (!latitude && longitude)) {
+    return res.status(400).json({
+      msg: "Both latitude and longitude must be provided if one is included",
+    });
+  }
+  if (
+    latitude &&
+    longitude &&
+    (isNaN(parseFloat(latitude)) || isNaN(parseFloat(longitude)))
+  ) {
+    return res
+      .status(400)
+      .json({ msg: "Invalid latitude or longitude format" });
   }
 
   try {
@@ -747,6 +796,10 @@ exports.updateUserInfo = async (req, res) => {
     user.email = email;
     user.number = numbers;
     user.location = location;
+    if (latitude && longitude) {
+      user.latitude = latitude;
+      user.longitude = longitude;
+    }
 
     await user.save();
     res

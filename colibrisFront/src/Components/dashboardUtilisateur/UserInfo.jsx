@@ -22,6 +22,8 @@ const UserInfo = ({ user, setUser }) => {
         number1: user.number?.[0] || '',
         number2: user.number?.[1] || '',
         location: user.location || '',
+        latitude: user.latitude || '', // New field for latitude
+        longitude: user.longitude || '', // New field for longitude
         points: user.points || 0,
         co2Saved: user.CO2Saved || 0,
         profileImage: null,
@@ -51,6 +53,8 @@ const UserInfo = ({ user, setUser }) => {
                     number1: data.number[0] || '',
                     number2: data.number[1] || '',
                     location: data.location || '',
+                    latitude: data.latitude || '', // Initialize latitude
+                    longitude: data.longitude || '', // Initialize longitude
                     points: data.points || 0,
                     co2Saved: data.CO2Saved || 0,
                     profileImage: null,
@@ -111,13 +115,23 @@ const UserInfo = ({ user, setUser }) => {
                     }
                     const data = await response.json();
                     const location = data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-                    setFormData((prev) => ({ ...prev, location }));
+                    setFormData((prev) => ({
+                        ...prev,
+                        location,
+                        latitude: lat.toString(), // Store latitude
+                        longitude: lng.toString(), // Store longitude
+                    }));
                     setError(null);
                 } catch (error) {
                     console.error('Erreur de géocodage inversé:', error);
                     setError('Erreur lors de la récupération de la localisation. Veuillez réessayer.');
                     toast.error('Erreur lors de la récupération de la localisation');
-                    setFormData((prev) => ({ ...prev, location: `${lat.toFixed(6)}, ${lng.toFixed(6)}` }));
+                    setFormData((prev) => ({
+                        ...prev,
+                        location: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+                        latitude: lat.toString(),
+                        longitude: lng.toString(),
+                    }));
                 }
             });
 
@@ -173,6 +187,8 @@ const UserInfo = ({ user, setUser }) => {
             data.append('number1', formData.number1);
             if (formData.number2) data.append('number2', formData.number2);
             data.append('location', formData.location);
+            data.append('latitude', formData.latitude); // Append latitude
+            data.append('longitude', formData.longitude); // Append longitude
             if (formData.profileImage) data.append('profileImage', formData.profileImage);
 
             const response = await fetch(`http://localhost:5001/update/${user._id}`, {

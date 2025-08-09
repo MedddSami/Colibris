@@ -20,6 +20,8 @@ const SignUp = () => {
     number1: "",
     number2: "",
     location: "",
+    latitude: "", // New field for latitude
+    longitude: "", // New field for longitude
     role: "",
     profileImage: null,
   });
@@ -87,6 +89,8 @@ const SignUp = () => {
           setFormData((prev) => ({
             ...prev,
             location,
+            latitude: lat.toString(), // Store latitude
+            longitude: lng.toString(), // Store longitude
           }));
           setErrors((prev) => ({ ...prev, location: "" }));
         } catch (error) {
@@ -199,6 +203,8 @@ const SignUp = () => {
     data.append("number1", formData.number1);
     if (formData.number2) data.append("number2", formData.number2);
     data.append("location", formData.location);
+    data.append("latitude", formData.latitude); // Append latitude
+    data.append("longitude", formData.longitude); // Append longitude
     data.append("role", formData.role);
     if (formData.profileImage)
       data.append("profileImage", formData.profileImage);

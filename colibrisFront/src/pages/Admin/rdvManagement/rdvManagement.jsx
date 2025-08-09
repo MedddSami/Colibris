@@ -156,12 +156,11 @@ const RdvManagement = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      const addresses = response.data.reservations
-        .map(res => correctedAddresses[res._id] || res.tempLocation || res.user?.location || 'N/A')
-        .filter(address => address !== 'N/A');
-      const geocodedResults = await batchGeocodeAddresses(addresses);
+      const formattedReservations = response.data.reservations.map((res) => {
+        // Split phone numbers
+        const phone1 = Array.isArray(res.user?.number) && res.user?.number[0] ? res.user?.number[0] : 'N/A';
+        const phone2 = Array.isArray(res.user?.number) && res.user?.number[1] ? res.user?.number[1] : 'N/A';
 
-      const formattedReservations = response.data.reservations.map((res, index) => {
         let formattedDateTime = "";
         if (res.collection?.date) {
           const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
@@ -176,14 +175,9 @@ const RdvManagement = () => {
         }
 
         const address = correctedAddresses[res._id] || res.tempLocation || res.user?.location || 'N/A';
-        const geocodeResult = geocodedResults.find(result => result.formattedAddress === address) || {
-          googleMapsUrl: "Inconnu",
-          formattedAddress: address,
-          lat: null,
-          lng: null,
-        };
-
-        setGeocodingProgress(prev => ({ ...prev, [address]: true }));
+        const googleMapsUrl = res.lat && res.lng
+          ? `https://www.google.com/maps?q=${res.lat},${res.lng}`
+          : "Inconnu";
 
         return {
           _id: res._id ? String(res._id) : `temp-${Math.random().toString(36).substr(2, 9)}`,
@@ -193,12 +187,13 @@ const RdvManagement = () => {
           time: res.collection?.time[0] || '',
           userName: res.user?.name || res.name || res.user?.email || 'Utilisateur sans nom',
           userEmail: res.user?.email || res.email || '',
-          userPhone: res.user?.number || res.number || '',
-          userTempPhone: res.tempPhone || 'N/A',
-          userLocation: geocodeResult.formattedAddress,
-          googleMapsUrl: geocodeResult.googleMapsUrl,
-          lat: geocodeResult.lat,
-          lng: geocodeResult.lng,
+          userPhone1: phone1,
+          userPhone2: phone2,
+          userTempPhone: res.tempPhone || 'Aucun numéro',
+          userLocation: address,
+          googleMapsUrl: googleMapsUrl,
+          lat: res.lat || null,
+          lng: res.lng || null,
           status: res.status || 'pending',
           isPaid: res.isPaid || false,
           usedFreeCollecte: res.usedFreeCollecte || false,
@@ -567,6 +562,7 @@ const RdvManagement = () => {
       "Téléphone",
       "Téléphone Temporaire",
       "Localisation",
+      "Coordonnées",
       "Google Maps Link",
       "Statut",
       "Paiement",
@@ -584,6 +580,7 @@ const RdvManagement = () => {
       loc.userPhone || 'N/A',
       loc.userTempPhone || 'N/A',
       loc.userLocation || 'N/A',
+      loc.lat && loc.lng ? `${loc.lat},${loc.lng}` : 'N/A',
       loc.googleMapsUrl || 'Inconnu',
       loc.status === 'confirmed' ? 'Confirmé' : loc.status === 'reported' ? 'Reporté' : loc.status === 'cancelled' ? 'Annulé' : 'En attente',
       loc.isPaid ? 'Payé' : 'Non payé',
@@ -778,14 +775,15 @@ const RdvManagement = () => {
                   <th>Date et Heure</th>
                   <th>Nom</th>
                   <th>Email</th>
-                  <th>Téléphone</th>
+                  <th>Téléphone 1</th>
+                  <th>Téléphone 2</th>
                   <th>Téléphone Temporaire</th>
                   <th>Localisation</th>
                   <th>Lien Google Maps</th>
                   <th>Type de collecte</th>
                   <th>Volume estimé</th>
                   <th>Statut</th>
-                  <th>Actions</th>
+                  {activeTable === "pending" && <th>Actions</th>}
                   <th>Paiement</th>
                   <th>Payé avec</th>
                 </tr>
@@ -802,41 +800,22 @@ const RdvManagement = () => {
                     </td>
                     <td>{reservation.userName}</td>
                     <td>{reservation.userEmail}</td>
-                    <td>{reservation.userPhone}</td>
+                    <td>{reservation.userPhone1}</td>
+                    <td>{reservation.userPhone2}</td>
                     <td>{reservation.userTempPhone}</td>
-                    <td>{geocodingProgress[reservation.userLocation] ? reservation.userLocation : 'Chargement...'}</td>
+                    <td>{reservation.userLocation}</td>
                     <td>
-                      {geocodingProgress[reservation.userLocation] ? (
-                        reservation.googleMapsUrl === 'Inconnu' ? (
-                          <div className="maps-actions">
-                            <span>Inconnu</span>
-                            <button
-                              className="retry-btn"
-                              onClick={() => retryLink(reservation.userLocation)}
-                              title="Réessayer le lien"
-                            >
-                              <RefreshCw size={16} />
-                            </button>
-                            <button
-                              className="edit-address-btn"
-                              onClick={() => openAddressEditModal(reservation)}
-                              title="Modifier l'adresse"
-                            >
-                              <Edit2 size={16} />
-                            </button>
-                          </div>
-                        ) : (
-                          <a
-                            href={reservation.googleMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="maps-button"
-                          >
-                            <MapPin size={16} className="maps-icon" />
-                          </a>
-                        )
+                      {reservation.lat && reservation.lng ? (
+                        <a
+                          href={`https://www.google.com/maps?q=${reservation.lat},${reservation.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="maps-button"
+                        >
+                          <MapPin size={16} className="maps-icon" />
+                        </a>
                       ) : (
-                        'Chargement...'
+                        <span>Coordonnées manquantes</span>
                       )}
                     </td>
                     <td>{reservation.collectionType}{reservation.collectionTypeOther ? `: ${reservation.collectionTypeOther}` : ''}</td>
@@ -849,52 +828,54 @@ const RdvManagement = () => {
                               "En attente"}
                       </span>
                     </td>
-                    <td className="actions">
-                      {reservation.status === "pending" ? (
-                        <>
-                          <button
-                            className="accept-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "accept")}
-                            title="Accepter"
-                          >
-                            ✓
-                          </button>
-                          <button
-                            className="reject-btn"
-                            onClick={() => updateReservationStatus(reservation._id, "refuse")}
-                            title="Refuser"
-                          >
-                            ✗
-                          </button>
-                          <button
-                            className="report-btn"
-                            onClick={() => handleEditReservation(reservation)}
-                            title="Suggérer nouvelle date"
-                          >
-                            ✎
-                          </button>
-                        </>
-                      ) : reservation.status === "reported" ? (
-                        <>
-                          <button
-                            className="accept-btn"
-                            onClick={() => handleRespondToSuggestion(reservation._id, "accept")}
-                            title="Accepter la suggestion"
-                          >
-                            ✓
-                          </button>
-                          <button
-                            className="reject-btn"
-                            onClick={() => handleRespondToSuggestion(reservation._id, "refuse")}
-                            title="Refuser la suggestion"
-                          >
-                            ✗
-                          </button>
-                        </>
-                      ) : (
-                        <span>-</span>
-                      )}
-                    </td>
+                    {activeTable === "pending" && (
+                      <td className="actions">
+                        {reservation.status === "pending" ? (
+                          <>
+                            <button
+                              className="accept-btn"
+                              onClick={() => updateReservationStatus(reservation._id, "accept")}
+                              title="Accepter"
+                            >
+                              ✓
+                            </button>
+                            <button
+                              className="reject-btn"
+                              onClick={() => updateReservationStatus(reservation._id, "refuse")}
+                              title="Refuser"
+                            >
+                              ✗
+                            </button>
+                            <button
+                              className="report-btn"
+                              onClick={() => handleEditReservation(reservation)}
+                              title="Suggérer nouvelle date"
+                            >
+                              ✎
+                            </button>
+                          </>
+                        ) : reservation.status === "reported" ? (
+                          <>
+                            <button
+                              className="accept-btn"
+                              onClick={() => handleRespondToSuggestion(reservation._id, "accept")}
+                              title="Accepter la suggestion"
+                            >
+                              ✓
+                            </button>
+                            <button
+                              className="reject-btn"
+                              onClick={() => handleRespondToSuggestion(reservation._id, "refuse")}
+                              title="Refuser la suggestion"
+                            >
+                              ✗
+                            </button>
+                          </>
+                        ) : (
+                          <span>-</span>
+                        )}
+                      </td>
+                    )}
                     <td>
                       {reservation.isPaid ? (
                         <span className="paid">P ✓</span>

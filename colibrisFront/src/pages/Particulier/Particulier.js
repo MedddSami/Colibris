@@ -24,6 +24,8 @@ function Particulier() {
   const [newReportDate, setNewReportDate] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tempLocation, setTempLocation] = useState("");
+  const [tempLat, setTempLat] = useState(null); // New state for latitude
+  const [tempLng, setTempLng] = useState(null); // New state for longitude
   const [tempPhone, setTempPhone] = useState("");
   const [collectionType, setCollectionType] = useState("");
   const [collectionTypeOther, setCollectionTypeOther] = useState("");
@@ -272,12 +274,16 @@ function Particulier() {
 
     const reservationLocation =
       tempLocation || userProfile?.location || "Non spécifié";
+    const reservationLat = tempLocation ? tempLat : userProfile?.latitude;
+    const reservationLng = tempLocation ? tempLng : userProfile?.longitude;
 
     try {
       const response = await axios.post(
         `http://localhost:5001/book-collection/${selectedCollecte._id}`,
         {
           tempLocation: reservationLocation,
+          lat: reservationLat,
+          lng: reservationLng,
           selectedTime: selectedTimeInterval,
           useFreeCollecte,
           tempPhone,
@@ -305,6 +311,8 @@ function Particulier() {
       setSelectedCollecte(null);
       setSelectedDate(null);
       setTempLocation("");
+      setTempLat(null);
+      setTempLng(null);
       setTempPhone("");
       setCollectionType("");
       setCollectionTypeOther("");
@@ -354,12 +362,16 @@ function Particulier() {
 
     const reservationLocation =
       tempLocation || userProfile?.location || "Non spécifié";
+    const reservationLat = tempLocation ? tempLat : userProfile?.latitude;
+    const reservationLng = tempLocation ? tempLng : userProfile?.longitude;
 
     try {
       const response = await axios.post(
         `http://localhost:5001/book-collection/${selectedCollecte._id}`,
         {
           tempLocation: reservationLocation,
+          lat: reservationLat,
+          lng: reservationLng,
           selectedTime: selectedTimeInterval,
           useFreeCollecte: false,
           tempPhone,
@@ -378,6 +390,8 @@ function Particulier() {
       setSelectedCollecte(null);
       setSelectedDate(null);
       setTempLocation("");
+      setTempLat(null);
+      setTempLng(null);
       setTempPhone("");
       setCollectionType("");
       setCollectionTypeOther("");
@@ -596,47 +610,27 @@ function Particulier() {
                           : "Inconnu"}
                       </span>
                     </div>
-                    <div className="particulier-payment-status">
-                      Paiement:{" "}
-                      <span
-                        className={
-                          reservation.isPaid
-                            ? "particulier-paid"
-                            : "particulier-unpaid"
-                        }
-                      >
-                        {reservation.usedFreeCollecte
-                          ? "Collecte gratuite utilisée"
-                          : reservation.isPaid
-                          ? "Payé ✓"
-                          : "Non payé ✗"}
-                      </span>
-                    </div>
+                    {["pending", "confirmed"].includes(reservation.status) && (
+                      <div className="particulier-reservation-actions">
+                        <button
+                          className="particulier-cancel-button"
+                          onClick={() =>
+                            handleCancelClick(reservation.reservationId)
+                          }
+                        >
+                          Annuler
+                        </button>
+                        <button
+                          className="particulier-report-button"
+                          onClick={() => handleReportClick(reservation)}
+                        >
+                          Reporter
+                        </button>
+                      </div>
+                    )}
                     {reservation.status === "reported" &&
                       reservation.suggestedCollection && (
-                        <div className="particulier-suggested-collection">
-                          <p>
-                            <strong>Nouvelle collecte suggérée :</strong>
-                          </p>
-                          <p>
-                            Titre:{" "}
-                            {reservation.suggestedCollection.title || "N/A"}
-                          </p>
-                          <p>
-                            Date:{" "}
-                            {reservation.suggestedCollection.date || "N/A"}
-                          </p>
-                          <p>
-                            Heure:{" "}
-                            {reservation.suggestedCollection.time || "N/A"}
-                          </p>
-                          <p>
-                            Prix:{" "}
-                            {reservation.suggestedCollection.prix
-                              ? reservation.suggestedCollection.prix.toFixed(2)
-                              : "0.00"}{" "}
-                            TND
-                          </p>
+                        <div className="particulier-reservation-actions">
                           <button
                             className="particulier-reschedule-button"
                             onClick={() => {
@@ -644,7 +638,7 @@ function Particulier() {
                               setShowRescheduleModal(true);
                             }}
                           >
-                            Répondre
+                            Répondre à la suggestion
                           </button>
                         </div>
                       )}
@@ -658,38 +652,22 @@ function Particulier() {
       {showCombinedModal && selectedDate && selectedCollecte && (
         <div className="particulier-modal-overlay">
           <div className="particulier-modal-content">
-            <h3>Confirmer la réservation</h3>
+            <h3>Réserver une collecte</h3>
             <p>
-              <strong>Date:</strong>{" "}
-              {moment(selectedDate).format("dddd DD MMMM YYYY")}
+              Collecte: <strong>{selectedCollecte.title}</strong>
             </p>
             <p>
-              <strong>Collecte:</strong> {selectedCollecte.title || "N/A"}
+              Date:{" "}
+              <strong>
+                {moment(selectedDate).format("dddd DD MMMM YYYY")}
+              </strong>
             </p>
             <p>
-              <strong>Prix:</strong>{" "}
+              Prix:{" "}
               {selectedCollecte.prix
                 ? selectedCollecte.prix.toFixed(2)
                 : "0.00"}{" "}
               TND
-            </p>
-            <p>
-              <strong>Utilisateur:</strong> {userProfile?.name || "N/A"}
-            </p>
-            <p>
-              <strong>Email:</strong> {userProfile?.email || "N/A"}
-            </p>
-            <p>
-              <strong>Téléphone:</strong>{" "}
-              {userProfile?.number[0] || "Non spécifié"}
-            </p>
-            <p>
-              <strong>Lieu:</strong>{" "}
-              {tempLocation || userProfile?.location || "Non spécifié"}
-            </p>
-            <p>
-              <strong>Téléphone temporaire:</strong>{" "}
-              {tempPhone || "Non spécifié"}
             </p>
             <div className="particulier-modal-form">
               <div className="particulier-form-group">
@@ -819,6 +797,8 @@ function Particulier() {
                   setSelectedCollecte(null);
                   setSelectedDate(null);
                   setTempLocation("");
+                  setTempLat(null);
+                  setTempLng(null);
                   setTempPhone("");
                   setCollectionType("");
                   setCollectionTypeOther("");
@@ -863,6 +843,8 @@ function Particulier() {
                   mapInstanceRef={mapInstanceRef}
                   markerRef={markerRef}
                   setTempLocation={setTempLocation}
+                  setTempLat={setTempLat}
+                  setTempLng={setTempLng}
                   toast={toast}
                 />
                 {tempLocation && (
@@ -1024,6 +1006,8 @@ function Particulier() {
                   mapInstanceRef={mapInstanceRef}
                   markerRef={markerRef}
                   setTempLocation={setTempLocation}
+                  setTempLat={setTempLat}
+                  setTempLng={setTempLng}
                   toast={toast}
                 />
                 {tempLocation && (
@@ -1049,6 +1033,8 @@ function Particulier() {
                   setSelectedCollecte(null);
                   setSelectedDate(null);
                   setTempLocation("");
+                  setTempLat(null);
+                  setTempLng(null);
                   setTempPhone("");
                   setCollectionType("");
                   setCollectionTypeOther("");
@@ -1173,6 +1159,8 @@ function ModalMapInitializer({
   mapInstanceRef,
   markerRef,
   setTempLocation,
+  setTempLat,
+  setTempLng,
   toast,
 }) {
   useEffect(() => {
@@ -1203,6 +1191,9 @@ function ModalMapInitializer({
               mapInstanceRef.current
             );
           }
+
+          setTempLat(lat);
+          setTempLng(lng);
 
           try {
             const response = await fetch(
@@ -1242,7 +1233,15 @@ function ModalMapInitializer({
         };
       });
     }
-  }, [mapRef, mapInstanceRef, markerRef, setTempLocation, toast]);
+  }, [
+    mapRef,
+    mapInstanceRef,
+    markerRef,
+    setTempLocation,
+    setTempLat,
+    setTempLng,
+    toast,
+  ]);
 
   return null;
 }

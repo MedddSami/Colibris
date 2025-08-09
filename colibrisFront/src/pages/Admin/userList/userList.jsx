@@ -1,25 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Users } from "lucide-react";
+import { Users, MapPin } from "lucide-react";
 import "./userList.css";
-
-// Function to split phone numbers from the number array
-const splitPhoneNumber = (numberArray) => {
-  return {
-    phone1: Array.isArray(numberArray) && numberArray[0] ? numberArray[0] : 'N/A',
-    phone2: Array.isArray(numberArray) && numberArray[1] ? numberArray[1] : 'N/A',
-  };
-};
-
-// Function to detect if an address contains Arabic characters
-const isArabicAddress = (address) => {
-  const arabicRegex = /[\u0600-\u06FF]/; // Unicode range for Arabic script
-  return arabicRegex.test(address);
-};
 
 const UsersList = () => {
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
-  const [geocodeCache, setGeocodeCache] = useState(new Map());
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -44,69 +29,30 @@ const UsersList = () => {
 
         const data = await response.json();
         if (Array.isArray(data)) {
-          const usersWithLinks = await Promise.all(
-            data.map(async (user) => {
-              const address = user.location || 'N/A';
-              let googleMapsUrl = 'Inconnu';
-              let formattedAddress = address;
+          const formattedUsers = data.map((user) => {
+            // Split phone numbers
+            const phone1 = Array.isArray(user.number) && user.number[0] ? user.number[0] : 'N/A';
+            const phone2 = Array.isArray(user.number) && user.number[1] ? user.number[1] : 'N/A';
 
-              if (address !== 'N/A') {
-                if (geocodeCache.has(address)) {
-                  ({ googleMapsUrl, formattedAddress } = geocodeCache.get(address));
-                } else {
-                  try {
-                    // Step 1: Geocode the address to get coordinates
-                    const encodedAddress = encodeURIComponent(address);
-                    const geocodeResponse = await fetch(
-                      `https://nominatim.openstreetmap.org/search?format=json&q=${encodedAddress}&addressdetails=1`,
-                      {
-                        headers: {
-                          "User-Agent": "YourAppName/1.0 (your.email@example.com)",
-                        },
-                      }
-                    );
-                    const geoData = await geocodeResponse.json();
+            // Generate Google Maps link using stored coordinates
+            const googleMapsUrl = user.latitude && user.longitude
+              ? `https://www.google.com/maps?q=${user.latitude},${user.longitude}`
+              : 'Inconnu';
 
-                    if (geoData.length > 0) {
-                      const { lat, lon } = geoData[0];
-                      googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+            return {
+              _id: user._id,
+              name: user.name || 'N/A',
+              email: user.email || 'N/A',
+              phone1,
+              phone2,
+              location: user.location || 'N/A',
+              googleMapsUrl,
+              latitude: user.latitude,
+              longitude: user.longitude
+            };
+          });
 
-                      // Step 2: For Arabic addresses, reverse geocode to get French-formatted address
-                      if (isArabicAddress(address)) {
-                        const reverseResponse = await fetch(
-                          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1&accept-language=fr`,
-                          {
-                            headers: {
-                              "User-Agent": "YourAppName/1.0 (your.email@example.com)",
-                            },
-                          }
-                        );
-                        const reverseData = await reverseResponse.json();
-                        formattedAddress = reverseData.display_name || address;
-                      } else {
-                        // For non-Arabic addresses, use the original or geocoded address
-                        formattedAddress = geoData[0].display_name || address;
-                      }
-
-                      setGeocodeCache((prev) =>
-                        new Map(prev).set(address, { googleMapsUrl, formattedAddress })
-                      );
-                    } else {
-                      console.warn(`No geocoding results for address: ${address}`);
-                    }
-                  } catch (error) {
-                    console.error(`Error geocoding address ${address}:`, error);
-                  }
-                }
-              }
-
-              // Split phone numbers
-              const { phone1, phone2 } = splitPhoneNumber(user.number);
-
-              return { ...user, googleMapsUrl, phone1, phone2, location: formattedAddress };
-            })
-          );
-          setUtilisateurs(usersWithLinks);
+          setUtilisateurs(formattedUsers);
         } else {
           console.error("La réponse de l'API n'est pas un tableau :", data);
           setUtilisateurs([]);
@@ -159,18 +105,23 @@ const UsersList = () => {
         <tbody>
           {utilisateursFiltres.map((user) => (
             <tr key={user._id}>
-              <td>{user.name || 'N/A'}</td>
-              <td>{user.email || 'N/A'}</td>
+              <td>{user.name}</td>
+              <td>{user.email}</td>
               <td>{user.phone1}</td>
               <td>{user.phone2}</td>
-              <td>{user.location || 'N/A'}</td>
+              <td>{user.location}</td>
               <td>
-                {user.googleMapsUrl === 'Inconnu' ? (
-                  'Inconnu'
-                ) : (
-                  <a href={user.googleMapsUrl} target="_blank" rel="noopener noreferrer">
-                    Voir sur Google Maps
+                {user.latitude && user.longitude ? (
+                  <a
+                    href={user.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="maps-button"
+                  >
+                    <MapPin size={16} className="maps-icon" />
                   </a>
+                ) : (
+                  <span>Coordonnées manquantes</span>
                 )}
               </td>
             </tr>

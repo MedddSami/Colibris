@@ -9,6 +9,7 @@ const History = require("../models/History");
 require("dotenv").config();
 const Action = require("../models/action");
 const Chiffre = require("../models/Chiffre");
+const BadgeCriteria = require("../models/BadgeCriteria");
 
 exports.getChiffres = async (req, res) => {
   try {
@@ -699,5 +700,95 @@ exports.deleteAction = async (req, res) => {
   } catch (err) {
     console.error("Error deleting action:", err);
     res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+exports.getBadgeCriteria = async (req, res) => {
+  try {
+    let criteria = await BadgeCriteria.findOne();
+    if (!criteria) {
+      criteria = new BadgeCriteria();
+      await criteria.save();
+    }
+    res.status(200).json(criteria);
+  } catch (err) {
+    console.error("Error fetching badge criteria:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+exports.updateBadgeCriteria = async (req, res) => {
+  const {
+    colibriBeeMax,
+    colibriSaphirMin,
+    colibriSaphirMax,
+    colibriMalachiteMin,
+  } = req.body;
+
+  if (
+    colibriBeeMax >= colibriSaphirMin ||
+    colibriSaphirMax >= colibriMalachiteMin ||
+    colibriSaphirMin > colibriSaphirMax ||
+    [
+      colibriBeeMax,
+      colibriSaphirMin,
+      colibriSaphirMax,
+      colibriMalachiteMin,
+    ].some((val) => isNaN(val) || val < 0)
+  ) {
+    return res.status(400).json({
+      message:
+        "Invalid points ranges. Ensure non-overlapping, ordered, and positive values.",
+    });
+  }
+
+  try {
+    let criteria = await BadgeCriteria.findOne();
+    if (!criteria) {
+      criteria = new BadgeCriteria();
+    }
+    criteria.colibriBeeMax = colibriBeeMax;
+    criteria.colibriSaphirMin = colibriSaphirMin;
+    criteria.colibriSaphirMax = colibriSaphirMax;
+    criteria.colibriMalachiteMin = colibriMalachiteMin;
+    await criteria.save();
+    // Optionally, update all users' badges after criteria change
+    const users = await JWTUser.find({});
+    for (const user of users) {
+      await exports.updateUserBadge(user._id);
+    }
+    res.status(200).json(criteria);
+  } catch (err) {
+    console.error("Error updating badge criteria:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+
+// Function to update user badge based on points
+exports.updateUserBadge = async (userId) => {
+  try {
+    const user = await JWTUser.findById(userId);
+    if (!user) return;
+
+    const criteria = await BadgeCriteria.findOne();
+    if (!criteria) return;
+
+    let newBadge = "Colibri Bee";
+    if (user.points >= criteria.colibriMalachiteMin) {
+      newBadge = "Colibri Malachite";
+    } else if (
+      user.points >= criteria.colibriSaphirMin &&
+      user.points <= criteria.colibriSaphirMax
+    ) {
+      newBadge = "Colibri Saphir";
+    } else if (user.points <= criteria.colibriBeeMax) {
+      newBadge = "Colibri Bee";
+    }
+
+    if (user.badge !== newBadge) {
+      user.badge = newBadge;
+      await user.save();
+    }
+  } catch (err) {
+    console.error("Error updating user badge:", err);
   }
 };

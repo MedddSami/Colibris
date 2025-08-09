@@ -11,7 +11,17 @@ dotenv.config();
 
 exports.register = async (req, res) => {
   let status = "accepted";
-  const { name, email, number1, number2, password, location, role } = req.body;
+  const {
+    name,
+    email,
+    number1,
+    number2,
+    password,
+    location,
+    latitude,
+    longitude,
+    role,
+  } = req.body;
   const profileImage = req.file ? `/uploads/${req.file.filename}` : "";
 
   // Log incoming data for debugging
@@ -19,9 +29,18 @@ exports.register = async (req, res) => {
   console.log("Uploaded file:", req.file);
 
   // Input validation
-  if (!name || !email || !number1 || !password || !location || !role) {
+  if (
+    !name ||
+    !email ||
+    !number1 ||
+    !password ||
+    !location ||
+    !latitude ||
+    !longitude ||
+    !role
+  ) {
     return res.status(400).json({
-      msg: "Please enter all required fields: name, email, number1, password, location, role",
+      msg: "Please enter all required fields: name, email, number1, password, location, latitude, longitude, role",
     });
   }
 
@@ -31,6 +50,8 @@ exports.register = async (req, res) => {
   const trimmedNumber1 = number1.trim();
   const trimmedNumber2 = number2 ? number2.trim() : "";
   const trimmedLocation = location.trim();
+  const trimmedLatitude = latitude.trim();
+  const trimmedLongitude = longitude.trim();
 
   if (!/^[a-zA-Z\s]+$/.test(trimmedName)) {
     return res
@@ -55,6 +76,16 @@ exports.register = async (req, res) => {
     return res
       .status(400)
       .json({ msg: "Invalid role: must be 'particulier' or 'entreprise'" });
+  }
+
+  // Validate latitude and longitude
+  if (
+    isNaN(parseFloat(trimmedLatitude)) ||
+    isNaN(parseFloat(trimmedLongitude))
+  ) {
+    return res
+      .status(400)
+      .json({ msg: "Invalid latitude or longitude format" });
   }
 
   try {
@@ -96,6 +127,8 @@ exports.register = async (req, res) => {
       number: numbers,
       password: hashedPassword,
       location: trimmedLocation,
+      latitude: trimmedLatitude, // Save latitude
+      longitude: trimmedLongitude, // Save longitude
       role,
       status,
       verificationToken,
@@ -326,8 +359,7 @@ exports.changePassword = async (req, res) => {
   }
 };
 
-// authController.js
-const fetch = require("node-fetch"); // Ensure node-fetch is installed: npm install node-fetch@2
+const fetch = require("node-fetch");
 
 exports.reverseGeocode = async (req, res) => {
   const { lat, lng } = req.query;
@@ -341,7 +373,7 @@ exports.reverseGeocode = async (req, res) => {
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
       {
         headers: {
-          "User-Agent": "YourAppName/1.0 (your.email@example.com)", // Replace with your app name and email
+          "User-Agent": "YourAppName/1.0 (your.email@example.com)",
         },
       }
     );

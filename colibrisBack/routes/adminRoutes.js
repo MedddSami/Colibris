@@ -13,6 +13,8 @@ router.post(
   authMiddleware,
   adminController.setCollectionDates
 );
+router.get("/badge-criteria", adminController.getBadgeCriteria);
+router.put("/badge-criteria", adminController.updateBadgeCriteria);
 router.get("/chiffres", adminController.getChiffres);
 router.put("/chiffres/:id", authMiddleware, adminController.updateChiffre);
 router.post(

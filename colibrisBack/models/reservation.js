@@ -34,8 +34,8 @@ const reservationSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  lat: { type: Number },
-  lng: { type: Number },
+  lat: { type: String },
+  lng: { type: String },
   tempPhone: { type: String, default: null },
   collectionType: {
     type: String,
@@ -54,6 +54,17 @@ const reservationSchema = new mongoose.Schema({
   estimatedVolumeOther: {
     type: String,
     default: null,
+  },
+  selectedTime: {
+    type: String,
+    default: null,
+    validate: {
+      validator: function (v) {
+        return !v || /^\d{1,2}h-\d{1,2}h$/.test(v); // Validates format like "8h-10h"
+      },
+      message: (props) =>
+        `${props.value} is not a valid time interval format (e.g., '8h-10h')`,
+    },
   },
 });
 

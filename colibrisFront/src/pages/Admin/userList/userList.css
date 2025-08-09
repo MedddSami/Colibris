@@ -91,20 +91,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
-  background-color: #1a73e8;
-  color: white;
+  color: #1890ff;
   text-decoration: none;
+  padding: 4px;
   border-radius: 4px;
-  width: 32px;
-  height: 32px;
-  transition: background-color 0.2s;
+  transition: background-color 0.3s;
 }
 
 .maps-button:hover {
-  background-color: #1557b0;
+  background-color: rgba(24, 144, 255, 0.1);
 }
 
 .maps-icon {
-  margin: 0;
+  width: 16px;
+  height: 16px;
 }

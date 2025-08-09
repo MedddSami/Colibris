@@ -1,0 +1,488 @@
+/* This CSS is based on PackManagement.css, with similar styling */
+/* Main container for badge management interface */
+.sm-container {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Header section */
+.sm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Header icon styling */
+.sm-header-icon {
+  margin-right: 10px;
+}
+
+/* Table styling */
+.sm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin-bottom: 30px; /* Added spacing between tables */
+}
+
+/* Table headers and cells */
+.sm-table th,
+.sm-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+/* Table header specific styling */
+.sm-table th {
+  background-color: #f4f4f4;
+  white-space: nowrap;
+}
+
+/* Image in table */
+.sm-table-image {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Container for action buttons */
+.sm-action-buttons {
+  display: flex;
+  gap: 12px; /* Spacing between buttons */
+  justify-content: center;
+}
+
+/* Common button styles */
+.sm-add-btn,
+.sm-edit-btn,
+.sm-delete-btn,
+.sm-submit-btn,
+.sm-cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid transparent; /* Consistent border */
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  justify-content: center;
+}
+
+/* Add button specific styling */
+.sm-container .sm-header .sm-add-btn {
+  padding: 0.75rem 1.5rem;
+  background-color: #39a848; /* Matches --primary-color from RefillStockManagement */
+  color: white;
+  border: none;
+  border-radius: 8px; /* Matches --radius */
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease; /* Matches --transition */
+  min-width: 200px; /* Matches rs-add-btn */
+}
+
+.sm-container .sm-header .sm-add-btn:hover {
+  background-color: #2c8037; /* Matches --primary-dark */
+}
+
+.sm-container .sm-header .sm-add-btn:hover {
+  background-color: #3d8b40;
+}
+
+/* Edit button specific styling */
+.sm-edit-btn {
+  background-color: #2196f3;
+  color: white;
+  width: 60px;
+}
+
+.sm-edit-btn:hover {
+  background-color: #0b7dda;
+}
+
+/* Delete button specific styling */
+.sm-delete-btn {
+  background-color: #e74c3c;
+  color: white;
+  width: 60px;
+}
+
+.sm-delete-btn:hover {
+  background-color: #c0392b;
+}
+
+/* Submit button specific styling */
+.sm-container .sm-article-form .sm-submit-btn {
+  background-color: #4caf50;
+  color: white;
+  width: 100px; /* Consistent width for form buttons */
+}
+
+.sm-container .sm-article-form .sm-submit-btn:hover {
+  background-color: #3d8b40;
+}
+
+/* Cancel button specific styling */
+.sm-container .sm-article-form .sm-cancel-btn {
+  background-color: #f1f1f1;
+  color: #333;
+  width: 100px; /* Consistent width for form buttons */
+}
+
+.sm-container .sm-article-form .sm-cancel-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Close button for modal */
+.sm-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  color: #666;
+}
+
+.sm-close-btn:hover {
+  color: #333;
+}
+
+/* Form styling */
+.sm-article-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Form group styling */
+.sm-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Checkbox group specific styling */
+.sm-checkbox-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.sm-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Form row for multiple inputs */
+.sm-form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.sm-form-row .sm-form-group {
+  flex: 1;
+}
+
+/* Form input and select styling */
+.sm-article-form input,
+.sm-article-form select {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* Checkbox input styling */
+.sm-article-form input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+/* Required field indicator */
+.sm-required {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+/* Image preview styling */
+.sm-preview-image {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid #eee;
+}
+
+/* Error message styling */
+.sm-error-message {
+  color: #e74c3c;
+  font-size: 0.9rem;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #fdecea;
+  border-radius: 4px;
+}
+
+/* Modal overlay */
+.sm-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  width: 100%;
+  padding: 60px;
+}
+
+/* Modal content */
+.sm-modal-content {
+  background: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Modal header */
+.sm-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sm-modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Modal body */
+.sm-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Image upload container */
+.sm-image-upload-container {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+/* Image upload label */
+.sm-image-upload-label {
+  display: block;
+  cursor: pointer;
+}
+
+/* Hidden file input */
+.sm-image-upload-input {
+  display: none;
+}
+
+/* Image upload content area */
+.sm-image-upload-content {
+  border: 2px dashed #ddd;
+  border-radius: 4px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.sm-image-upload-content:hover {
+  border-color: #aaa;
+}
+
+/* Upload placeholder */
+.sm-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+}
+
+/* Remove image button */
+.sm-remove-image-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+}
+
+/* Icons for table */
+.sm-icon-code,
+.sm-icon-product {
+  color: #666;
+}
+
+/* Confirmation Popup */
+.sm-confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.sm-confirmation-popup-content {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 90%;
+}
+
+.sm-confirmation-popup-message {
+  color: #4a5568;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.sm-confirmation-popup-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.sm-confirmation-popup-confirm {
+  padding: 0.5rem 1rem;
+  background-color: #e74c3c;
+  color: white;
+  border: 1px solid transparent; /* Consistent border */
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100px; /* Consistent width */
+}
+
+.sm-confirmation-popup-confirm:hover {
+  background-color: #c0392b;
+}
+
+/* Specific styling for grant access confirmation */
+.sm-confirmation-popup.grant-access .sm-confirmation-popup-confirm {
+  background-color: #2196f3;
+}
+
+.sm-confirmation-popup.grant-access .sm-confirmation-popup-confirm:hover {
+  background-color: #0b7dda;
+}
+
+.sm-confirmation-popup-cancel {
+  padding: 0.5rem 1rem;
+  background-color: #e2e8f0;
+  color: #2d3748;
+  border: 1px solid transparent; /* Consistent border */
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100px; /* Consistent width */
+}
+
+.sm-confirmation-popup-cancel:hover {
+  background-color: #cbd5e0;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .sm-container {
+    padding: 15px;
+  }
+
+  .sm-table {
+    font-size: 0.9rem;
+    width: 100%;
+    margin-bottom: 20px; /* Reduced for smaller screens */
+  }
+
+  .sm-add-btn,
+  .sm-edit-btn,
+  .sm-delete-btn,
+  .sm-submit-btn,
+  .sm-cancel-btn {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    width: 90px; /* Adjusted for smaller screens */
+  }
+
+  .sm-container .sm-header .sm-add-btn {
+    width: 140px; /* Slightly smaller for responsive */
+    padding: 6px 16px;
+  }
+
+  .sm-form-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sm-table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sm-table thead,
+  .sm-table tbody {
+    display: table;
+    width: 100%;
+  }
+
+  .sm-table th,
+  .sm-table td {
+    min-width: 100px;
+  }
+
+  .sm-modal-content {
+    width: 95%;
+    max-height: 95vh;
+  }
+}

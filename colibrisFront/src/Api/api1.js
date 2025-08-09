@@ -270,3 +270,28 @@ export const getArticles = async () => {
   const response = await axios.get(`${API_URL}/articles`);
   return response.data;
 };
+
+export const getBadgeCriteria = async (token) => {
+  const response = await fetch(`http://localhost:5001/admin/badge-criteria`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+  return response.json();
+};
+
+export const updateBadgeCriteria = async (criteria, token) => {
+  const response = await fetch(`http://localhost:5001/admin/badge-criteria`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(criteria),
+  });
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+  return response.json();
+};

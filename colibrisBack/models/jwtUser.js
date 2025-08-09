@@ -124,8 +124,16 @@ const jwtUserSchema = new mongoose.Schema({
   },
   badge: {
     type: String,
-    enum: ["Member", "Hero", "Super-Hero"],
-    default: "Member",
+    enum: ["Colibri Bee", "Colibri Saphir", "Colibri Malachite"],
+    default: "Colibri Bee",
+  },
+  latitude: {
+    type: String,
+    required: true,
+  },
+  longitude: {
+    type: String,
+    required: true,
   },
 });
 

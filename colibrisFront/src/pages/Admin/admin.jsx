@@ -9,7 +9,8 @@ import {
   Droplet,
   Package,
   BarChart2,
-  Heart
+  Heart,
+  Award
 } from "lucide-react";
 import "./admin.css";
 import UsersList from "./userList/userList";
@@ -24,6 +25,7 @@ import OrdersManagement from "./OrdersManagement/OrdersManagement";
 import RefillOrdersManagement from "./RefillOrderManagement/RefillOrdersManagement";
 import ChiffreManagement from "./ChiffreManagement/ChiffreManagement";
 import ActionsManagement from "./ActionsManagement/ActionsManagement";
+import BadgeManagement from "./BadgeManagement/BadgeManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;
 const CompanyManagementContainer = () => <CompanyManagement />;
@@ -107,6 +109,12 @@ const Admin = () => {
       icon: <Heart />,
       label: "Actions",
       component: <ActionsManagement />,
+    },
+    {
+      key: "badges",
+      icon: <Award />,
+      label: "Badges",
+      component: <BadgeManagement />,
     },
   ];
 
