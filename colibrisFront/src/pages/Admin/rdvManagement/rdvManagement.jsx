@@ -17,6 +17,8 @@ import { SortableContext, verticalListSortingStrategy, useSortable } from "@dnd-
 import { CSS } from "@dnd-kit/utilities";
 import { batchGeocodeAddresses, geocodeAddress, generateGoogleMapsLink } from "../geocodeUtils";
 import { MapPin, RefreshCw, Edit2 } from "lucide-react";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const locales = {
   fr: fr,
@@ -95,6 +97,10 @@ const RdvManagement = () => {
   const [editingAddress, setEditingAddress] = useState(null);
   const [newAddress, setNewAddress] = useState("");
   const [correctedAddresses, setCorrectedAddresses] = useState({});
+  const [showDeleteCollecteDialog, setShowDeleteCollecteDialog] = useState(false);
+  const [showUpdateStatusDialog, setShowUpdateStatusDialog] = useState(null);
+  const [showRespondSuggestionDialog, setShowRespondSuggestionDialog] = useState(null);
+  const [showMarkPaidDialog, setShowMarkPaidDialog] = useState(null);
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
@@ -166,7 +172,7 @@ const RdvManagement = () => {
           const isDateObject = res.collection.date instanceof Date || new Date(res.collection.date).toString() !== "Invalid Date";
           const momentDate = isDateObject ? moment(res.collection.date) : moment(res.collection.date, "DD/MM/YYYY");
           if (momentDate.isValid()) {
-            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.collection?.time[0] || ""}`;
+            formattedDateTime = `${momentDate.format("DD/MM/YYYY")} ${res.selectedTime || res.collection?.time[0] || ""}`;
           }
         }
 
@@ -184,7 +190,7 @@ const RdvManagement = () => {
           collecteId: res.collection?._id || '',
           collecteTitle: res.collection?.title || '',
           date: formattedDateTime,
-          time: res.collection?.time[0] || '',
+          time: res.selectedTime || res.collection?.time[0] || '',
           userName: res.user?.name || res.name || res.user?.email || 'Utilisateur sans nom',
           userEmail: res.user?.email || res.email || '',
           userPhone1: phone1,
@@ -277,18 +283,18 @@ const RdvManagement = () => {
 
   const ajouterCollecte = async () => {
     if (!selectedDate || !timeInterval1 || !timeInterval2 || !title || !maxCollection || !prix) {
-      alert("Veuillez remplir tous les champs obligatoires");
+      toast.error("Veuillez remplir tous les champs obligatoires");
       return;
     }
 
     const timeRegex = /^\d{1,2}h-\d{1,2}h$/;
     if (!timeRegex.test(timeInterval1) || !timeRegex.test(timeInterval2)) {
-      alert("Les intervalles horaires doivent être au format 'Xh-Yh' (ex: 8h-10h)");
+      toast.error("Les intervalles horaires doivent être au format 'Xh-Yh' (ex: 8h-10h)");
       return;
     }
 
     if (isNaN(prix) || parseFloat(prix) <= 0) {
-      alert("Le prix doit être un nombre positif");
+      toast.error("Le prix doit être un nombre positif");
       return;
     }
 
@@ -347,10 +353,10 @@ const RdvManagement = () => {
       setPrix("");
       setIsModalOpen(false);
       setSelectedCollecte(null);
-      alert("Collecte créée/modifiée avec succès");
+      toast.success("Collecte créée/modifiée avec succès");
     } catch (error) {
       console.error("Error managing collection:", error);
-      alert(`Erreur lors de la gestion de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
+      toast.error(`Erreur lors de la gestion de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -380,10 +386,11 @@ const RdvManagement = () => {
       setCollectes(collectes.filter((collecte) => collecte.id !== selectedCollecte.id));
       setIsCollecteActionModalOpen(false);
       setSelectedCollecte(null);
-      alert("Collecte supprimée avec succès");
+      setShowDeleteCollecteDialog(false);
+      toast.success("Collecte supprimée avec succès");
     } catch (error) {
       console.error("Error deleting collection:", error);
-      alert(`Erreur lors de la suppression de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
+      toast.error(`Erreur lors de la suppression de la collecte: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -409,10 +416,11 @@ const RdvManagement = () => {
       );
 
       await fetchReservations();
-      alert(`Réservation ${action === "accept" ? "acceptée" : "refusée"} avec succès`);
+      setShowUpdateStatusDialog(null);
+      toast.success(`Réservation ${action === "accept" ? "acceptée" : "refusée"} avec succès`);
     } catch (error) {
       console.error("Error updating reservation status:", error);
-      alert(`Erreur lors de la mise à jour du statut: ${error.response?.data?.msg || "Erreur serveur"}`);
+      toast.error(`Erreur lors de la mise à jour du statut: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -425,10 +433,11 @@ const RdvManagement = () => {
       );
 
       await fetchReservations();
-      alert(`Suggestion ${decision === "accept" ? "acceptée" : "refusée"} avec succès`);
+      setShowRespondSuggestionDialog(null);
+      toast.success(`Suggestion ${decision === "accept" ? "acceptée" : "refusée"} avec succès`);
     } catch (error) {
       console.error("Error responding to suggestion:", error);
-      alert(`Erreur lors de la réponse à la suggestion: ${error.response?.data?.msg || "Erreur serveur"}`);
+      toast.error(`Erreur lors de la réponse à la suggestion: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -441,10 +450,11 @@ const RdvManagement = () => {
       );
 
       await fetchReservations();
-      alert("Réservation marquée comme payée avec succès");
+      setShowMarkPaidDialog(null);
+      toast.success("Réservation marquée comme payée avec succès");
     } catch (error) {
       console.error("Error marking reservation as paid:", error);
-      alert(`Erreur lors du marquage comme payé: ${error.response?.data?.msg || "Erreur serveur"}`);
+      toast.error(`Erreur lors du marquage comme payé: ${error.response?.data?.msg || "Erreur serveur"}`);
     }
   };
 
@@ -834,14 +844,14 @@ const RdvManagement = () => {
                           <>
                             <button
                               className="accept-btn"
-                              onClick={() => updateReservationStatus(reservation._id, "accept")}
+                              onClick={() => setShowUpdateStatusDialog({ id: reservation._id, action: "accept" })}
                               title="Accepter"
                             >
                               ✓
                             </button>
                             <button
                               className="reject-btn"
-                              onClick={() => updateReservationStatus(reservation._id, "refuse")}
+                              onClick={() => setShowUpdateStatusDialog({ id: reservation._id, action: "refuse" })}
                               title="Refuser"
                             >
                               ✗
@@ -858,14 +868,14 @@ const RdvManagement = () => {
                           <>
                             <button
                               className="accept-btn"
-                              onClick={() => handleRespondToSuggestion(reservation._id, "accept")}
+                              onClick={() => setShowRespondSuggestionDialog({ id: reservation._id, decision: "accept" })}
                               title="Accepter la suggestion"
                             >
                               ✓
                             </button>
                             <button
                               className="reject-btn"
-                              onClick={() => handleRespondToSuggestion(reservation._id, "refuse")}
+                              onClick={() => setShowRespondSuggestionDialog({ id: reservation._id, decision: "refuse" })}
                               title="Refuser la suggestion"
                             >
                               ✗
@@ -882,7 +892,7 @@ const RdvManagement = () => {
                       ) : (
                         <button
                           className="mark-paid-btn"
-                          onClick={() => markAsPaid(reservation._id)}
+                          onClick={() => setShowMarkPaidDialog(reservation._id)}
                           title="Marquer comme payé"
                         >
                           NP ✗
@@ -1177,7 +1187,7 @@ const RdvManagement = () => {
                 </button>
                 <button
                   className="delete-btn"
-                  onClick={deleteCollecte}
+                  onClick={() => setShowDeleteCollecteDialog(true)}
                 >
                   Supprimer
                 </button>
@@ -1278,6 +1288,91 @@ const RdvManagement = () => {
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add ToastContainer */}
+        <ToastContainer position="top-right" autoClose={3000} />
+
+        {/* Delete Collecte Dialog */}
+        {showDeleteCollecteDialog && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Confirmer la suppression</h3>
+              <p>Êtes-vous sûr de vouloir supprimer cette collecte ?</p>
+              <div className="modal-actions">
+                <button className="delete-btn" onClick={deleteCollecte}>
+                  Supprimer
+                </button>
+                <button className="cancel-btn" onClick={() => setShowDeleteCollecteDialog(false)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Update Status Dialog */}
+        {showUpdateStatusDialog && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Confirmer le changement de statut</h3>
+              <p>
+                Êtes-vous sûr de vouloir {showUpdateStatusDialog.action === "accept" ? "accepter" : "refuser"} cette réservation ?
+              </p>
+              <div className="modal-actions">
+                <button
+                  className={showUpdateStatusDialog.action === "accept" ? "confirm-btn" : "delete-btn"}
+                  onClick={() => updateReservationStatus(showUpdateStatusDialog.id, showUpdateStatusDialog.action)}
+                >
+                  Confirmer
+                </button>
+                <button className="cancel-btn" onClick={() => setShowUpdateStatusDialog(null)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Respond to Suggestion Dialog */}
+        {showRespondSuggestionDialog && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Confirmer la réponse</h3>
+              <p>
+                Êtes-vous sûr de vouloir {showRespondSuggestionDialog.decision === "accept" ? "accepter" : "refuser"} cette suggestion ?
+              </p>
+              <div className="modal-actions">
+                <button
+                  className={showRespondSuggestionDialog.decision === "accept" ? "confirm-btn" : "delete-btn"}
+                  onClick={() => handleRespondToSuggestion(showRespondSuggestionDialog.id, showRespondSuggestionDialog.decision)}
+                >
+                  Confirmer
+                </button>
+                <button className="cancel-btn" onClick={() => setShowRespondSuggestionDialog(null)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mark as Paid Dialog */}
+        {showMarkPaidDialog && (
+          <div className="modal-overlay">
+            <div className="modal-content-rdv-management">
+              <h3>Confirmer le paiement</h3>
+              <p>Êtes-vous sûr de vouloir marquer cette réservation comme payée ?</p>
+              <div className="modal-actions">
+                <button className="confirm-btn" onClick={() => markAsPaid(showMarkPaidDialog)}>
+                  Confirmer
+                </button>
+                <button className="cancel-btn" onClick={() => setShowMarkPaidDialog(null)}>
+                  Annuler
+                </button>
               </div>
             </div>
           </div>

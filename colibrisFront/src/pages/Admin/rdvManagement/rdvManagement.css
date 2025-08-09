@@ -221,7 +221,7 @@
   text-align: left; /* Location column */
 }
 
-.rdv-table td:nth-child(9) {
+.rdv-table td:nth-child(10) {
   text-align: center; /* Google Maps link column */
 }
 
