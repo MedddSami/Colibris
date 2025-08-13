@@ -25,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const orderRoutes = require("./routes/orderRoutes");
 const pdfRouter = require("./routes/pdf");
+const metricsRoutes = require("./routes/metricsRoutes");
 
 dotenv.config();
 
@@ -75,6 +76,7 @@ app.use("/api/pdf", pdfRouter);
 app.use("/uploads", express.static("uploads"));
 app.use("/uploads/refill", express.static("uploads/refill"));
 app.use("/uploads/packs", express.static("uploads/packs"));
+app.use("/metrics", metricsRoutes);
 
 createAdmin();
 adminController.initializeChiffres();

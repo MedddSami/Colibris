@@ -26,6 +26,7 @@ import RefillOrdersManagement from "./RefillOrderManagement/RefillOrdersManageme
 import ChiffreManagement from "./ChiffreManagement/ChiffreManagement";
 import ActionsManagement from "./ActionsManagement/ActionsManagement";
 import BadgeManagement from "./BadgeManagement/BadgeManagement";
+import MetricsManagement from "./MetricsManagement/MetricsManagement";
 
 const BlogManagementContainer = () => <BlogManagement />;
 const CompanyManagementContainer = () => <CompanyManagement />;
@@ -35,9 +36,15 @@ const PackManagementContainer = () => <PackManagement />;
 const RefillOrdersManagementContainer = () => <RefillOrdersManagement />;
 
 const Admin = () => {
-  const [activeTab, setActiveTab] = useState("users");
+  const [activeTab, setActiveTab] = useState("metrics");
 
   const menuItems = [
+    {
+      key: 'metrics',
+      icon: <BarChart2 />,
+      label: 'KPIs',
+      component: <MetricsManagement />
+    },
     {
       key: "users",
       icon: <Users />,
@@ -120,15 +127,15 @@ const Admin = () => {
 
   return (
     <div className="admin-dashboard">
-      <div className="sidebar">
-        <div className="sidebar-header">
+      <div className="admin-dashboard__sidebar">
+        <div className="admin-dashboard__sidebar-header">
           <h1>Tableau de Bord Admin</h1>
         </div>
-        <nav>
+        <nav className="admin-dashboard__sidebar-nav">
           {menuItems.map((item) => (
             <button
               key={item.key}
-              className={`nav-item ${activeTab === item.key ? "active" : ""}`}
+              className={`admin-dashboard__nav-item ${activeTab === item.key ? "admin-dashboard__nav-item--active" : ""}`}
               onClick={() => setActiveTab(item.key)}
             >
               {item.icon}
@@ -138,7 +145,7 @@ const Admin = () => {
         </nav>
       </div>
 
-      <div className="main-content">
+      <div className="admin-dashboard__main-content">
         {menuItems.find((item) => item.key === activeTab)?.component}
       </div>
     </div>

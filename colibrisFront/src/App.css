@@ -70,7 +70,7 @@ body {
   line-height: 30px;
   color: #000000;
   font-family: "GothamBook", sans-serif;
-  margin-left: 5 0px;
+  margin-left: 50px;
 }
 .sectionFour .textQA h2 {
   text-transform: uppercase;
@@ -196,19 +196,7 @@ body {
   margin-bottom: 30px;
   margin-top: 80px;
 }
-/* Remove specific image sizes for each card */
 
-.blogCard:nth-child(1) img {
-  height: 150px;
-  width: 150px;
-}
-.blogCard:nth-child(2) img {
-  height: 200px;
-  width: 300px;
-}
-.blogCard:nth-child(3) img {
-  height: 200px;
-}
 .blogCard {
   width: 385px;
   display: flex;
@@ -217,21 +205,18 @@ body {
   margin-top: 20px;
   margin-right: 35px;
   margin-left: 35px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.295); /* Added shadow to match the green page */
-  border-radius: 10px; /* Added border-radius to match the green page */
-  overflow: hidden; /* Ensure content doesn’t overflow the rounded corners */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.295);
+  border-radius: 10px;
+  overflow: hidden;
   padding: 15px;
-  transition: transform 0.3s ease-in-out; /* Increased duration and used ease-in-out for smoother effect */
+  transition: transform 0.3s ease-in-out;
 }
 
 .blogCard img {
-  margin-bottom: 60px;
-}
-.blogCard img {
-  width: 100%; /* Make image fill the card width */
-
-  object-fit: cover; /* Ensure images scale properly */
-  margin-bottom: 20px; /* Reduce margin to match the green page spacing */
+  width: 100%;
+  height: 200px; /* Standardized height for all blog card images */
+  object-fit: cover;
+  margin-bottom: 20px;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
 }
@@ -256,7 +241,7 @@ body {
   margin-bottom: 15px;
 }
 .blogCard:hover {
-  transform: scale(1.1); /* Zoom in by 10% */
+  transform: scale(1.1);
 }
 .fard {
   margin-top: -120px !important;
@@ -314,9 +299,9 @@ body {
   }
 
   .textQA {
-    margin: 20px auto; /* Cela centre la section horizontalement */
-    text-align: center; /* Cela centre le texte à l'intérieur de la section */
-    width: 95%; /* Vous pouvez ajuster la largeur selon vos besoins */
+    margin: 20px auto;
+    text-align: center;
+    width: 95%;
   }
 
   .textQA p {
@@ -447,6 +432,10 @@ body {
     font-size: 16px;
   }
 
+  .blogCard img {
+    height: 150px; /* Adjusted height for mobile */
+  }
+
   #a1,
   #a2,
   #a3,
@@ -456,12 +445,7 @@ body {
     text-align: justify;
     text-justify: auto;
     margin-left: 20px;
-    margin-right: 20x;
-  }
-
-  .blogCard:nth-child(1) img {
-    height: 100px;
-    width: 100px;
+    margin-right: 20px;
   }
 }
 
@@ -563,6 +547,10 @@ body {
     font-size: 16px;
   }
 
+  .blogCard img {
+    height: 150px; /* Consistent height for very small screens */
+  }
+
   #a1,
   #a2,
   #a3,
@@ -573,11 +561,6 @@ body {
     text-align: justify;
     text-justify: auto;
     margin-bottom: 20px;
-  }
-
-  .blogCard:nth-child(1) img {
-    height: 100px;
-    width: 100px;
   }
 }
 

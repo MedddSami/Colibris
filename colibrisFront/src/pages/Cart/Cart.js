@@ -40,16 +40,32 @@ const Cart = () => {
   useEffect(() => {
     const fetchCart = async () => {
       try {
+        if (!authToken) {
+          throw new Error("Please log in to view your cart");
+        }
         const response = await axios.get(`${BACKEND_URL}/cart`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
-        const validItems = response.data.items.filter(
-          (item) => item.article && item.article.prix !== undefined
-        );
+        const validItems = response.data.items
+          .filter((item) => item.article && item.article.prix !== undefined)
+          .map((item) => ({
+            ...item,
+            article: {
+              ...item.article,
+              CO2: item.article.CO2 || 0, // Ensure CO2 is defined
+            },
+          }));
         setProductCartItem(validItems);
+        setError(null); // Clear any previous errors
       } catch (err) {
         console.error("Error fetching cart:", err);
-        setError(err.response?.data?.message || "Failed to load cart.");
+        if (err.response?.status === 404) {
+          // Cart not found, treat as empty cart
+          setProductCartItem([]);
+          setError(null);
+        } else {
+          setError(err.response?.data?.message || "Failed to load cart.");
+        }
       } finally {
         setLoading(false);
       }
@@ -111,9 +127,13 @@ const Cart = () => {
         productCartItem.filter((product) => product.article?._id !== id)
       );
       setError(null);
+      toast.success("Article supprimé du panier !");
     } catch (error) {
       console.error("Error removing item:", error);
       setError(
+        error.response?.data?.message || "Error removing item from cart."
+      );
+      toast.error(
         error.response?.data?.message || "Error removing item from cart."
       );
     }
@@ -129,6 +149,7 @@ const Cart = () => {
       const item = updatedItems.find((p) => p.article._id === id);
       if (item.article.quantite < item.quantity) {
         setError(`Insufficient stock for ${item.article.nom}.`);
+        toast.error(`Insufficient stock for ${item.article.nom}.`);
         return;
       }
       setProductCartItem(updatedItems);
@@ -141,9 +162,11 @@ const Cart = () => {
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
       setError(null);
+      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating quantity:", error);
       setError(error.response?.data?.message || "Error updating quantity.");
+      toast.error(error.response?.data?.message || "Error updating quantity.");
     }
   };
 
@@ -164,9 +187,11 @@ const Cart = () => {
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
       setError(null);
+      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating quantity:", error);
       setError(error.response?.data?.message || "Error updating quantity.");
+      toast.error(error.response?.data?.message || "Error updating quantity.");
     }
   };
 
@@ -183,20 +208,24 @@ const Cart = () => {
     try {
       if (paymentMethod === "points" && userPoints < totalPointsRequired) {
         setError("Insufficient points to complete this order.");
+        toast.error("Insufficient points to complete this order.");
         return;
       }
 
       if (paymentMethod === "hybrid" && pointsToUse > userPoints) {
         setError("Points to use cannot exceed available points.");
+        toast.error("Points to use cannot exceed available points.");
         return;
       }
 
       if (deliveryOption === "custom" && !deliveryDate) {
         setError("Please select a delivery date.");
+        toast.error("Please select a delivery date.");
         return;
       }
       if (deliveryOption === "collection" && !nextCollectionDate) {
         setError("No booked collection date available.");
+        toast.error("No booked collection date available.");
         return;
       }
 
@@ -205,6 +234,7 @@ const Cart = () => {
         const parsedCustomDate = moment(deliveryDate, "YYYY-MM-DD");
         if (!parsedCustomDate.isValid()) {
           setError("Invalid custom delivery date.");
+          toast.error("Invalid custom delivery date.");
           return;
         }
         formattedDeliveryDate = parsedCustomDate.format("DD/MM/YYYY");
@@ -238,7 +268,6 @@ const Cart = () => {
       );
 
       if (response.status === 201) {
-        // Clear backend cart
         await axios.delete(`${BACKEND_URL}/cart/clear`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
@@ -246,11 +275,14 @@ const Cart = () => {
         setShowDeliveryPopup(false);
         setShowNavigationPopup(true);
         setError(null);
+        setPaymentMethod("money");
+        setPointsToUse(0);
         toast.success("Commande passée avec succès !");
       }
     } catch (error) {
       console.error("Error creating order:", error);
       setError(error.response?.data?.message || "Failed to place order.");
+      toast.error(error.response?.data?.message || "Failed to place order.");
     }
   };
 
@@ -277,8 +309,6 @@ const Cart = () => {
     paymentMethod === "hybrid" ? finalTotal - pointsValue : finalTotal;
 
   if (loading) return <p>Loading cart...</p>;
-  if (error && productCartItem.length === 0)
-    return <p className="error-message-refill">{error}</p>;
 
   return (
     <div className="cart-container-refill">

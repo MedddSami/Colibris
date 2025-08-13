@@ -1,0 +1,101 @@
+.colibris-popup {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.colibris-popup--fade {
+  opacity: 0;
+}
+
+.colibris-popup__container {
+  background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+  color: white;
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  max-width: 400px;
+  position: relative;
+  animation: slideInUp 0.5s ease-out;
+  transition: transform 0.2s ease-out;
+}
+
+.colibris-popup__container:hover {
+  transform: translateY(-2px);
+}
+
+.colibris-popup__close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.colibris-popup__close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.colibris-popup__title {
+  font-size: 22px;
+  font-family: "Gotham", sans-serif;
+  margin: 0 0 12px 0;
+  font-weight: 600;
+}
+
+.colibris-popup__text {
+  font-size: 15px;
+  font-family: "GothamBook", sans-serif;
+  margin: 0;
+  line-height: 1.5;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .colibris-popup {
+    bottom: 15px;
+    left: 15px;
+    right: 15px;
+  }
+
+  .colibris-popup__container {
+    max-width: 95%;
+    padding: 20px 25px;
+  }
+
+  .colibris-popup__title {
+    font-size: 20px;
+  }
+
+  .colibris-popup__text {
+    font-size: 14px;
+  }
+
+  .colibris-popup__close {
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+  }
+}

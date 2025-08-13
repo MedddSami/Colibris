@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -43,16 +43,31 @@ import Packs from "./pages/Packs/Packs";
 import DashboardUtilisateur from "./pages/DashboardUser/Utilisateur";
 import FAQ from "./pages/FAQ/FAQ";
 import Actions from "./pages/Actions/Actions";
+import MobileAppPopup from "./Components/MobileAppPopup/MobileAppPopup";
+import axios from "axios";
 
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [blogs, setBlogs] = useState([]);
+
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await axios.get("http://localhost:5001/blogs");
+        setBlogs(response.data.slice(0, 3)); // Fetch only the first 3 blogs
+      } catch (error) {
+        console.error("Error fetching blogs:", error);
+      }
+    };
+
+    fetchBlogs();
+  }, []);
 
   const handleClick = () => {
     navigate("/404");
   };
 
-  // Extend hideHeaderPaths to include signup and login
   const hideLayoutPaths = [
     "/signup",
     "/login",
@@ -62,6 +77,7 @@ function App() {
     "/profile",
     "/EditProfile",
     "/ChangePassword",
+    "/admin",
   ];
   const shouldHideLayout = hideLayoutPaths.includes(location.pathname);
 
@@ -160,42 +176,25 @@ function App() {
                     Articles<span style={{ fontWeight: "bold" }}>Blog</span>
                   </h2>
                   <div className="blogContainer">
-                    <div className="blogCard">
-                      <img src={branding} alt="blog1" />
-                      <h3>Nouveau branding</h3>
-                      <p>
-                        Pour plus de visibilité, de notoriété et de présence en
-                        ligne et afin de consolider son image, la marque à
-                        l’oiseau-mouche s’est offerte un rebranding bien étudié
-                        et à l‘air du temps pour être toujours plus proche.
-                      </p>
-                      <a href="#">Lire la suite...</a>
-                    </div>
-                    <div className="blogCard">
-                      <img src={mob} alt="blog2" />
-                      <h3>Bientôt, l’app mobile !</h3>
-                      <p>
-                        Soucieuse de la qualité de son service de collecte,
-                        colibris passe au digital. Bientôt, la prise de rdv de
-                        collecte, l’achat à la boutique en ligne, le suivi en
-                        temps réel du camion.
-                      </p>
-                      <a href="#">Lire la suite...</a>
-                    </div>
-                    <div className="blogCard">
-                      <img src={collecte} alt="blog3" />
-                      <h3>un jour de collecte</h3>
-                      <p>
-                        Embarquez avec Ala et Seif dans leur journée et leur
-                        parcours de collecte porte à porte. Des ménages comme
-                        des entreprises, l’engagement et le professionalisme de
-                        nos collaborateurs sont indéniables.
-                      </p>
-                      <a href="#">Lire la suite...</a>
-                    </div>
+                    {blogs.map((blog) => (
+                      <div className="blogCard" key={blog._id}>
+                        <img
+                          src={
+                            blog.image
+                              ? `http://localhost:5001/${blog.image}`
+                              : "/default.png"
+                          }
+                          alt={blog.title}
+                        />
+                        <h3>{blog.title}</h3>
+                        <p>{blog.cont?.substring(0, 100)}...</p>
+                        <a href={`/blog/${blog._id}`}>Lire la suite...</a>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
+              <MobileAppPopup />
             </>
           }
         />

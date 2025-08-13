@@ -209,9 +209,8 @@ const AppointmentHistory = () => {
                     )}
                 </>
             )}
-            <ToastContainer />
         </div>
     );
-
 };
+
 export default AppointmentHistory;

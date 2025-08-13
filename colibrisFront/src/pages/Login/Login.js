@@ -88,7 +88,7 @@ const Login = () => {
           "Connexion réussie ! Redirection vers le profil...",
           "success"
         );
-        setTimeout(() => navigate("/profile"), 2000);
+        setTimeout(() => navigate("/dashboard-Utilisateur"), 2000);
       } else {
         console.error("Login failed: No token received");
         addToast("Échec de la connexion : aucun jeton reçu.");

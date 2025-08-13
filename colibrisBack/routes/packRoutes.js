@@ -10,6 +10,7 @@ const auth = require("../middleware/authMiddleware");
 const moment = require("moment");
 const axios = require("axios");
 const sendEmail = require("../utils/sendEmail");
+const Reservation = require("../models/reservation");
 
 // Multer configuration for file uploads
 const storage = multer.diskStorage({
@@ -410,17 +411,14 @@ router.get("/check-access", auth, async (req, res) => {
     }
 
     // Check history for recent collections
-    const history = await History.find({ user: userId })
-      .populate({
-        path: "reservation",
-        populate: { path: "collection" },
-      })
-      .sort({ "reservation.collection.date": -1 })
+    const reservations = await Reservation.find({ user: userId })
+      .populate("collection")
+      .sort({ reservationDate: -1 })
       .limit(1);
 
-    if (history.length > 0) {
-      const latestCollectionDate = history[0].reservation.collection.date;
-      const accessUntil = moment(latestCollectionDate)
+    if (reservations.length > 0) {
+      const latestReservationDate = reservations[0].reservationDate;
+      const accessUntil = moment(latestReservationDate)
         .add(2, "months")
         .toDate();
       if (accessUntil > now) {

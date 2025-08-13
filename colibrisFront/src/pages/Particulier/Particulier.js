@@ -1171,27 +1171,48 @@ function ModalMapInitializer({
           return;
         }
 
+        // Initialize the map
         mapInstanceRef.current = L.map(mapRef.current, {
           center: [36.8065, 10.1815], // Default to Tunis, Tunisia
           zoom: 8,
           zoomControl: true,
         });
 
+        // Add the tile layer
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution:
             '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(mapInstanceRef.current);
 
+        // Create custom marker icon
+        const markerIcon = L.icon({
+          iconUrl:
+            "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
+          iconRetinaUrl:
+            "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png",
+          shadowUrl:
+            "https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png",
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+          popupAnchor: [1, -34],
+          shadowSize: [41, 41],
+        });
+
+        // Handle map click events
         mapInstanceRef.current.on("click", async (e) => {
           const { lat, lng } = e.latlng;
+
+          // Remove existing marker if any
           if (markerRef.current) {
-            markerRef.current.setLatLng([lat, lng]);
-          } else {
-            markerRef.current = L.marker([lat, lng]).addTo(
-              mapInstanceRef.current
-            );
+            markerRef.current.remove();
           }
 
+          // Add new marker at clicked location
+          markerRef.current = L.marker([lat, lng], {
+            icon: markerIcon,
+          }).addTo(mapInstanceRef.current);
+
+          // Update location states
           setTempLat(lat);
           setTempLng(lng);
 
@@ -1208,6 +1229,9 @@ function ModalMapInitializer({
             const location =
               data.display_name || `${lat.toFixed(6)},${lng.toFixed(6)}`;
             setTempLocation(location);
+
+            // Optional: Add popup to marker with location name
+            markerRef.current.bindPopup(location).openPopup();
           } catch (error) {
             console.error(
               "Erreur lors de la récupération de la localisation:",
@@ -1218,16 +1242,21 @@ function ModalMapInitializer({
           }
         });
 
+        // Invalidate map size after initialization
         setTimeout(() => {
           if (mapInstanceRef.current) {
             mapInstanceRef.current.invalidateSize();
           }
         }, 0);
 
+        // Cleanup function
         return () => {
           if (mapInstanceRef.current) {
             mapInstanceRef.current.remove();
             mapInstanceRef.current = null;
+          }
+          if (markerRef.current) {
+            markerRef.current.remove();
             markerRef.current = null;
           }
         };

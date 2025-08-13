@@ -27,7 +27,7 @@ const AccessDenied = ({ shopType }) => {
         </button>
         <button
           className="access-denied-btn"
-          onClick={() => navigate("/calendar")}
+          onClick={() => navigate("/particulier")}
         >
           Réserver une Collecte
         </button>

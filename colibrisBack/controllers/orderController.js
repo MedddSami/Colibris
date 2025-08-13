@@ -3,6 +3,7 @@ const Article = require("../models/Article");
 const RefillArticle = require("../models/RefillArticle");
 const User = require("../models/jwtUser");
 const { getHistory } = require("./userController");
+const moment = require("moment");
 
 const createOrder = async (req, res) => {
   try {
@@ -91,6 +92,19 @@ const createOrder = async (req, res) => {
         .json({ message: "Points to use exceed available points" });
     }
 
+    // Parse deliveryDate from DD/MM/YYYY to a JavaScript Date object
+    let parsedDeliveryDate;
+    if (deliveryDate) {
+      parsedDeliveryDate = moment(deliveryDate, "DD/MM/YYYY").toDate();
+      if (!moment(deliveryDate, "DD/MM/YYYY").isValid()) {
+        return res
+          .status(400)
+          .json({ message: "Invalid delivery date format. Use DD/MM/YYYY" });
+      }
+    } else {
+      return res.status(400).json({ message: "Delivery date is required" });
+    }
+
     const pointsValue = adjustedPointsToUse * 0.1;
     const adjustedTotalPrice = totalPrice - pointsValue;
 
@@ -101,7 +115,7 @@ const createOrder = async (req, res) => {
       totalPoints,
       totalCO2,
       deliveryOption,
-      deliveryDate,
+      deliveryDate: parsedDeliveryDate, // Use parsed date
       deliveryFee: deliveryOption === "custom" ? 7 : 0,
       paidWithPoints: usePoints,
       pointsUsed: adjustedPointsToUse,

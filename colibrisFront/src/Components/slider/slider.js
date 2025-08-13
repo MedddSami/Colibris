@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react"; // Remove useState
 import "./slider.css";
 import Slide1 from "../../assets/images/Slide1.png";
 import Slide2 from "../../assets/images/Slide2.png";
@@ -9,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 
 const Slider = () => {
   const navigate = useNavigate();
-  const [isVisible, setIsVisible] = useState(false);
 
   const handleLearnMore = () => {
     navigate("/Apropos");
@@ -20,8 +19,6 @@ const Slider = () => {
   };
 
   useEffect(() => {
-    setIsVisible(true);
-
     let counter = 1;
     const interval = setInterval(() => {
       document.getElementById("radio" + counter).checked = true;
@@ -29,8 +26,6 @@ const Slider = () => {
       if (counter > 4) {
         counter = 1;
       }
-      setIsVisible(false);
-      setTimeout(() => setIsVisible(true), 100);
     }, 3000);
 
     return () => clearInterval(interval);
@@ -58,9 +53,7 @@ const Slider = () => {
         </div>
       </div>
 
-      <div
-        className={`fixed-content left-aligned ${isVisible ? "visible" : ""}`}
-      >
+      <div className="fixed-content left-aligned visible">
         <h2 className="title-animate">
           Votre engagement change{" "}
           <span className="highlight-text">des vies</span> et sauve{" "}

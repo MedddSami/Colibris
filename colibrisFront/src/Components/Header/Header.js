@@ -10,13 +10,15 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
   useEffect(() => {
-    // Function to check authentication status
     const checkAuth = () => {
-      setIsAuthenticated(!!localStorage.getItem("authToken"));
+      const authToken = localStorage.getItem("authToken");
+      setIsAuthenticated(!!authToken);
+      setIsAdmin(localStorage.getItem("isAdmin") === "true");
     };
 
     checkAuth(); // Initial check on component mount
@@ -99,6 +101,16 @@ const Header = () => {
               Contact
             </Link>
           </li>
+          <li>
+            <Link to="/faq" onClick={closeMenu}>
+              FAQs
+            </Link>
+          </li>
+          <li>
+            <Link to="/actions" onClick={closeMenu}>
+              Actions
+            </Link>
+          </li>
           <li className="cart-menu">
             <div className="cart-links">
               <Link to="/cart" className="cart-link" onClick={closeMenu}>
@@ -117,12 +129,14 @@ const Header = () => {
               <div className="submenu">
                 {isAuthenticated ? (
                   <>
-                    <Link to="/profile" onClick={closeMenu}>
+                    <Link to="/dashboard-Utilisateur" onClick={closeMenu}>
                       Profile
                     </Link>
-                    <Link to="/admin" onClick={closeMenu}>
-                      Admin
-                    </Link>
+                    {isAdmin && (
+                      <Link to="/admin" onClick={closeMenu}>
+                        Admin
+                      </Link>
+                    )}
                     <button onClick={handleLogout} className="logout-btn">
                       <FaSignOutAlt size={20} />
                     </button>

@@ -168,7 +168,7 @@ const ActionsManagement = () => {
                             action._id === editActionId ? { ...action, ...formData } : action
                         )
                     );
-                    toast.success("Action updated successfully!");
+                    toast.success("Action mise à jour avec succès !");
                 } else {
                     const response = await axios.post(
                         "http://localhost:5001/admin/actions",
@@ -176,7 +176,7 @@ const ActionsManagement = () => {
                         { headers: { Authorization: `Bearer ${token}` } }
                     );
                     setActions((prev) => [...prev, response.data.action]);
-                    toast.success("Action created successfully!");
+                    toast.success("Action créée avec succès !");
                 }
                 setShowForm(false);
                 setEditActionId(null);
@@ -209,7 +209,7 @@ const ActionsManagement = () => {
                     headers: { Authorization: `Bearer ${token}` },
                 });
                 setActions((prev) => prev.filter((action) => action._id !== id));
-                toast.success("Action deleted successfully!");
+                toast.success("Action supprimée avec succès !");
             } catch (error) {
                 console.error("Error deleting action:", error);
                 toast.error(error.response?.data?.message || "Failed to delete action.");

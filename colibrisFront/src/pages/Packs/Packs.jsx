@@ -6,6 +6,7 @@ import "./Packs.css";
 import moment from "moment";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useNavigate } from "react-router-dom";
 
 const BACKEND_URL = "http://localhost:5001";
 
@@ -13,12 +14,14 @@ const Packs = () => {
   const [packs, setPacks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
+  const [showLoginPopup, setShowLoginPopup] = useState(false); // New state for login popup
   const [selectedPack, setSelectedPack] = useState(null);
   const [deliveryOption, setDeliveryOption] = useState("custom");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [nextCollectionDate, setNextCollectionDate] = useState(null);
   const [error, setError] = useState(null);
   const token = localStorage.getItem("authToken");
+  const navigate = useNavigate();
 
   const formatCurrency = (value) =>
     new Intl.NumberFormat("fr-TN", {
@@ -66,8 +69,7 @@ const Packs = () => {
 
   const handlePurchase = (pack) => {
     if (!token) {
-      toast.error("Please log in to purchase a pack!");
-      window.location.href = "/login";
+      setShowLoginPopup(true); // Show login popup instead of redirect
       return;
     }
     setSelectedPack(pack);
@@ -240,6 +242,31 @@ const Packs = () => {
                   Confirmer
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showLoginPopup && (
+        <div className="popup-overlay">
+          <div className="popup-content">
+            <h2 className="popup-title">Connexion Requise</h2>
+            <p>
+              Vous devez être connecté pour acheter un pack. Veuillez vous connecter à votre compte pour continuer.
+            </p>
+            <div className="popup-buttons">
+              <button
+                className="popup-cancel-btn"
+                onClick={() => setShowLoginPopup(false)}
+              >
+                Annuler
+              </button>
+              <button
+                className="popup-confirm-btn"
+                onClick={() => navigate("/login")}
+              >
+                Se connecter
+              </button>
             </div>
           </div>
         </div>
