@@ -145,8 +145,8 @@ exports.register = async (req, res) => {
       )}/reg-auth/verify/${verificationToken}`;
       await sendEmail(
         trimmedEmail,
-        "Email Verification",
-        `Please verify your email by clicking on the link: ${verificationUrl}`
+        "Vérification de votre compte",
+        `Veuiller vérifier votre compte : ${verificationUrl}`
       );
     }
 
@@ -246,8 +246,8 @@ exports.sendResetCode = async (req, res) => {
 
     await sendEmail(
       email,
-      "Password Reset Code",
-      `Your password reset code is ${resetCode}`
+      "Code de réinitialisation de mot de passe",
+      `Votre code de réinitialisation est ${resetCode}`
     );
     res.json({ msg: "Reset code sent to email" });
   } catch (err) {

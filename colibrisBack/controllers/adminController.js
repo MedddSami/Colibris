@@ -170,8 +170,8 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
 
     if (status === "accepted") {
       const RegistrationUrl = process.env.RegistrationUrl;
-      const subject = "Registration Accepted";
-      const message = `Dear ${email},\n\n Congratulations! Your registration has been accepted. Please use the following link to log in: ${RegistrationUrl}`;
+      const subject = "Inscription acceptée";
+      const message = `Mr/Mme ${email},\n\n Félicitations! Votre inscription a été acceptée. Utiliser ce lien pour vous connecter: ${RegistrationUrl}`;
       sendEmail(email, subject, message);
 
       return res.status(200).json({
@@ -179,8 +179,8 @@ exports.acceptOrRefuseEntreprise = async (req, res) => {
           "Entreprise registration accepted, status updated, and email sent.",
       });
     } else if (status === "refused") {
-      const subject = "Registration Refused";
-      const message = `Dear ${email},\n\n We regret to inform you that your registration has been refused. Please contact support for further details.`;
+      const subject = "Inscription refusée";
+      const message = `Mr/Mme ${email},\n\n Votre demande a été refusée. Contactez-nous pour plus d'informations.`;
       sendEmail(email, subject, message);
 
       return res.status(200).json({
@@ -388,12 +388,12 @@ exports.handleReservationDecision = async (req, res) => {
 
         sendEmail(
           userEmail,
-          "Reservation Confirmed",
-          `Hello ${
+          "Reservation confirmée",
+          `Mr/Mme ${
             reservation.user.name || ""
-          }, your reservation for collection "${
+          }, votre reservation pour la collecte "${
             reservation.collection.title
-          }" has been accepted.`
+          }" a été acceptée`
         );
         break;
 
@@ -405,12 +405,12 @@ exports.handleReservationDecision = async (req, res) => {
 
         sendEmail(
           userEmail,
-          "Reservation Refused",
-          `Hello ${
+          "Reservation Refusée",
+          `Mr/Mme ${
             reservation.user.name || ""
-          }, your reservation for collection "${
+          }, votre résérvation pour la collecte "${
             reservation.collection.title
-          }" has been refused.`
+          }" a été refusé`
         );
         break;
 
@@ -430,16 +430,16 @@ exports.handleReservationDecision = async (req, res) => {
 
         sendEmail(
           userEmail,
-          "Alternative Collection Suggested",
-          `Hello ${reservation.user.name || ""}, your reservation for "${
+          "Une nouvelle collecte vous est proposée",
+          `Mr/Mme ${reservation.user.name || ""}, votre résérvation pour "${
             reservation.collection.title
-          }" was full.\n` +
-            `An alternative collection has been suggested: "${
+          }" est saturée.\n` +
+            `Une alternative vous est proposée: "${
               newCollection.title
             }" on ${moment(newCollection.date).format("DD/MM/YYYY")} at ${
               newCollection.time[0]
             }.\n` +
-            `Please login to accept or decline this new option.`
+            `Veuillez confirmer ou refuser cette nouvelle collecte.`
         );
         break;
 
@@ -513,12 +513,12 @@ exports.markReservationAsPaid = async (req, res) => {
 
     sendEmail(
       reservation.user.email,
-      "Payment Confirmed",
-      `Hello ${
+      "Paiement confirmé",
+      `Mr/Mme ${
         reservation.user.name || ""
-      }, your payment for the reservation of collection "${
+      }, votre paiement pour la résérvation "${
         reservation.collection.title
-      }" has been confirmed.`
+      }" a été confirmé`
     );
 
     return res.status(200).json({

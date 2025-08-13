@@ -4,6 +4,7 @@ const RefillArticle = require("../models/RefillArticle");
 const User = require("../models/jwtUser");
 const { getHistory } = require("./userController");
 const moment = require("moment");
+const sendEmail = require("../utils/sendEmail");
 
 const createOrder = async (req, res) => {
   try {
@@ -115,7 +116,7 @@ const createOrder = async (req, res) => {
       totalPoints,
       totalCO2,
       deliveryOption,
-      deliveryDate: parsedDeliveryDate, // Use parsed date
+      deliveryDate: parsedDeliveryDate,
       deliveryFee: deliveryOption === "custom" ? 7 : 0,
       paidWithPoints: usePoints,
       pointsUsed: adjustedPointsToUse,
@@ -213,7 +214,9 @@ const getUserShopOrders = async (req, res) => {
 
 const confirmOrder = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id)
+      .populate("user", "name email")
+      .populate("items.article", "nom");
     if (!order) return res.status(404).json({ message: "Order not found" });
 
     if (order.status !== "pending") {
@@ -244,31 +247,35 @@ const confirmOrder = async (req, res) => {
 
     order.status = "confirmed";
     await order.save();
+
+    // Send email notification to user
+    const itemsList = order.items
+      .map((item) => `${item.article.nom} (Quantity: ${item.quantity})`)
+      .join(", ");
+    await sendEmail(
+      order.user.email,
+      "Commande confirmée",
+      `Mr/Mme ${
+        order.user.name || ""
+      }, Votre demande a été confirmé. Produits ${itemsList}. Prix total: ${order.totalPrice.toFixed(
+        2
+      )} Date de livraison: ${
+        order.deliveryOption === "custom" ? "Custom" : "Collection"
+      } on ${moment(order.deliveryDate).format("DD/MM/YYYY")}.`
+    );
+
     res.json(order);
   } catch (error) {
     console.error("Error confirming order:", error);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
-const getUserPoints = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    const user = await User.findById(userId, "points CO2Saved");
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    res.status(200).json({ points: user.points, CO2Saved: user.CO2Saved });
-  } catch (error) {
-    console.error("Error fetching user points:", error);
-    res
-      .status(500)
-      .json({ message: "Error fetching user points", error: error.message });
-  }
-};
 const deleteOrder = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id)
+      .populate("user", "name email")
+      .populate("items.article", "nom");
     if (!order) return res.status(404).json({ message: "Order not found" });
 
     const Model = order.type === "shop" ? Article : RefillArticle;
@@ -291,12 +298,40 @@ const deleteOrder = async (req, res) => {
       await article.save();
     }
 
+    // Send email notification to user before deleting
+    const itemsList = order.items
+      .map((item) => `${item.article.nom} (Quantity: ${item.quantity})`)
+      .join(", ");
+    await sendEmail(
+      order.user.email,
+      "Commande refusée",
+      `Mr/Mme ${
+        order.user.name || ""
+      }, votre commande a été refusé. Produits: ${itemsList}. Contactez-nous si vous avez des questions.`
+    );
+
     // Delete the order
     await Order.deleteOne({ _id: req.params.id });
     res.status(200).json({ message: "Order deleted successfully" });
   } catch (error) {
     console.error("Error deleting order:", error);
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+const getUserPoints = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findById(userId, "points CO2Saved");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.status(200).json({ points: user.points, CO2Saved: user.CO2Saved });
+  } catch (error) {
+    console.error("Error fetching user points:", error);
+    res
+      .status(500)
+      .json({ message: "Error fetching user points", error: error.message });
   }
 };
 

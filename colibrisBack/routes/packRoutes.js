@@ -309,8 +309,8 @@ router.post("/purchase/:packId", auth, async (req, res) => {
         } a soumis une demande d'achat pour le pack "${
           pack.name
         }" avec livraison ${
-          deliveryOption === "custom" ? "personnalisée" : "le jour de collecte"
-        } le ${deliveryDate}.`
+          deliveryOption === "custom" ? "personnalisée" : "le ujour de collecte"
+        }${deliveryDate ? ` le ${deliveryDate}` : "."}`
       );
     }
 
@@ -355,6 +355,22 @@ router.post(
         .add(pack.period, "months")
         .toDate();
       await user.save();
+
+      // Send email notification to user
+      await sendEmail(
+        user.email,
+        "Pack Purchase Confirmed",
+        `Hello ${user.name || ""}, your purchase of the "${
+          pack.name
+        }" pack has been confirmed. You have been granted ${
+          pack.points
+        } points and ${
+          pack.collecteNumber
+        } free collections, valid until ${moment(
+          user.purchasedPacks[packIndex].accessUntil
+        ).format("DD/MM/YYYY")}.`
+      );
+
       res.json({ message: "Access granted" });
     } catch (error) {
       console.error("Error granting access:", error.message, error.stack);
@@ -373,6 +389,10 @@ router.delete("/purchase/:userId/:packId", auth, isAdmin, async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+    const pack = await Pack.findById(packId);
+    if (!pack) {
+      return res.status(404).json({ message: "Pack not found" });
+    }
     const packIndex = user.purchasedPacks.findIndex(
       (p) => p.packId.toString() === packId && p.status === "pending"
     );
@@ -381,6 +401,16 @@ router.delete("/purchase/:userId/:packId", auth, isAdmin, async (req, res) => {
     }
     user.purchasedPacks.splice(packIndex, 1);
     await user.save();
+
+    // Send email notification to user
+    await sendEmail(
+      user.email,
+      "Pack Purchase Refused",
+      `Hello ${user.name || ""}, your purchase request for the "${
+        pack.name
+      }" pack has been refused. Please contact support for further details.`
+    );
+
     res.json({ message: "Purchase request rejected" });
   } catch (error) {
     console.error("Error rejecting purchase:", error.message, error.stack);

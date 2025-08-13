@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload, X } from "lucide-react";
 import "./PackManagement.css";
-import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess } from "../../../Api/api1";
+import { getPacks, createPack, updatePack, deletePack, getPendingPurchases, grantPackAccess, rejectPackAccess } from "../../../Api/api1";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -116,8 +116,16 @@ const PackManagement = () => {
     setShowGrantConfirm(null);
   };
 
-  const rejectAccess = (userId, packId) => {
-    toast.success("Access rejected successfully!");
+  const rejectAccess = async (userId, packId) => {
+    try {
+      await rejectPackAccess(userId, packId, token);
+      const data = await getPendingPurchases(token);
+      setPendingPurchases(data);
+      toast.success("Accès refusé avec succès !");
+    } catch (error) {
+      console.error("Reject access error:", error.response?.data || error.message);
+      toast.error("Error rejecting access: " + (error.response?.data?.message || error.message));
+    }
     setShowRejectConfirm(null);
   };
 
@@ -278,6 +286,7 @@ const PackManagement = () => {
                     placeholder="Free Collections"
                     value={formData.collecteNumber}
                     onChange={(e) => setFormData({ ...formData, collecteNumber: Number(e.target.value) })}
+                    百
                     required
                     min="0"
                   />
