@@ -39,7 +39,7 @@
   box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.464);
 }
 
-/* Right section with price, quantity, description, points and button */
+/* Right section with price, quantity, description, points, category, and button */
 .pd-right-section {
   margin-top: 50px;
   display: flex;
@@ -114,11 +114,17 @@
   color: #555;
 }
 
-/* Points section */
+/* Points, CO2, and Category section */
 .pd-points-section {
   font-size: 16px;
   font-weight: 500;
   color: #39a848;
+}
+
+.pd-points,
+.pd-co2,
+.pd-category {
+  margin: 5px 0;
 }
 
 .pd-cart-section {

@@ -61,7 +61,8 @@ const RefillProductDetails = () => {
         const data = await response.json();
         setArticle({
           ...data,
-          CO2_refill: data.CO2_refill || 0, // Default to 0 if undefined
+          CO2_refill: data.CO2_refill || 0,
+          category: data.category?.name || "Liquides", // Extract category name
         });
       } catch (error) {
         console.error("Erreur lors du chargement de l'article:", error);
@@ -96,7 +97,7 @@ const RefillProductDetails = () => {
     try {
       const multiplier = getPriceMultiplier(volume);
       const adjustedPrice = article.prix * multiplier;
-      const adjustedCO2 = (article.CO2_refill || 0) * multiplier; // Adjust CO2_refill by volume
+      const adjustedCO2 = (article.CO2_refill || 0) * multiplier;
       const response = await fetch(`${BACKEND_URL}/refill-cart/add`, {
         method: "POST",
         headers: {
@@ -108,7 +109,7 @@ const RefillProductDetails = () => {
           quantity,
           volume,
           price: adjustedPrice,
-          CO2_refill: adjustedCO2, // Include CO2_refill in cart payload
+          CO2_refill: adjustedCO2,
         }),
       });
 
@@ -139,6 +140,7 @@ const RefillProductDetails = () => {
       <div className="pd-content">
         <div className="pd-left-section">
           <h1 className="pd-product-title">{article.nom}</h1>
+          <p className="pd-category">Catégorie: {article.category}</p>
           <div className="pd-image-container">
             <img
               src={

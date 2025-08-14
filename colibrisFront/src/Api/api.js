@@ -210,6 +210,7 @@ export const removeFromRefillCart = async (articleId, token) => {
     throw error;
   }
 };*/
+const BACKEND_URL = "http://localhost:5001";
 export const getArticles = async () => {
   try {
     const response = await fetch("http://localhost:5001/articles/", {
@@ -323,24 +324,24 @@ export const getRefillArticles = async () => {
 
 export const createRefillArticle = async (formData, token) => {
   try {
-    const response = await fetch("http://localhost:5001/refill-articles", {
+    const response = await fetch(`${BACKEND_URL}/refill-articles`, {
       method: "POST",
-      body: formData,
       headers: {
+        // Remove Content-Type header to let browser set it automatically with boundary
         Authorization: `Bearer ${token}`,
       },
+      body: formData, // FormData will be sent as multipart/form-data
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Create refill article error response:", errorData);
-      throw new Error(errorData.message || "Failed to create refill article");
+      const error = await response.json();
+      throw new Error(error.message || "Failed to create refill article");
     }
 
     const data = await response.json();
     return data.article;
   } catch (error) {
-    console.error("Error creating refill article:", error);
+    console.error("Create refill article error:", error);
     throw error;
   }
 };
@@ -372,27 +373,24 @@ export const deleteRefillArticle = async (id, token) => {
 
 export const updateRefillArticle = async (id, formData, token) => {
   try {
-    const response = await fetch(
-      `http://localhost:5001/refill-articles/${id}`,
-      {
-        method: "PATCH",
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    const response = await fetch(`${BACKEND_URL}/refill-articles/${id}`, {
+      method: "PATCH",
+      headers: {
+        // Remove Content-Type header to let browser set it automatically with boundary
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData, // FormData will be sent as multipart/form-data
+    });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Update refill article error response:", errorData);
-      throw new Error(errorData.message || "Failed to update refill article");
+      const error = await response.json();
+      throw new Error(error.message || "Failed to update refill article");
     }
 
     const data = await response.json();
     return data.article;
   } catch (error) {
-    console.error("Error updating refill article:", error);
+    console.error("Update refill article error:", error);
     throw error;
   }
 };

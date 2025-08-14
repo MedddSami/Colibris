@@ -19,6 +19,7 @@ const session = require("express-session");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const createAdmin = require("./createAdmin");
+const categoryRoutes = require("./routes/categoryRoutes");
 require("./cron/sendReminderEmails");
 const contactRoutes = require("./routes/contactRoutes");
 const fs = require("fs");
@@ -77,7 +78,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/uploads/refill", express.static("uploads/refill"));
 app.use("/uploads/packs", express.static("uploads/packs"));
 app.use("/metrics", metricsRoutes);
-
+app.use("/api/categories", categoryRoutes);
 createAdmin();
 adminController.initializeChiffres();
 const PORT = process.env.PORT || 5001;

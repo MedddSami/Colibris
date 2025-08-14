@@ -16,6 +16,7 @@ const Card = ({
   stock,
   isRefill = false,
   onAddToCart,
+  category,
 }) => {
   const [volume, setVolume] = useState("1L");
 
@@ -109,11 +110,10 @@ const Card = ({
 
       const data = await response.json();
       console.log(`Item added to ${isRefill ? "refill " : ""}cart:`, data);
-      // Toast removed to avoid duplication; handled in Shop.js
-      return data; // Return data for potential use in Shop.js
+      return data;
     } catch (error) {
       console.error(`Error adding to ${isRefill ? "refill " : ""}cart:`, error);
-      throw error; // Re-throw to be caught in Shop.js
+      throw error;
     }
   };
 
@@ -131,6 +131,16 @@ const Card = ({
         style={{ textDecoration: "none", color: "inherit" }}
         className="image-container"
       >
+        {category && category !== "undefined" && (
+          <span
+            className="category-badge"
+            style={{
+              backgroundColor: isRefill ? "#4488c7" : "#39a848",
+            }}
+          >
+            {category}
+          </span>
+        )}
         <img src={image} className="image-card" alt={name} />
       </Link>
       <h2 style={{ marginBottom: "0.7rem" }} className="name">

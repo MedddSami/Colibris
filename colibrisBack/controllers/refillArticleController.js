@@ -1,11 +1,12 @@
 const RefillArticle = require("../models/RefillArticle.js");
+const Category = require("../models/Category.js");
 const multer = require("multer");
 const path = require("path");
 
 // Configure multer for file storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/refill/");
+    cb(null, "Uploads/refill/");
   },
   filename: (req, file, cb) => {
     cb(null, Date.now() + path.extname(file.originalname));
@@ -20,13 +21,14 @@ exports.createRefillArticle = async (req, res) => {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
 
-    const { nom, description, stock, prix, points } = req.body;
-    const photo = req.file ? `/uploads/refill/${req.file.filename}` : null;
+    const { nom, description, stock, prix, points, category, CO2_refill } =
+      req.body;
+    const photo = req.file ? `/Uploads/refill/${req.file.filename}` : null;
 
-    if (!nom || !prix || !points || !stock) {
-      return res
-        .status(400)
-        .json({ message: "Name, price, points, and stock are required." });
+    // Validate category exists (same as articleController)
+    const categoryExists = await Category.findById(category);
+    if (!categoryExists) {
+      return res.status(400).json({ message: "Invalid category ID" });
     }
 
     const article = new RefillArticle({
@@ -35,17 +37,29 @@ exports.createRefillArticle = async (req, res) => {
       stock: Number(stock) || 0,
       prix: Number(prix),
       points: Number(points),
+      CO2_refill: Number(CO2_refill) || 0,
+      category: categoryExists._id, // Use the validated category ID
       ...(photo && { photo }),
     });
 
     await article.save();
-    res
-      .status(201)
-      .json({ message: "Refill article created successfully", article });
+
+    // Populate the category before sending response
+    const populatedArticle = await RefillArticle.findById(article._id).populate(
+      "category",
+      "name"
+    );
+
+    res.status(201).json({
+      message: "Refill article created successfully",
+      article: populatedArticle,
+    });
   } catch (error) {
-    res
-      .status(400)
-      .json({ message: "Error creating refill article", error: error.message });
+    console.error("Create refill article error:", error);
+    res.status(400).json({
+      message: "Error creating refill article",
+      error: error.message,
+    });
   }
 };
 
@@ -72,7 +86,7 @@ exports.deleteRefillArticleById = async (req, res) => {
 
 exports.readAllRefillArticles = async (req, res) => {
   try {
-    const articles = await RefillArticle.find();
+    const articles = await RefillArticle.find().populate("category", "name");
     res.status(200).json(articles);
   } catch (error) {
     res.status(500).json({
@@ -84,25 +98,30 @@ exports.readAllRefillArticles = async (req, res) => {
 
 exports.updateRefillArticleById = async (req, res) => {
   try {
-    const role = req.user?.role;
-    if (role !== "admin") {
+    if (req.user?.role !== "admin") {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
-    const { nom, description, stock, prix, points } = req.body;
+
+    const { nom, description, stock, prix, points, category, CO2_refill } =
+      req.body;
     const photo = req.file ? `/Uploads/refill/${req.file.filename}` : undefined;
 
-    if (!nom || !prix || !points || stock === undefined) {
-      return res
-        .status(400)
-        .json({ message: "Name, price, points, and stock are required." });
+    // Validate category exists if provided (same as articleController)
+    if (category) {
+      const categoryExists = await Category.findById(category);
+      if (!categoryExists) {
+        return res.status(400).json({ message: "Invalid category ID" });
+      }
     }
 
     const updateData = {
-      nom,
-      description: description || "",
-      stock: Number(stock) || 0,
-      prix: Number(prix),
-      points: Number(points),
+      ...(nom && { nom }),
+      ...(description && { description }),
+      ...(stock !== undefined && { stock: Number(stock) }),
+      ...(prix && { prix: Number(prix) }),
+      ...(points && { points: Number(points) }),
+      ...(CO2_refill && { CO2_refill: Number(CO2_refill) }),
+      ...(category && { category }), // Only include if provided
       ...(photo && { photo }),
     };
 
@@ -113,14 +132,18 @@ exports.updateRefillArticleById = async (req, res) => {
         new: true,
         runValidators: true,
       }
-    );
+    ).populate("category", "name");
+
     if (!article) {
       return res.status(404).json({ message: "Refill article not found" });
     }
-    res
-      .status(200)
-      .json({ message: "Refill article updated successfully", article });
+
+    res.status(200).json({
+      message: "Refill article updated successfully",
+      article,
+    });
   } catch (error) {
+    console.error("Update refill article error:", error);
     res.status(400).json({
       message: "Error updating refill article",
       error: error.message,
@@ -130,7 +153,10 @@ exports.updateRefillArticleById = async (req, res) => {
 
 exports.getRefillArticleById = async (req, res) => {
   try {
-    const article = await RefillArticle.findById(req.params.id);
+    const article = await RefillArticle.findById(req.params.id).populate(
+      "category",
+      "name"
+    );
     if (!article) {
       return res.status(404).json({ message: "Refill article not found" });
     }

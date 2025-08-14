@@ -1,4 +1,5 @@
 const Article = require("../models/Article.js");
+const Category = require("../models/Category.js");
 const multer = require("multer");
 const path = require("path");
 const Cart = require("../models/Cart.js");
@@ -32,8 +33,15 @@ exports.createArticle = async (req, res) => {
       code,
       stock,
       CO2,
+      category,
     } = req.body;
     const photo = req.file ? `/uploads/${req.file.filename}` : null;
+
+    // Validate category exists
+    const categoryExists = await Category.findById(category);
+    if (!categoryExists) {
+      return res.status(400).json({ message: "Invalid category ID" });
+    }
 
     const article = new Article({
       nom,
@@ -46,6 +54,7 @@ exports.createArticle = async (req, res) => {
       code,
       stock: stock ? Number(stock) : 0,
       CO2: CO2 ? Number(CO2) : 0,
+      category,
       ...(photo && { photo }),
     });
 
@@ -87,7 +96,7 @@ exports.deleteArticleById = async (req, res) => {
 // Function to read all articles
 exports.readAllArticles = async (req, res) => {
   try {
-    const articles = await Article.find();
+    const articles = await Article.find().populate("category", "name");
     res.status(200).json(articles);
   } catch (error) {
     res.status(500).json({
@@ -106,15 +115,25 @@ exports.updateArticleById = async (req, res) => {
     if (role !== "admin") {
       return res.status(403).json({ message: "Access denied. Admins only." });
     }
-    const { CO2, ...otherFields } = req.body;
+    const { CO2, category, ...otherFields } = req.body;
+
+    // Validate category exists if provided
+    if (category) {
+      const categoryExists = await Category.findById(category);
+      if (!categoryExists) {
+        return res.status(400).json({ message: "Invalid category ID" });
+      }
+    }
+
     const updateData = {
       ...otherFields,
       CO2: CO2 ? Number(CO2) : 0,
+      ...(category && { category }),
     };
     const article = await Article.findByIdAndUpdate(req.params.id, updateData, {
       new: true,
       runValidators: true,
-    });
+    }).populate("category", "name");
     if (!article) {
       return res.status(404).json({ message: "Article not found" });
     }
@@ -130,7 +149,10 @@ exports.updateArticleById = async (req, res) => {
 // Function to get an article by ID
 exports.getArticleById = async (req, res) => {
   try {
-    const article = await Article.findById(req.params.id);
+    const article = await Article.findById(req.params.id).populate(
+      "category",
+      "name"
+    );
     if (!article) {
       return res.status(404).json({ message: "Article not found" });
     }

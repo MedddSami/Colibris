@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Card from "../Components/Card/Card";
 import Filter from "../Components/Filter/Filter";
 import { getArticles, checkShopAccess } from "../Api/api1";
+import { getCategories } from "../Api/categories"; // New API call
 import { toast } from "react-toastify";
 import AccessDenied from "../Components/AccessDenied/AccessDenied";
 import "./Shop.css";
@@ -37,7 +38,9 @@ const Shop = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilters, setActiveFilters] = useState({
     category: [],
+    points: [],
     price: [],
+    name: "",
   });
   const [hasAccess, setHasAccess] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -147,6 +150,23 @@ const Shop = () => {
       );
     }
 
+    if (activeFilters.category.length > 0) {
+      filtered = filtered.filter((product) =>
+        activeFilters.category.includes(product.categoryId)
+      );
+    }
+
+    if (activeFilters.points.length > 0) {
+      filtered = filtered.filter((product) =>
+        activeFilters.points.some((point) => {
+          if (point === "30+") {
+            return product.points >= 30;
+          }
+          return product.points === parseInt(point);
+        })
+      );
+    }
+
     if (activeFilters.price.length > 0) {
       filtered = filtered.filter((product) => {
         return activeFilters.price.some((range) => {
@@ -158,6 +178,15 @@ const Shop = () => {
           }
         });
       });
+    }
+
+    if (activeFilters.name) {
+      const search = activeFilters.name.toLowerCase();
+      filtered = filtered.filter(
+        (product) =>
+          product.name.toLowerCase().includes(search) ||
+          product.description.toLowerCase().includes(search)
+      );
     }
 
     setFilteredProducts(filtered);
@@ -183,7 +212,8 @@ const Shop = () => {
             image: item.photo
               ? `${BACKEND_URL}${item.photo}`
               : "/default-image.jpg",
-            category: item.categorie || "Autres",
+            category: item.category?.name || "Autres",
+            categoryId: item.category?._id || null,
             stock: item.quantite || 0,
           }));
           setProducts(mappedProducts);
@@ -205,7 +235,7 @@ const Shop = () => {
         sorted.sort((a, b) => a.price - b.price);
         break;
       case "price-desc":
-        sorted.sort((a, b) => b.price - b.price);
+        sorted.sort((a, b) => b.price - a.price);
         break;
       case "points-desc":
         sorted.sort((a, b) => b.points - a.points);
@@ -223,17 +253,8 @@ const Shop = () => {
       message: "Are you sure you want to reset your search and filters?",
       onConfirm: () => {
         setSearchTerm("");
-        setActiveFilters({ category: [], price: [] });
+        setActiveFilters({ category: [], points: [], price: [], name: "" });
         setShowConfirm(false);
-        toast.success("Search and filters reset successfully!", {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          toastId: "reset-search-success",
-        });
       },
     });
     setShowConfirm(true);
@@ -244,15 +265,15 @@ const Shop = () => {
   }
 
   if (!hasAccess) {
-    return <AccessDenied shopType="shop" />;
+    return <AccessDenied />;
   }
 
   return (
     <div className="shop-container">
       <div className="shop-hero">
-        <h1 className="shop-title">Nos Produits</h1>
+        <h1 className="shop-title">Boutique</h1>
         <p className="shop-subtitle">
-          Découvrez notre sélection de produits de qualité
+          Découvrez notre sélection de produits et codes de réduction exclusifs.
         </p>
       </div>
 
@@ -261,21 +282,11 @@ const Shop = () => {
           <input
             type="text"
             placeholder="Rechercher un produit..."
-            className="search-input"
             value={searchTerm}
             onChange={handleSearchChange}
+            className="search-input"
           />
-          {searchTerm && (
-            <button
-              className="search-clear-btn"
-              onClick={() => setSearchTerm("")}
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
         </div>
-
         <div className="shop-sort">
           <select
             value={sortOption}
@@ -283,12 +294,11 @@ const Shop = () => {
             className="sort-select"
           >
             <option value="default">Trier par</option>
-            <option value="price-asc">Prix: croissant</option>
-            <option value="price-desc">Prix: décroissant</option>
-            <option value="points-desc">Points: décroissant</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="points-desc">Points décroissants</option>
           </select>
         </div>
-
         <button className="filter-toggle-btn" onClick={toggleFilter}>
           {isFilterVisible ? "Masquer les filtres" : "Afficher les filtres"}
         </button>
@@ -300,24 +310,22 @@ const Shop = () => {
             isFilterVisible ? "filter-visible" : "filter-hidden"
           }`}
         >
-          <Filter onFilterChange={handleFilterChange} />
+          <Filter onFilterChange={handleFilterChange} products={products} />
         </div>
 
         <div className="shop-content">
           <div className="shop-products">
             {isLoading ? (
-              Array(6)
-                .fill()
-                .map((_, index) => (
-                  <div key={`skeleton-${index}`} className="shop-card skeleton">
-                    <div className="skeleton-image"></div>
-                    <div className="skeleton-content">
-                      <div className="skeleton-title"></div>
-                      <div className="skeleton-text"></div>
-                      <div className="skeleton-price"></div>
-                    </div>
+              Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="shop-card skeleton">
+                  <div className="skeleton-image"></div>
+                  <div className="skeleton-content">
+                    <div className="skeleton-title"></div>
+                    <div className="skeleton-text"></div>
+                    <div className="skeleton-price"></div>
                   </div>
-                ))
+                </div>
+              ))
             ) : currentProducts.length > 0 ? (
               currentProducts.map((product) => (
                 <div key={product.id} className="shop-card">
@@ -375,12 +383,6 @@ const Shop = () => {
                             await addToCartCallback();
                             console.log(
                               "addToCartCallback completed successfully"
-                            );
-                            console.log(
-                              "Attempting to show success toast for:",
-                              name,
-                              isRefill,
-                              volume
                             );
                             toast.success(
                               `${name} (${

@@ -50,7 +50,17 @@
 .clear-filters-btn:hover {
   color: var(--primary-color);
 }
-
+.filter-section-content {
+  padding: 10px 0;
+}
+.filter-item {
+  margin-bottom: 8px;
+}
+.filter-error-message {
+  color: red;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
 /* Filter Sections */
 .filter-section {
   margin-bottom: 1.5rem;

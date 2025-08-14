@@ -2,11 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Tag, X, Upload } from "lucide-react";
 import "./stockManagement.css";
 import { getArticles, createArticle, deleteArticle, updateArticle } from "../../../Api/articles";
+import { getCategories } from "../../../Api/categories"; // New API call
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const StockManagement = () => {
   const [articles, setArticles] = useState([]);
+  const [categories, setCategories] = useState([]); // State for categories
   const [error, setError] = useState(null);
   const token = localStorage.getItem("authToken");
   const BACKEND_URL = "http://localhost:5001";
@@ -21,7 +23,17 @@ const StockManagement = () => {
         setError("Failed to load articles.");
       }
     };
+    const fetchCategories = async () => {
+      try {
+        const data = await getCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        setError("Failed to load categories.");
+      }
+    };
     fetchArticles();
+    fetchCategories();
   }, []);
 
   const [editingArticle, setEditingArticle] = useState(null);
@@ -29,8 +41,8 @@ const StockManagement = () => {
 
   const ajouterArticle = async (article) => {
     try {
-      if (!article.nom || !article.quantite || !article.prix || (!article.photo && !editingArticle)) {
-        setError("Name, quantity, price, and photo are required.");
+      if (!article.nom || !article.quantite || !article.prix || (!article.photo && !editingArticle) || !article.category) {
+        setError("Name, quantity, price, photo, and category are required.");
         return;
       }
       if (article.type === "code" && (!article.plateforme || !article.code)) {
@@ -43,6 +55,10 @@ const StockManagement = () => {
         if (key !== "preview" && article[key] !== null && article[key] !== undefined) {
           formData.append(key, article[key]);
         }
+      }
+      console.log("Sending Updated Article Data:");
+      for (let pair of formData.entries()) {
+        console.log(pair[0] + ': ' + pair[1]);
       }
 
       const newArticle = await createArticle(formData, token);
@@ -62,8 +78,8 @@ const StockManagement = () => {
 
   const modifierArticle = async (article) => {
     try {
-      if (!article.nom || !article.quantite || !article.prix) {
-        setError("Name, quantity, and price are required.");
+      if (!article.nom || !article.quantite || !article.prix || !article.category) {
+        setError("Name, quantity, price, and category are required.");
         return;
       }
       if (article.type === "code" && (!article.plateforme || !article.code)) {
@@ -113,6 +129,7 @@ const StockManagement = () => {
         preview: null,
         plateforme: "",
         code: "",
+        category: "",
       }
     );
 
@@ -121,6 +138,7 @@ const StockManagement = () => {
         setFormData({
           ...article,
           preview: article.photo ? `${BACKEND_URL}${article.photo}` : null,
+          category: article.category?._id || "",
         });
       }
     }, [article]);
@@ -177,6 +195,24 @@ const StockManagement = () => {
 
               <div className="sm-form-group">
                 <label>
+                  Catégorie <span className="sm-required">*</span>
+                </label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  required
+                >
+                  <option value="">Sélectionner une catégorie</option>
+                  {categories.map((category) => (
+                    <option key={category._id} value={category._id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm-form-group">
+                <label>
                   Photo {!editingArticle && <span className="sm-required">*</span>}
                 </label>
                 <div className="sm-image-upload-container">
@@ -190,49 +226,45 @@ const StockManagement = () => {
                     />
                     <div className="sm-image-upload-content">
                       {formData.preview ? (
-                        <img src={formData.preview} alt="Preview" className="sm-preview-image" />
+                        <>
+                          <img
+                            src={formData.preview}
+                            alt="Preview"
+                            className="sm-preview-image"
+                          />
+                          <button
+                            type="button"
+                            className="sm-remove-image-btn"
+                            onClick={() =>
+                              setFormData({ ...formData, photo: null, preview: null })
+                            }
+                          >
+                            <X size={14} />
+                          </button>
+                        </>
                       ) : (
                         <div className="sm-upload-placeholder">
                           <Upload size={24} />
-                          <span>Cliquez pour télécharger</span>
+                          <span>Upload an image</span>
                         </div>
                       )}
                     </div>
                   </label>
-                  {formData.preview && (
-                    <button
-                      type="button"
-                      className="sm-remove-image-btn"
-                      onClick={() => setFormData({ ...formData, photo: null, preview: null })}
-                    >
-                      <X size={14} />
-                    </button>
-                  )}
                 </div>
               </div>
 
-              <div className="sm-form-group">
-                <label>
-                  Nom <span className="sm-required">*</span>
-                </label>
-                <input
-                  placeholder="Nom"
-                  value={formData.nom}
-                  onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="sm-form-group">
-                <label>Description</label>
-                <input
-                  placeholder="Description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                />
-              </div>
-
               <div className="sm-form-row">
+                <div className="sm-form-group">
+                  <label>
+                    Nom <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    placeholder="Nom de l'article"
+                    value={formData.nom}
+                    onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                    required
+                  />
+                </div>
                 <div className="sm-form-group">
                   <label>
                     Quantité <span className="sm-required">*</span>
@@ -241,49 +273,67 @@ const StockManagement = () => {
                     type="number"
                     placeholder="Quantité"
                     value={formData.quantite}
-                    onChange={(e) => setFormData({ ...formData, quantite: Number(e.target.value) })}
-                    required
+                    onChange={(e) =>
+                      setFormData({ ...formData, quantite: Number(e.target.value) })
+                    }
                     min="0"
-                  />
-                </div>
-                <div className="sm-form-group">
-                  <label>
-                    Prix (TND) <span className="sm-required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    placeholder="Prix (TND)"
-                    value={formData.prix}
-                    onChange={(e) => setFormData({ ...formData, prix: Number(e.target.value) })}
                     required
-                    min="0"
-                    step="0.01"
                   />
                 </div>
               </div>
 
               <div className="sm-form-row">
                 <div className="sm-form-group">
+                  <label>
+                    Prix <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Prix (TND)"
+                    value={formData.prix}
+                    onChange={(e) =>
+                      setFormData({ ...formData, prix: Number(e.target.value) })
+                    }
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <div className="sm-form-group">
                   <label>Points</label>
                   <input
                     type="number"
                     placeholder="Points"
                     value={formData.points}
-                    onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, points: Number(e.target.value) })
+                    }
                     min="0"
                   />
                 </div>
-                <div className="sm-form-group">
-                  <label>CO2 (kg)</label>
-                  <input
-                    type="number"
-                    placeholder="CO2 (kg)"
-                    value={formData.CO2}
-                    onChange={(e) => setFormData({ ...formData, CO2: Number(e.target.value) })}
-                    min="0"
-                    step="0.01"
-                  />
-                </div>
+              </div>
+
+              <div className="sm-form-group">
+                <label>Description</label>
+                <input
+                  placeholder="Description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="sm-form-group">
+                <label>CO2 (kg)</label>
+                <input
+                  type="number"
+                  placeholder="CO2 (kg)"
+                  value={formData.CO2}
+                  onChange={(e) => setFormData({ ...formData, CO2: Number(e.target.value) })}
+                  min="0"
+                  step="0.01"
+                />
               </div>
 
               {formData.type === "code" && (
@@ -361,6 +411,163 @@ const StockManagement = () => {
     }
   };
 
+  // Category Management
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
+
+  const ajouterCategory = async (category) => {
+    try {
+      if (!category.name) {
+        setError("Category name is required.");
+        return;
+      }
+      const response = await fetch(`${BACKEND_URL}/api/categories`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(category),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error creating category.');
+      }
+      const newCategory = await response.json();
+      setCategories([...categories, newCategory.category]);
+      setShowCategoryForm(false);
+      setError(null);
+      toast.success("Catégorie ajoutée avec succès !");
+    } catch (error) {
+      console.error("Error creating category:", error);
+      setError(error.message || "Error creating category.");
+      toast.error(error.message || "Erreur lors de l'ajout de la catégorie.");
+    }
+  };
+
+  const modifierCategory = async (category) => {
+    try {
+      if (!category.name) {
+        setError("Category name is required.");
+        return;
+      }
+      const response = await fetch(`${BACKEND_URL}/api/categories/${category._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(category),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error updating category.');
+      }
+      const updatedCategory = await response.json();
+      setCategories(categories.map((c) => (c._id === category._id ? updatedCategory.category : c)));
+      setEditingCategory(null);
+      setShowCategoryForm(false);
+      setError(null);
+      toast.success("Catégorie modifiée avec succès !");
+    } catch (error) {
+      console.error("Failed to update category:", error);
+      setError(error.message || "Error updating category.");
+      toast.error(error.message || "Erreur lors de la modification de la catégorie.");
+    }
+  };
+
+  const supprimerCategory = async (id) => {
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/categories/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error deleting category.');
+      }
+      setCategories(categories.filter((c) => c._id !== id));
+      setError(null);
+      toast.success("Catégorie supprimée avec succès !");
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      setError(error.message || "Error deleting category.");
+      toast.error(error.message || "Erreur lors de la suppression de la catégorie.");
+    }
+  };
+
+  const CategoryForm = ({ category, onSubmit }) => {
+    const [formData, setFormData] = useState(
+      category || {
+        name: "",
+        description: "",
+      }
+    );
+
+    const handleCancel = () => {
+      setShowCategoryForm(false);
+      setEditingCategory(null);
+      setError(null);
+    };
+
+    return (
+      <div className="sm-modal">
+        <div className="sm-modal-content">
+          <div className="sm-modal-header">
+            <h3>{category ? "Modifier la catégorie" : "Ajouter une catégorie"}</h3>
+            <button className="sm-close-btn" onClick={handleCancel}>
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="sm-modal-body">
+            {error && <p className="sm-error-message">{error}</p>}
+
+            <form
+              className="sm-article-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                onSubmit(formData);
+              }}
+            >
+              <div className="sm-form-group">
+                <label>
+                  Nom <span className="sm-required">*</span>
+                </label>
+                <input
+                  placeholder="Nom de la catégorie"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="sm-form-group">
+                <label>Description</label>
+                <input
+                  placeholder="Description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                />
+              </div>
+
+              <div className="sm-action-buttons">
+                <button type="submit" className="sm-submit-btn">
+                  {category ? "Modifier" : "Ajouter"}
+                </button>
+                <button type="button" className="sm-cancel-btn" onClick={handleCancel}>
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="sm-container">
       <div className="sm-header">
@@ -379,7 +586,7 @@ const StockManagement = () => {
         </button>
       </div>
 
-      {error && !showForm && <p className="sm-error-message">{error}</p>}
+      {error && !showForm && !showCategoryForm && <p className="sm-error-message">{error}</p>}
 
       {showForm && <ArticleForm article={editingArticle} onSubmit={editingArticle ? modifierArticle : ajouterArticle} />}
 
@@ -388,6 +595,7 @@ const StockManagement = () => {
           <tr>
             <th>Type</th>
             <th>Nom</th>
+            <th>Catégorie</th>
             <th>Description</th>
             <th>Quantité</th>
             <th>Prix</th>
@@ -404,6 +612,7 @@ const StockManagement = () => {
             <tr key={article._id}>
               <td>{article.type === "code" ? <Tag className="sm-icon-code" /> : <Package className="sm-icon-product" />}</td>
               <td>{article.nom}</td>
+              <td>{article.category?.name || "N/A"}</td>
               <td>{article.description}</td>
               <td>{article.quantite}</td>
               <td>{article.prix.toFixed(2)} TND</td>
@@ -433,6 +642,76 @@ const StockManagement = () => {
                         message: "Voulez-vous vraiment supprimer cet article ?",
                         onConfirm: () => {
                           supprimerArticle(article._id);
+                          setShowConfirm(false);
+                        },
+                      });
+                      setShowConfirm(true);
+                    }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="sm-header" style={{ marginTop: "2rem" }}>
+        <h2>
+          <Tag className="sm-header-icon" /> Gestion des Catégories
+        </h2>
+        <button
+          className="sm-add-btn"
+          onClick={() => {
+            setShowCategoryForm(true);
+            setEditingCategory(null);
+            setError(null);
+          }}
+        >
+          <Plus size={18} /> Ajouter une catégorie
+        </button>
+      </div>
+
+      {showCategoryForm && (
+        <CategoryForm
+          category={editingCategory}
+          onSubmit={editingCategory ? modifierCategory : ajouterCategory}
+        />
+      )}
+
+      <table className="sm-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map((category) => (
+            <tr key={category._id}>
+              <td>{category.name}</td>
+              <td>{category.description || "-"}</td>
+              <td>
+                <div className="sm-action-buttons">
+                  <button
+                    className="sm-edit-btn"
+                    onClick={() => {
+                      setEditingCategory(category);
+                      setShowCategoryForm(true);
+                      setError(null);
+                    }}
+                  >
+                    <Edit size={18} />
+                  </button>
+                  <button
+                    className="sm-delete-btn"
+                    onClick={() => {
+                      setConfirmConfig({
+                        message: "Voulez-vous vraiment supprimer cette catégorie ?",
+                        onConfirm: () => {
+                          supprimerCategory(category._id);
                           setShowConfirm(false);
                         },
                       });

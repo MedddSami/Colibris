@@ -104,7 +104,7 @@ const ProductDetails = () => {
 
       const data = await response.json();
       console.log("Item added to cart:", data);
-      toast.success("article ajouté au panier avec succès !");
+      toast.success("Article ajouté au panier avec succès !");
       setError(null);
     } catch (error) {
       console.error("Error adding to cart:", error);
@@ -144,7 +144,10 @@ const ProductDetails = () => {
               Points: {(article.points || 0) * quantity}
             </p>
             <p className="pd-co2">
-              CO2 Saved: {(article.CO2 || 0) * quantity} kg
+              CO2 économisé: {(article.CO2 || 0) * quantity} kg
+            </p>
+            <p className="pd-category">
+              Catégorie: {article.category?.name || "Autres"}
             </p>
           </div>
 

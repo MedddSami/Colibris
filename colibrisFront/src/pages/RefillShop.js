@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Card from "../Components/Card/Card";
 import Filter from "../Components/Filter-refill/Filter";
 import { getRefillArticles, checkShopAccess } from "../Api/api1";
+import { getCategories } from "../Api/categories";
 import { toast } from "react-toastify";
 import AccessDenied from "../Components/AccessDenied/AccessDenied";
 import "./RefillShop.css";
@@ -31,6 +32,7 @@ const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
 const RefillShop = () => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [sortOption, setSortOption] = useState("default");
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -101,6 +103,69 @@ const RefillShop = () => {
     verifyAccess();
   }, [token]);
 
+  useEffect(() => {
+    if (hasAccess) {
+      const fetchCategories = async () => {
+        try {
+          const categoryData = await getCategories();
+          setCategories(categoryData);
+        } catch (error) {
+          console.error("Error fetching categories:", error);
+          toast.error("Erreur lors du chargement des catégories.", {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            toastId: "categories-fetch-error",
+          });
+        }
+      };
+      fetchCategories();
+    }
+  }, [hasAccess]);
+
+  useEffect(() => {
+    if (hasAccess) {
+      const fetchArticles = async () => {
+        try {
+          const data = await getRefillArticles();
+          console.log("Fetched refill articles:", data);
+          const mappedProducts = data.map((item) => ({
+            id: item._id,
+            name: item.nom,
+            description: item.description,
+            price: item.prix || 0,
+            points: item.points || 0,
+            CO2: item.CO2_refill || 0,
+            image: item.photo
+              ? `${BACKEND_URL}${item.photo}`
+              : "/default-image.jpg",
+            category: item.category?.name || "Liquides",
+            stock: item.stock || 0,
+          }));
+          setProducts(mappedProducts);
+          setFilteredProducts(mappedProducts);
+          setIsLoading(false);
+        } catch (error) {
+          console.error("Error fetching refill products:", error);
+          setIsLoading(false);
+          toast.error("Erreur lors du chargement des produits.", {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            toastId: "products-fetch-error",
+          });
+        }
+      };
+      fetchArticles();
+    }
+  }, [hasAccess]);
+
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   const nextPage = () => {
@@ -149,6 +214,12 @@ const RefillShop = () => {
       );
     }
 
+    if (activeFilters.category.length > 0) {
+      filtered = filtered.filter((product) =>
+        activeFilters.category.includes(product.category)
+      );
+    }
+
     if (activeFilters.price.length > 0) {
       filtered = filtered.filter((product) => {
         return activeFilters.price.some((range) => {
@@ -168,37 +239,6 @@ const RefillShop = () => {
   useEffect(() => {
     applyFiltersAndSearch();
   }, [searchTerm, activeFilters, products]);
-
-  useEffect(() => {
-    if (hasAccess) {
-      const fetchArticles = async () => {
-        try {
-          const data = await getRefillArticles();
-          console.log("Fetched refill articles:", data);
-          const mappedProducts = data.map((item) => ({
-            id: item._id,
-            name: item.nom,
-            description: item.description,
-            price: item.prix || 0,
-            points: item.points || 0,
-            CO2: item.CO2_refill || 0, // Changed to match Card.js prop
-            image: item.photo
-              ? `${BACKEND_URL}${item.photo}`
-              : "/default-image.jpg",
-            category: item.categorie || "Liquides",
-            stock: item.stock || 0,
-          }));
-          setProducts(mappedProducts);
-          setFilteredProducts(mappedProducts);
-          setIsLoading(false);
-        } catch (error) {
-          console.error("Error fetching refill products:", error);
-          setIsLoading(false);
-        }
-      };
-      fetchArticles();
-    }
-  }, [hasAccess]);
 
   useEffect(() => {
     let sorted = [...filteredProducts];
@@ -302,7 +342,7 @@ const RefillShop = () => {
             isFilterVisible ? "filter-visible" : "filter-hidden"
           }`}
         >
-          <Filter onFilterChange={handleFilterChange} />
+          <Filter onFilterChange={handleFilterChange} categories={categories} />
         </div>
 
         <div className="shop-content">
@@ -376,12 +416,6 @@ const RefillShop = () => {
                             await addToCartCallback();
                             console.log(
                               "addToCartCallback completed successfully"
-                            );
-                            console.log(
-                              "Attempting to show success toast for:",
-                              name,
-                              isRefill,
-                              volume
                             );
                             toast.success(
                               `${name} (${volume}) ajouté au refill panier !`,

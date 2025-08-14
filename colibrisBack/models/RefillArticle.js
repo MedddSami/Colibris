@@ -12,6 +12,11 @@ const refillArticleSchema = new mongoose.Schema({
   photo: { type: String, required: false },
   stock: { type: Number, required: false, default: 0 },
   CO2_refill: { type: Number, required: true },
+  category: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Category",
+    required: [true, "Category is required"],
+  },
 });
 
 const RefillArticle = mongoose.model("RefillArticle", refillArticleSchema);
