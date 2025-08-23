@@ -10,7 +10,6 @@
 
 .particulier-reservations-container {
   width: 30%;
-  background-color: #f8f9fa;
   padding-bottom: 20px;
 }
 
@@ -379,7 +378,9 @@
 
 .fc-daygrid-day.fc-day-past {
   background-color: #f9f9f9;
-  cursor: not-allowed;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  opacity: 0.8;
 }
 
 .fc-daygrid-day.fc-day-past:hover {
@@ -388,8 +389,18 @@
 
 .fc-daygrid-day.particulier-full {
   background-color: #ffe7e7 !important;
-  cursor: not-allowed;
-  pointer-events: none;
+  cursor: not-allowed !important;
+  opacity: 0.8;
+  pointer-events: none !important;
+}
+
+/* Add these new styles to enhance the visual feedback */
+.fc-daygrid-day.particulier-full:hover {
+  background-color: #ffe7e7 !important;
+}
+
+.fc-daygrid-day.particulier-full .fc-daygrid-day-number {
+  color: #999;
 }
 
 .fc-event {

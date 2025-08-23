@@ -65,7 +65,9 @@
 .sm-edit-btn,
 .sm-delete-btn,
 .sm-submit-btn,
-.sm-cancel-btn {
+.sm-cancel-btn,
+.sm-pagination-btn,
+.sm-location-btn {
   padding: 8px 16px;
   border: 1px solid transparent; /* Consistent border */
   border-radius: 4px;
@@ -93,10 +95,6 @@
   gap: 0.5rem;
   transition: all 0.3s ease; /* Matches --transition */
   min-width: 200px; /* Matches rs-add-btn */
-}
-
-.sm-container .sm-header .sm-add-btn:hover {
-  background-color: #2c8037; /* Matches --primary-dark */
 }
 
 .sm-container .sm-header .sm-add-btn:hover {
@@ -145,6 +143,45 @@
 
 .sm-container .sm-article-form .sm-cancel-btn:hover {
   background-color: #e0e0e0;
+}
+
+/* Pagination container */
+.sm-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+/* Pagination button styling */
+.sm-pagination-btn {
+  background-color: #f4f4f4;
+  color: #333;
+  padding: 6px 12px;
+}
+
+.sm-pagination-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.sm-pagination-btn:disabled {
+  background-color: #f4f4f4;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Active page button */
+.sm-pagination-btn.active {
+  background-color: #39a848;
+  color: white;
+  font-weight: 600;
+}
+
+/* Pagination info text */
+.sm-pagination-info {
+  color: #666;
 }
 
 /* Close button for modal */
@@ -351,6 +388,48 @@
   color: #666;
 }
 
+/* Location dropdown styling */
+.sm-location-dropdown {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.sm-location-btn {
+  background-color: #f4f4f4;
+  color: #333;
+  width: 100%;
+  justify-content: space-between;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.sm-location-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.sm-location-icon {
+  font-size: 12px;
+}
+
+.sm-location-content {
+  position: absolute;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 10px;
+  z-index: 1000;
+  width: 100%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-top: 5px;
+}
+
+.sm-location-content p {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
 /* Confirmation Popup */
 .sm-confirmation-popup {
   position: fixed;
@@ -444,7 +523,9 @@
   .sm-edit-btn,
   .sm-delete-btn,
   .sm-submit-btn,
-  .sm-cancel-btn {
+  .sm-cancel-btn,
+  .sm-pagination-btn,
+  .sm-location-btn {
     padding: 6px 12px;
     font-size: 0.9rem;
     width: 90px; /* Adjusted for smaller screens */
@@ -458,6 +539,15 @@
   .sm-form-row {
     flex-direction: column;
     gap: 10px;
+  }
+
+  .sm-pagination {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sm-location-btn {
+    width: 100%;
   }
 }
 
@@ -483,5 +573,9 @@
   .sm-modal-content {
     width: 95%;
     max-height: 95vh;
+  }
+
+  .sm-location-content {
+    width: 100%;
   }
 }

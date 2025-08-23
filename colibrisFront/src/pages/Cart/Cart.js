@@ -162,7 +162,6 @@ const Cart = () => {
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
       setError(null);
-      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating quantity:", error);
       setError(error.response?.data?.message || "Error updating quantity.");
@@ -187,7 +186,6 @@ const Cart = () => {
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
       setError(null);
-      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating quantity:", error);
       setError(error.response?.data?.message || "Error updating quantity.");

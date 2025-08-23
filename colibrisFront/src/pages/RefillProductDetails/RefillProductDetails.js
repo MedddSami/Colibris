@@ -11,14 +11,17 @@ const BACKEND_URL = "http://localhost:5001";
 const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
   if (!isOpen) return null;
   return (
-    <div className="confirmation-popup">
-      <div className="confirmation-popup-content">
-        <p className="confirmation-popup-message">{message}</p>
-        <div className="confirmation-popup-actions">
-          <button className="confirmation-popup-confirm" onClick={onConfirm}>
+    <div className="pdr-confirmation-popup">
+      <div className="pdr-confirmation-popup-content">
+        <p className="pdr-confirmation-popup-message">{message}</p>
+        <div className="pdr-confirmation-popup-actions">
+          <button
+            className="pdr-confirmation-popup-confirm"
+            onClick={onConfirm}
+          >
             Confirmer
           </button>
-          <button className="confirmation-popup-cancel" onClick={onCancel}>
+          <button className="pdr-confirmation-popup-cancel" onClick={onCancel}>
             Annuler
           </button>
         </div>
@@ -62,7 +65,7 @@ const RefillProductDetails = () => {
         setArticle({
           ...data,
           CO2_refill: data.CO2_refill || 0,
-          category: data.category?.name || "Liquides", // Extract category name
+          category: data.category?.name || "Liquides",
         });
       } catch (error) {
         console.error("Erreur lors du chargement de l'article:", error);
@@ -136,12 +139,11 @@ const RefillProductDetails = () => {
   const adjustedCO2 = (article.CO2_refill || 0) * multiplier * quantity;
 
   return (
-    <div className="pd-container">
-      <div className="pd-content">
-        <div className="pd-left-section">
-          <h1 className="pd-product-title">{article.nom}</h1>
-          <p className="pd-category">Catégorie: {article.category}</p>
-          <div className="pd-image-container">
+    <div className="pdr-container">
+      <div className="pdr-content">
+        <div className="pdr-left-section">
+          <h1 className="pdr-product-title">{article.nom}</h1>
+          <div className="pdr-image-container">
             <img
               src={
                 article.photo
@@ -149,39 +151,43 @@ const RefillProductDetails = () => {
                   : "/default-image.jpg"
               }
               alt={article.nom}
-              className="pd-product-image"
+              className="pdr-product-image"
             />
           </div>
         </div>
 
-        <div className="pd-right-section">
-          <div className="pd-price-section">
-            <h2 className="pd-price">
-              {adjustedPrice.toFixed(2)} <span className="pd-currency">dt</span>
-            </h2>
+        <div className="pdr-right-section">
+          <div className="pdr-price-section">
+            <h2 className="pdr-price">{adjustedPrice.toFixed(2)} DT</h2>
           </div>
 
-          <div className="pd-points-section">
-            <p className="pd-points">Points: {article.points * quantity}</p>
+          <div className="pdr-points-section">
+            <p className="pdr-points">
+              <span className="pdr-label">Points:</span>{" "}
+              {(article.points || 0) * quantity}
+            </p>
+            <p className="pdr-co2">
+              <span className="pdr-label">CO2 économisé:</span>{" "}
+              {adjustedCO2.toFixed(2)} kg
+            </p>
+            <p className="pdr-category">
+              <span className="pdr-label">Catégorie:</span> {article.category}
+            </p>
           </div>
 
-          <div className="pd-co2-section">
-            <p className="pd-co2">CO2 Économisé: {adjustedCO2.toFixed(2)} kg</p>
-          </div>
-
-          <div className="pd-quantity-section">
-            <p className="pd-quantity-label">Quantité</p>
-            <div className="pd-quantity-controls">
+          <div className="pdr-quantity-section">
+            <p className="pdr-quantity-label">Quantité</p>
+            <div className="pdr-quantity-controls">
               <button
-                className="pd-quantity-btn pd-decrement"
+                className="pdr-quantity-btn pdr-decrement"
                 onClick={handleDecrement}
                 disabled={quantity <= 1}
               >
                 -
               </button>
-              <span className="pd-quantity-value">{quantity}</span>
+              <span className="pdr-quantity-value">{quantity}</span>
               <button
-                className="pd-quantity-btn pd-increment"
+                className="pdr-quantity-btn pdr-increment"
                 onClick={handleIncrement}
               >
                 +
@@ -189,12 +195,12 @@ const RefillProductDetails = () => {
             </div>
           </div>
 
-          <div className="pd-volume-section">
-            <p className="pd-volume-label">Volume</p>
+          <div className="pdr-volume-section">
+            <p className="pdr-volume-label">Volume</p>
             <select
               value={volume}
               onChange={(e) => setVolume(e.target.value)}
-              className="pd-volume-select"
+              className="pdr-volume-select"
             >
               <option value="1L">1L</option>
               <option value="2L">2L</option>
@@ -202,16 +208,16 @@ const RefillProductDetails = () => {
             </select>
           </div>
 
-          <div className="pd-description-section">
-            <p className="pd-description">{article.description}</p>
+          <div className="pdr-description-section">
+            <p className="pdr-description">{article.description}</p>
           </div>
 
-          <div className="pd-cart-section">
+          <div className="pdr-cart-section">
             <button
               onClick={handleAddCartProduct}
-              className="pd-add-to-cart-btn"
+              className="pdr-add-to-cart-btn"
             >
-              <FaCartPlus className="pd-cart-icon" />
+              <FaCartPlus className="pdr-cart-icon" />
               Ajouter au Panier
             </button>
           </div>

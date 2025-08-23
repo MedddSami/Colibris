@@ -64,7 +64,8 @@
 .sm-edit-btn,
 .sm-delete-btn,
 .sm-submit-btn,
-.sm-cancel-btn {
+.sm-cancel-btn,
+.sm-pagination-btn {
   padding: 8px 16px;
   border: 1px solid transparent; /* Consistent border */
   border-radius: 4px;
@@ -140,6 +141,45 @@
 
 .sm-container .sm-article-form .sm-cancel-btn:hover {
   background-color: #e0e0e0;
+}
+
+/* Pagination container */
+.sm-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+/* Pagination button styling */
+.sm-pagination-btn {
+  background-color: #f4f4f4;
+  color: #333;
+  padding: 6px 12px;
+}
+
+.sm-pagination-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.sm-pagination-btn:disabled {
+  background-color: #f4f4f4;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Active page button */
+.sm-pagination-btn.active {
+  background-color: #39a848;
+  color: white;
+  font-weight: 600;
+}
+
+/* Pagination info text */
+.sm-pagination-info {
+  color: #666;
 }
 
 /* Close button for modal */
@@ -408,7 +448,8 @@
   .sm-edit-btn,
   .sm-delete-btn,
   .sm-submit-btn,
-  .sm-cancel-btn {
+  .sm-cancel-btn,
+  .sm-pagination-btn {
     padding: 6px 12px;
     font-size: 0.9rem;
     width: 90px; /* Adjusted for smaller screens */
@@ -422,6 +463,11 @@
   .sm-form-row {
     flex-direction: column;
     gap: 10px;
+  }
+
+  .sm-pagination {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }
 

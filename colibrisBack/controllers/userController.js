@@ -268,6 +268,8 @@ exports.bookCollection = async (req, res) => {
     if (!isFull) {
       collection.maxCollection -= 1;
       await collection.save();
+      user.points += 50;
+      await user.save();
     }
 
     if (useFreeCollecte) {

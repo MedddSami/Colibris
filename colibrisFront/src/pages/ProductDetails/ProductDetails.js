@@ -22,7 +22,10 @@ const ProductDetails = () => {
     new Intl.NumberFormat("fr-TN", {
       style: "currency",
       currency: "TND",
-    }).format(isNaN(value) ? 0 : value);
+      currencyDisplay: "symbol",
+    })
+      .format(isNaN(value) ? 0 : value)
+      .replace("TND", "DT");
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -113,59 +116,59 @@ const ProductDetails = () => {
     }
   };
 
-  if (error && !article) return <p className="error-message">{error}</p>;
+  if (error && !article) return <p className="pds-error-message">{error}</p>;
   if (!article) return <p>Chargement...</p>;
 
   return (
-    <div className="pd-container">
-      <div className="pd-content">
-        <div className="pd-left-section">
-          <h1 className="pd-product-title">{article.nom}</h1>
-          <div className="pd-image-container">
+    <div className="pds-container">
+      <div className="pds-content">
+        <div className="pds-left-section">
+          <h1 className="pds-product-title">{article.nom}</h1>
+          <div className="pds-image-container">
             <img
               src={`${BACKEND_URL}${article.photo}`}
               alt={article.nom}
-              className="pd-product-image"
+              className="pds-product-image"
             />
           </div>
         </div>
 
-        <div className="pd-right-section">
-          {error && <p className="error-message">{error}</p>}
-          <div className="pd-price-section">
-            <h2 className="pd-price">
-              {formatCurrency(article.prix)}{" "}
-              <span className="pd-currency">TND</span>
-            </h2>
+        <div className="pds-right-section">
+          {error && <p className="pds-error-message">{error}</p>}
+          <div className="pds-price-section">
+            <h2 className="pds-price">{formatCurrency(article.prix)}</h2>
           </div>
 
-          <div className="pd-points-section">
-            <p className="pd-points">
-              Points: {(article.points || 0) * quantity}
+          <div className="pds-points-section">
+            <p className="pds-points">
+              <span className="pds-label">Points:</span>{" "}
+              {(article.points || 0) * quantity}
             </p>
-            <p className="pd-co2">
-              CO2 économisé: {(article.CO2 || 0) * quantity} kg
+            <p className="pds-co2">
+              <span className="pds-label">CO2 économisé:</span>{" "}
+              {(article.CO2 || 0) * quantity} kg
             </p>
-            <p className="pd-category">
-              Catégorie: {article.category?.name || "Autres"}
+            <p className="pds-category">
+              <span className="pds-label">Catégorie:</span>{" "}
+              {article.category?.name || "Autres"}
             </p>
           </div>
 
-          <div className="pd-quantity-section">
-            <p className="pd-quantity-label">
+          <div className="pds-quantity-section">
+            <p className="pds-quantity-label">
               Quantité (Stock: {article.quantite || 0})
             </p>
-            <div className="pd-quantity-controls">
+            <div className="pds-quantity-controls">
               <button
-                className="pd-quantity-btn pd-decrement"
+                className="pds-quantity-btn pds-decrement"
                 onClick={handleDecrement}
                 disabled={quantity <= 1}
               >
                 -
               </button>
-              <span className="pd-quantity-value">{quantity}</span>
+              <span className="pds-quantity-value">{quantity}</span>
               <button
-                className="pd-quantity-btn pd-increment"
+                className="pds-quantity-btn pds-increment"
                 onClick={handleIncrement}
                 disabled={quantity >= (article.quantite || 0)}
               >
@@ -174,17 +177,17 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          <div className="pd-description-section">
-            <p className="pd-description">{article.description}</p>
+          <div className="pds-description-section">
+            <p className="pds-description">{article.description}</p>
           </div>
 
-          <div className="pd-cart-section">
+          <div className="pds-cart-section">
             <button
               onClick={handleAddCartProduct}
-              className="pd-add-to-cart-btn"
-              disabled={(article.quantite || 0) === 0}
+              className="pds-add-to-cart-btn"
+              disabled={article.quantite === 0}
             >
-              <FaCartPlus className="pd-cart-icon" />
+              <FaCartPlus className="pds-cart-icon" />
               Ajouter au Panier
             </button>
           </div>
@@ -205,14 +208,17 @@ const ProductDetails = () => {
 const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
   if (!isOpen) return null;
   return (
-    <div className="confirmation-popup">
-      <div className="confirmation-popup-content">
-        <p className="confirmation-popup-message">{message}</p>
-        <div className="confirmation-popup-actions">
-          <button className="confirmation-popup-confirm" onClick={onConfirm}>
+    <div className="pds-confirmation-popup">
+      <div className="pds-confirmation-popup-content">
+        <p className="pds-confirmation-popup-message">{message}</p>
+        <div className="pds-confirmation-popup-actions">
+          <button
+            className="pds-confirmation-popup-confirm"
+            onClick={onConfirm}
+          >
             Confirmer
           </button>
-          <button className="confirmation-popup-cancel" onClick={onCancel}>
+          <button className="pds-confirmation-popup-cancel" onClick={onCancel}>
             Annuler
           </button>
         </div>

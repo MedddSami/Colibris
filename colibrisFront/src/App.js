@@ -20,7 +20,7 @@ import Apropos from "./pages/Apropos/Apropos";
 import ProfileCard from "./pages/ProfileCard/ProfileCard";
 import EditProfile from "./pages/EditProfile/EditProfile";
 import ChangePassword from "./pages/ChangePassword/ChangePassword";
-import Shop from "./pages/Shop";
+import Shop from "./pages/Shop/Shop";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Cart from "./pages/Cart/Cart";
 import BlogDetails from "./pages/BlogDetails/BlogDetails";

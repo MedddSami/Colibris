@@ -20,8 +20,8 @@ const SignUp = () => {
     number1: "",
     number2: "",
     location: "",
-    latitude: "", // New field for latitude
-    longitude: "", // New field for longitude
+    latitude: "",
+    longitude: "",
     role: "",
     profileImage: null,
   });
@@ -32,16 +32,14 @@ const SignUp = () => {
   const [showMap, setShowMap] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Function to add a toast
   const addToast = (message, type = "error") => {
     const id = Date.now();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
-    }, 5000); // Auto-dismiss after 5 seconds
+    }, 5000);
   };
 
-  // Function to remove a toast
   const removeToast = (id) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   };
@@ -49,7 +47,7 @@ const SignUp = () => {
   useEffect(() => {
     if (showMap && mapContainerRef.current && !mapRef.current) {
       mapRef.current = L.map(mapContainerRef.current, {
-        center: [36.866667, 10.166667], // Center on Tunis, Tunisia
+        center: [36.866667, 10.166667],
         zoom: 8,
         layers: [
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -84,13 +82,13 @@ const SignUp = () => {
             }
           );
           const data = await response.json();
-          const location = data.display_name || `${lat}, ${lng}`; // Use full address or coordinates
+          const location = data.display_name || `${lat}, ${lng}`;
 
           setFormData((prev) => ({
             ...prev,
             location,
-            latitude: lat.toString(), // Store latitude
-            longitude: lng.toString(), // Store longitude
+            latitude: lat.toString(),
+            longitude: lng.toString(),
           }));
           setErrors((prev) => ({ ...prev, location: "" }));
         } catch (error) {
@@ -141,7 +139,9 @@ const SignUp = () => {
       setFormData((prev) => ({ ...prev, profileImage: files[0] }));
       setSelectedFileName(files[0] ? files[0].name : "");
     } else {
-      setFormData((prev) => ({ ...prev, [name]: value.trim() }));
+      // Allow spaces in the name field, trim other fields
+      const newValue = name === "name" ? value : value.trim();
+      setFormData((prev) => ({ ...prev, [name]: newValue }));
     }
   };
 
@@ -203,8 +203,8 @@ const SignUp = () => {
     data.append("number1", formData.number1);
     if (formData.number2) data.append("number2", formData.number2);
     data.append("location", formData.location);
-    data.append("latitude", formData.latitude); // Append latitude
-    data.append("longitude", formData.longitude); // Append longitude
+    data.append("latitude", formData.latitude);
+    data.append("longitude", formData.longitude);
     data.append("role", formData.role);
     if (formData.profileImage)
       data.append("profileImage", formData.profileImage);
@@ -222,10 +222,26 @@ const SignUp = () => {
         );
         setTimeout(() => navigate("/login"), 2000);
       } else {
-        const errorMsg = result.errors
-          ? Object.values(result.errors).join(", ")
-          : result.message;
-        addToast(errorMsg);
+        let errorMsg =
+          result.msg || "Une erreur s'est produite lors de l'inscription.";
+        if (errorMsg.includes("Phone number")) {
+          const phoneNumber = errorMsg.match(/'(\d{8})'/)[1];
+          const field =
+            formData.number1 === phoneNumber ? "number1" : "number2";
+          setErrors((prev) => ({
+            ...prev,
+            [field]: `Le numéro ${phoneNumber} est déjà utilisé.`,
+          }));
+          addToast(`Le numéro ${phoneNumber} est déjà utilisé.`);
+        } else if (errorMsg.includes("Email")) {
+          setErrors((prev) => ({
+            ...prev,
+            email: "Cet e-mail est déjà utilisé.",
+          }));
+          addToast("Cet e-mail est déjà utilisé.");
+        } else {
+          addToast(errorMsg);
+        }
       }
     } catch (err) {
       addToast("Erreur de connexion au serveur.");
@@ -270,6 +286,7 @@ const SignUp = () => {
               placeholder="Nom Prénom"
               value={formData.name}
               onChange={handleChange}
+              onKeyDown={(e) => console.log("Key pressed:", e.key, e.keyCode)}
             />
             {errors.name && <p className="su-error">{errors.name}</p>}
           </div>

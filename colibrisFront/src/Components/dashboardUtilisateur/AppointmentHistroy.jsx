@@ -1,6 +1,19 @@
-import React, { useState, useEffect } from 'react'; import './AppointmentHistory.css'; import { FaCalendarAlt, FaStar, FaRegStar, FaFilter, FaSearch } from 'react-icons/fa'; import axios from 'axios'; import { ToastContainer, toast } from 'react-toastify'; import 'react-toastify/dist/ReactToastify.css'; import moment from 'moment';
+import React, { useState, useEffect } from 'react';
+import './AppointmentHistory.css';
+import { FaCalendarAlt, FaFilter, FaSearch } from 'react-icons/fa';
+import axios from 'axios';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import moment from 'moment';
+
 const AppointmentHistory = () => {
-    const [pastAppointments, setPastAppointments] = useState([]); const [currentPage, setCurrentPage] = useState(1); const [dateFilter, setDateFilter] = useState(''); const [ratingFilter, setRatingFilter] = useState(0); const [searchTerm, setSearchTerm] = useState(''); const appointmentsPerPage = 4; const token = localStorage.getItem('authToken');
+    const [pastAppointments, setPastAppointments] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [dateFilter, setDateFilter] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const appointmentsPerPage = 4;
+    const token = localStorage.getItem('authToken');
+
     useEffect(() => {
         if (token) {
             fetchReservations();
@@ -70,7 +83,6 @@ const AppointmentHistory = () => {
 
     const filteredAppointments = pastAppointments.filter(app =>
         (dateFilter ? app.date.includes(dateFilter) : true) &&
-        (ratingFilter ? app.rating >= ratingFilter : true) &&
         (searchTerm ? app.title.toLowerCase().includes(searchTerm.toLowerCase()) : true)
     );
 
@@ -81,17 +93,8 @@ const AppointmentHistory = () => {
     const currentAppointments = filteredAppointments.slice(indexOfFirstAppointment, indexOfLastAppointment);
     const totalPages = Math.ceil(filteredAppointments.length / appointmentsPerPage);
 
-    const renderStars = (rating) => {
-        return Array(5).fill(0).map((_, i) => (
-            i < rating
-                ? <FaStar key={i} className="history-star filled" />
-                : <FaRegStar key={i} className="history-star" />
-        ));
-    };
-
     const clearFilters = () => {
         setDateFilter('');
-        setRatingFilter(0);
         setSearchTerm('');
         setCurrentPage(1);
     };
@@ -126,7 +129,7 @@ const AppointmentHistory = () => {
                         className="history-filter-input"
                     />
                 </div>
-                {(dateFilter || ratingFilter > 0 || searchTerm) && (
+                {(dateFilter || searchTerm) && (
                     <button onClick={clearFilters} className="history-clear-filters-btn">
                         Réinitialiser
                     </button>
@@ -135,7 +138,7 @@ const AppointmentHistory = () => {
 
             {currentAppointments.length === 0 ? (
                 <p className="history-no-appointments">
-                    {dateFilter || ratingFilter > 0 || searchTerm
+                    {dateFilter || searchTerm
                         ? 'Aucun résultat correspondant aux filtres'
                         : 'Aucun historique de collecte'}
                 </p>
@@ -167,13 +170,6 @@ const AppointmentHistory = () => {
                                             {appointment.status === 'confirmed' ? 'Terminé' : appointment.status}
                                         </span>
                                     </p>
-                                    <div className="history-rating-container">
-                                        <span>Note :</span>
-                                        <div className="history-stars">
-                                            {renderStars(appointment.rating)}
-                                            <span className="history-rating-text">({appointment.rating}/5)</span>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         ))}

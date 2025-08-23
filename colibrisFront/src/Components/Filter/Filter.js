@@ -203,10 +203,7 @@ function Filter({ onFilterChange = () => {}, products = [] }) {
                     onChange={() => handleFilterChange("points", option.id)}
                   />
                   <span className="checkmark"></span>
-                  <span className="filter-label">
-                    {option.name}
-                    <span className="filter-count">({option.count})</span>
-                  </span>
+                  <span className="filter-label">{option.name}</span>
                 </label>
               </div>
             ))}

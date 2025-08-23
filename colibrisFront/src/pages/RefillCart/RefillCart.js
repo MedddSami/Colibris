@@ -182,7 +182,6 @@ const RefillCart = () => {
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
-      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
       setError(error.response?.data?.message || "Failed to update quantity.");
@@ -224,7 +223,6 @@ const RefillCart = () => {
         },
         { headers: { Authorization: `Bearer ${authToken}` } }
       );
-      toast.success("Quantité mise à jour !");
     } catch (error) {
       console.error("Error updating refill cart quantity:", error);
       setError(error.response?.data?.message || "Failed to update quantity.");

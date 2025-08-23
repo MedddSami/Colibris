@@ -24,6 +24,27 @@ const ConfirmationPopup = ({ isOpen, message, onConfirm, onCancel }) => {
   );
 };
 
+const LocationDropdown = ({ location }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="sm-location-dropdown">
+      <button
+        className="sm-location-btn"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {"Voir localisation"}
+        <span className="sm-location-icon">{isOpen ? '▲' : '▼'}</span>
+      </button>
+      {isOpen && (
+        <div className="sm-location-content">
+          <p>{location || "No location provided"}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const PackManagement = () => {
   const [packs, setPacks] = useState([]);
   const [pendingPurchases, setPendingPurchases] = useState([]);
@@ -34,6 +55,14 @@ const PackManagement = () => {
   const [showRejectConfirm, setShowRejectConfirm] = useState(null);
   const token = localStorage.getItem("authToken");
   const BACKEND_URL = "http://localhost:5001";
+
+  // Pagination state for packs
+  const [currentPackPage, setCurrentPackPage] = useState(1);
+  const [packsPerPage] = useState(5);
+
+  // Pagination state for pending purchases
+  const [currentPurchasePage, setCurrentPurchasePage] = useState(1);
+  const [purchasesPerPage] = useState(5);
 
   useEffect(() => {
     if (!token) {
@@ -72,6 +101,7 @@ const PackManagement = () => {
       setPacks([...packs, newPack]);
       setShowForm(false);
       toast.success("Paquet créé avec succès !");
+      setCurrentPackPage(1); // Reset to first page after adding
     } catch (error) {
       console.error("Create pack error:", error.response?.data || error.message);
       toast.error("Error creating pack: " + (error.response?.data?.message || error.message));
@@ -96,6 +126,10 @@ const PackManagement = () => {
       await deletePack(id, token);
       setPacks((prevPacks) => prevPacks.filter((p) => p._id !== id));
       toast.success("Paquet supprimé avec succès !");
+      const totalPages = Math.ceil((packs.length - 1) / packsPerPage);
+      if (currentPackPage > totalPages && totalPages > 0) {
+        setCurrentPackPage(totalPages);
+      }
     } catch (error) {
       console.error("Delete pack error:", error.response?.data || error.message);
       toast.error("Error deleting pack: " + (error.response?.data?.message || error.message));
@@ -109,6 +143,12 @@ const PackManagement = () => {
       const data = await getPendingPurchases(token);
       setPendingPurchases(data);
       toast.success("Accès accordé avec succès !");
+      const totalPages = Math.ceil(
+        pendingPurchases.reduce((acc, user) => acc + user.purchasedPacks.filter((p) => p.status === "pending").length, 0) / purchasesPerPage
+      );
+      if (currentPurchasePage > totalPages && totalPages > 0) {
+        setCurrentPurchasePage(totalPages);
+      }
     } catch (error) {
       console.error("Grant access error:", error.response?.data || error.message);
       toast.error("Error granting access: " + (error.response?.data?.message || error.message));
@@ -122,6 +162,12 @@ const PackManagement = () => {
       const data = await getPendingPurchases(token);
       setPendingPurchases(data);
       toast.success("Accès refusé avec succès !");
+      const totalPages = Math.ceil(
+        pendingPurchases.reduce((acc, user) => acc + user.purchasedPacks.filter((p) => p.status === "pending").length, 0) / purchasesPerPage
+      );
+      if (currentPurchasePage > totalPages && totalPages > 0) {
+        setCurrentPurchasePage(totalPages);
+      }
     } catch (error) {
       console.error("Reject access error:", error.response?.data || error.message);
       toast.error("Error rejecting access: " + (error.response?.data?.message || error.message));
@@ -201,74 +247,63 @@ const PackManagement = () => {
                     />
                     <div className="sm-image-upload-content">
                       {formData.preview ? (
-                        <img src={formData.preview} alt="Preview" className="sm-preview-image" />
+                        <>
+                          <img
+                            src={formData.preview}
+                            alt="Preview"
+                            className="sm-preview-image"
+                          />
+                          <button
+                            type="button"
+                            className="sm-remove-image-btn"
+                            onClick={() =>
+                              setFormData({ ...formData, photo: null, preview: null })
+                            }
+                          >
+                            <X size={14} />
+                          </button>
+                        </>
                       ) : (
                         <div className="sm-upload-placeholder">
                           <Upload size={24} />
-                          <span>Cliquez pour télécharger</span>
+                          <span>Upload an image</span>
                         </div>
                       )}
                     </div>
                   </label>
-                  {formData.preview && (
-                    <button
-                      type="button"
-                      className="sm-remove-image-btn"
-                      onClick={() => setFormData({ ...formData, photo: null, preview: null })}
-                    >
-                      <X size={14} />
-                    </button>
-                  )}
                 </div>
-              </div>
-              <div className="sm-form-group">
-                <label>
-                  Titre <span className="sm-required">*</span>
-                </label>
-                <input
-                  placeholder="Name"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="sm-form-group">
-                <label>Description</label>
-                <input
-                  placeholder="Description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                />
               </div>
               <div className="sm-form-row">
                 <div className="sm-form-group">
                   <label>
-                    Prix (Dt) <span className="sm-required">*</span>
+                    Titre <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    placeholder="Titre"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="sm-form-group">
+                  <label>
+                    Prix <span className="sm-required">*</span>
                   </label>
                   <input
                     type="number"
-                    placeholder="Price (Dt)"
+                    placeholder="Prix (TND)"
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
                     required
                     min="0"
                     step="0.01"
                   />
-                  <label>
-                    Période d'accès (Mois) <span className="sm-required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    placeholder="Access Period (Months)"
-                    value={formData.period}
-                    onChange={(e) => setFormData({ ...formData, period: Number(e.target.value) })}
-                    required
-                    min="1"
-                  />
                 </div>
+              </div>
+              <div className="sm-form-row">
                 <div className="sm-form-group">
                   <label>
-                    Points <span className="sm-required">*</span>
+                    Points <span className="sm-required" >*</span>
                   </label>
                   <input
                     type="number"
@@ -278,6 +313,23 @@ const PackManagement = () => {
                     required
                     min="0"
                   />
+                </div>
+                <div className="sm-form-group">
+                  <label>
+                    Période (mois) <span className="sm-required">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Période (mois)"
+                    value={formData.period}
+                    onChange={(e) => setFormData({ ...formData, period: Number(e.target.value) })}
+                    required
+                    min="1"
+                  />
+                </div>
+              </div>
+              <div className="sm-form-row">
+                <div className="sm-form-group">
                   <label>
                     Nombre de collectes gratuites <span className="sm-required">*</span>
                   </label>
@@ -286,11 +338,18 @@ const PackManagement = () => {
                     placeholder="Free Collections"
                     value={formData.collecteNumber}
                     onChange={(e) => setFormData({ ...formData, collecteNumber: Number(e.target.value) })}
-                    百
                     required
                     min="0"
                   />
                 </div>
+              </div>
+              <div className="sm-form-group">
+                <label>Description</label>
+                <input
+                  placeholder="Description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                />
               </div>
               <div className="sm-form-group sm-checkbox-group">
                 <label className="sm-checkbox-label">
@@ -315,6 +374,35 @@ const PackManagement = () => {
         </div>
       </div>
     );
+  };
+
+  // Pagination logic for packs
+  const indexOfLastPack = currentPackPage * packsPerPage;
+  const indexOfFirstPack = indexOfLastPack - packsPerPage;
+  const currentPacks = packs.slice(indexOfFirstPack, indexOfLastPack);
+  const totalPackPages = Math.ceil(packs.length / packsPerPage);
+
+  const paginatePacks = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPackPages) {
+      setCurrentPackPage(pageNumber);
+    }
+  };
+
+  // Pagination logic for pending purchases
+  const allPendingPurchases = pendingPurchases.flatMap((user) =>
+    user.purchasedPacks
+      .filter((p) => p.status === "pending")
+      .map((pack) => ({ user, pack }))
+  );
+  const indexOfLastPurchase = currentPurchasePage * purchasesPerPage;
+  const indexOfFirstPurchase = indexOfLastPurchase - purchasesPerPage;
+  const currentPurchases = allPendingPurchases.slice(indexOfFirstPurchase, indexOfLastPurchase);
+  const totalPurchasePages = Math.ceil(allPendingPurchases.length / purchasesPerPage);
+
+  const paginatePurchases = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPurchasePages) {
+      setCurrentPurchasePage(pageNumber);
+    }
   };
 
   return (
@@ -345,7 +433,7 @@ const PackManagement = () => {
           </tr>
         </thead>
         <tbody>
-          {packs.map((pack) => (
+          {currentPacks.map((pack) => (
             <tr key={pack._id}>
               <td>{pack.name}</td>
               <td>{pack.description || "N/A"}</td>
@@ -389,6 +477,51 @@ const PackManagement = () => {
         </tbody>
       </table>
 
+      {packs.length > packsPerPage && (
+        <div className="sm-pagination">
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePacks(1)}
+            disabled={currentPackPage === 1}
+          >
+            Premier
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePacks(currentPackPage - 1)}
+            disabled={currentPackPage === 1}
+          >
+            Précédent
+          </button>
+          {Array.from({ length: totalPackPages }, (_, index) => (
+            <button
+              key={index + 1}
+              className={`sm-pagination-btn ${currentPackPage === index + 1 ? "active" : ""}`}
+              onClick={() => paginatePacks(index + 1)}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePacks(currentPackPage + 1)}
+            disabled={currentPackPage === totalPackPages}
+          >
+            Suivant
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePacks(totalPackPages)}
+            disabled={currentPackPage === totalPackPages}
+          >
+            Dernier
+          </button>
+          <span className="sm-pagination-info">
+            Page {currentPackPage} sur {totalPackPages}
+          </span>
+        </div>
+      )}
+
       {showDeleteConfirm && (
         <ConfirmationPopup
           isOpen={true}
@@ -413,43 +546,86 @@ const PackManagement = () => {
           </tr>
         </thead>
         <tbody>
-          {pendingPurchases.map((user) =>
-            user.purchasedPacks
-              .filter((p) => p.status === "pending")
-              .map((pack) => (
-                <tr key={`${user._id}-${pack.packId._id}`}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.number.join(", ")}</td>
-                  <td>{pack.packId.name}</td>
-                  <td>{pack.location}</td>
-                  <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
-                  <td>
-                    {pack.deliveryDate
-                      ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
-                      : "N/A"}
-                  </td>
-                  <td>
-                    <div className="sm-action-buttons">
-                      <button
-                        className="sm-edit-btn"
-                        onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
-                      >
-                        Accepter
-                      </button>
-                      <button
-                        className="sm-delete-btn"
-                        onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
-                      >
-                        Rejeter
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-          )}
+          {currentPurchases.map(({ user, pack }) => (
+            <tr key={`${user._id}-${pack.packId._id}`}>
+              <td>{user.name}</td>
+              <td>{user.email}</td>
+              <td>{user.number.join(", ")}</td>
+              <td>{pack.packId.name}</td>
+              <td>
+                <LocationDropdown location={user.location} />
+              </td>
+              <td>{pack.deliveryOption === "custom" ? "Personnalisée" : "Collecte"}</td>
+              <td>
+                {pack.deliveryDate
+                  ? new Date(pack.deliveryDate).toLocaleDateString("fr-TN")
+                  : "N/A"}
+              </td>
+              <td>
+                <div className="sm-action-buttons">
+                  <button
+                    className="sm-edit-btn"
+                    onClick={() => setShowGrantConfirm({ userId: user._id, packId: pack.packId._id })}
+                  >
+                    Accepter
+                  </button>
+                  <button
+                    className="sm-delete-btn"
+                    onClick={() => setShowRejectConfirm({ userId: user._id, packId: pack.packId._id })}
+                  >
+                    Rejeter
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
+
+      {allPendingPurchases.length > purchasesPerPage && (
+        <div className="sm-pagination">
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePurchases(1)}
+            disabled={currentPurchasePage === 1}
+          >
+            Premier
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePurchases(currentPurchasePage - 1)}
+            disabled={currentPurchasePage === 1}
+          >
+            Précédent
+          </button>
+          {Array.from({ length: totalPurchasePages }, (_, index) => (
+            <button
+              key={index + 1}
+              className={`sm-pagination-btn ${currentPurchasePage === index + 1 ? "active" : ""}`}
+              onClick={() => paginatePurchases(index + 1)}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePurchases(currentPurchasePage + 1)}
+            disabled={currentPurchasePage === totalPurchasePages}
+          >
+            Suivant
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginatePurchases(totalPurchasePages)}
+            disabled={currentPurchasePage === totalPurchasePages}
+          >
+            Dernier
+          </button>
+          <span className="sm-pagination-info">
+            Page {currentPurchasePage} sur {totalPurchasePages}
+          </span>
+        </div>
+      )}
 
       {showGrantConfirm && (
         <ConfirmationPopup

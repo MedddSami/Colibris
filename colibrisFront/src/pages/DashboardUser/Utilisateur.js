@@ -7,6 +7,7 @@ import UpcomingAppointments from "../../Components/dashboardUtilisateur/Upcoming
 import AppointmentHistory from "../../Components/dashboardUtilisateur/AppointmentHistroy";
 import PurchaseHistory from "../../Components/dashboardUtilisateur/PurchaseHistory";
 import PackPurchaseHistory from "../../Components/dashboardUtilisateur/PackPurchaseHistory";
+import UserAccessDenied from "../../Components/UserAccessDenied/UserAccessDenied";
 import {
   FaUser,
   FaCalendarAlt,
@@ -17,7 +18,7 @@ import {
   FaStore,
   FaGift,
 } from "react-icons/fa";
-import { Link } from "react-router-dom"; // Assuming React Router is used
+import { Link } from "react-router-dom";
 
 function Utilisateur() {
   const [activeView, setActiveView] = useState("profile");
@@ -29,6 +30,8 @@ function Utilisateur() {
     upcomingAppointments: 3,
     pastAppointments: 7,
   });
+
+  const token = localStorage.getItem("authToken");
 
   const renderView = () => {
     switch (activeView) {
@@ -46,6 +49,10 @@ function Utilisateur() {
         return <UserInfo user={user} setUser={setUser} />;
     }
   };
+
+  if (!token) {
+    return <UserAccessDenied />;
+  }
 
   return (
     <div className="app-container">

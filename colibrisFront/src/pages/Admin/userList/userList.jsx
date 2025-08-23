@@ -30,11 +30,8 @@ const UsersList = () => {
         const data = await response.json();
         if (Array.isArray(data)) {
           const formattedUsers = data.map((user) => {
-            // Split phone numbers
             const phone1 = Array.isArray(user.number) && user.number[0] ? user.number[0] : 'N/A';
             const phone2 = Array.isArray(user.number) && user.number[1] ? user.number[1] : 'N/A';
-
-            // Generate Google Maps link using stored coordinates
             const googleMapsUrl = user.latitude && user.longitude
               ? `https://www.google.com/maps?q=${user.latitude},${user.longitude}`
               : 'Inconnu';
@@ -48,7 +45,10 @@ const UsersList = () => {
               location: user.location || 'N/A',
               googleMapsUrl,
               latitude: user.latitude,
-              longitude: user.longitude
+              longitude: user.longitude,
+              badge: user.badge || 'N/A',
+              points: user.points || 0,
+              profileImage: user.profileImage || '',
             };
           });
 
@@ -72,7 +72,9 @@ const UsersList = () => {
         (user.email?.toLowerCase().includes(recherche.toLowerCase()) || '') ||
         (user.phone1?.includes(recherche) || '') ||
         (user.phone2 !== 'N/A' && user.phone2?.includes(recherche) || '') ||
-        (user.location?.toLowerCase().includes(recherche.toLowerCase()) || '')
+        (user.location?.toLowerCase().includes(recherche.toLowerCase()) || '') ||
+        (user.badge?.toLowerCase().includes(recherche.toLowerCase()) || '') ||
+        (String(user.points)?.includes(recherche) || '')
     )
     : [];
 
@@ -91,26 +93,42 @@ const UsersList = () => {
         />
       </div>
 
-      <table className="users-table">
-        <thead>
-          <tr>
-            <th>Nom et prénom</th>
-            <th>Email</th>
-            <th>Numéro de téléphone</th>
-            <th>Numéro de téléphone 2</th>
-            <th>Adresse</th>
-            <th>Lien Google Maps</th>
-          </tr>
-        </thead>
-        <tbody>
-          {utilisateursFiltres.map((user) => (
-            <tr key={user._id}>
-              <td>{user.name}</td>
-              <td>{user.email}</td>
-              <td>{user.phone1}</td>
-              <td>{user.phone2}</td>
-              <td>{user.location}</td>
-              <td>
+      <div className="users-grid">
+        {utilisateursFiltres.map((user) => (
+          <div key={user._id} className="user-card">
+            {user.profileImage ? (
+              <img
+                src={user.profileImage}
+                alt={`${user.name}'s profile`}
+                className="user-image"
+                onError={(e) => {
+                  console.error(`Failed to load image for ${user.name}: ${user.profileImage}`);
+                  e.target.onerror = null; // Prevent infinite loop
+                  e.target.src = '/default-avatar.png'; // Set a default image
+                  e.target.alt = 'Image non disponible';
+                }}
+              />
+            ) : (
+              <div className="user-image">
+                <img
+                  src="/default-avatar.png"
+                  alt="Default profile"
+                  className="default-avatar"
+                />
+              </div>
+            )}
+            <div className="user-info">
+              <p><strong>Nom:</strong> {user.name}</p>
+              <p><strong>Email:</strong> {user.email}</p>
+              <p><strong>Téléphone 1:</strong> {user.phone1}</p>
+              <p><strong>Téléphone 2:</strong> {user.phone2}</p>
+              <p><strong>Adresse:</strong> {user.location}</p>
+              <p><strong>Points:</strong> {user.points}</p>
+              <p>
+                <strong>Badge:</strong> <span className="user-badge">{user.badge}</span>
+              </p>
+              <p>
+                <strong>Localisation:</strong>{' '}
                 {user.latitude && user.longitude ? (
                   <a
                     href={user.googleMapsUrl}
@@ -123,11 +141,11 @@ const UsersList = () => {
                 ) : (
                   <span>Coordonnées manquantes</span>
                 )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
 
       {utilisateursFiltres.length === 0 && (
         <div className="no-results">Aucun utilisateur trouvé</div>

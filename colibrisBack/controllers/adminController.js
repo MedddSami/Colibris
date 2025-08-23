@@ -11,6 +11,8 @@ const Action = require("../models/action");
 const Chiffre = require("../models/Chiffre");
 const BadgeCriteria = require("../models/BadgeCriteria");
 
+const BASE_URL = process.env.BASE_URL || "http://localhost:5001";
+
 exports.getChiffres = async (req, res) => {
   try {
     const chiffres = await Chiffre.find().sort({ id: 1 });
@@ -335,9 +337,30 @@ exports.getAllUsers = async (req, res) => {
       return res.status(404).json({ msg: "No users found" });
     }
 
-    res.json(users);
+    // Transform profileImage URLs
+    const formattedUsers = users.map((user) => {
+      let profileImage = user.profileImage;
+
+      // Only modify the URL if profileImage exists
+      if (profileImage) {
+        // Remove leading slashes
+        profileImage = profileImage.replace(/^\/+/, "");
+
+        // Check if the URL is already absolute
+        if (!profileImage.startsWith("http")) {
+          profileImage = `${BASE_URL}/${profileImage}`;
+        }
+      }
+
+      return {
+        ...user._doc,
+        profileImage: profileImage || "",
+      };
+    });
+
+    res.json(formattedUsers);
   } catch (err) {
-    console.error(err.message);
+    console.error("Error fetching users:", err);
     res.status(500).send("Server error");
   }
 };
@@ -358,88 +381,89 @@ exports.getEnterprises = async (req, res) => {
 
 exports.handleReservationDecision = async (req, res) => {
   const { id: reservationId } = req.params;
-  const { action, suggestedCollectionId } = req.body;
+  const { action, selectedTime } = req.body;
 
   try {
-    const reservation = await Reservation.findById(reservationId).populate(
-      "user collection"
-    );
+    const reservation = await Reservation.findById(reservationId)
+      .populate("user")
+      .populate("collection")
+      .populate("suggestedCollection");
+
     if (!reservation) {
       return res.status(404).json({ msg: "Reservation not found" });
     }
 
-    if (reservation.status !== "pending") {
-      console.log("Reservation status:", reservation.status);
-      return res
-        .status(400)
-        .json({ msg: "Only pending reservations can be processed" });
+    if (!["pending", "reported"].includes(reservation.status)) {
+      return res.status(400).json({
+        msg: "Only pending or reported reservations can be processed",
+      });
     }
 
-    const userEmail = reservation.user.email;
     let historyStatus;
+    const userEmail = reservation.user.email;
 
     switch (action) {
       case "accept":
+        if (reservation.status === "reported") {
+          // Handle accepting a reported reservation
+          if (!reservation.suggestedCollection) {
+            return res
+              .status(400)
+              .json({ msg: "No suggested collection found" });
+          }
+
+          // Update collection counts
+          if (reservation.collection) {
+            reservation.collection.maxCollection += 1;
+            await reservation.collection.save();
+          }
+
+          reservation.collection = reservation.suggestedCollection;
+          reservation.suggestedCollection = null;
+          reservation.selectedTime =
+            selectedTime || reservation.collection.time[0];
+        }
+
         reservation.status = "confirmed";
-        await reservation.save();
+        historyStatus =
+          new Date() > new Date(reservation.collection.date)
+            ? "done"
+            : "incoming";
 
-        const now = new Date();
-        historyStatus = reservation.collection.date > now ? "incoming" : "done";
-
-        sendEmail(
+        await sendEmail(
           userEmail,
-          "Reservation confirmée",
-          `Mr/Mme ${
-            reservation.user.name || ""
-          }, votre reservation pour la collecte "${
-            reservation.collection.title
-          }" a été acceptée`
+          "Réservation confirmée",
+          `Votre réservation pour ${reservation.collection.title} le ${moment(
+            reservation.collection.date
+          ).format("DD/MM/YYYY")} à ${
+            reservation.selectedTime
+          } a été confirmée.`
         );
         break;
 
       case "refuse":
-        reservation.status = "cancelled";
-        await reservation.save();
+        if (reservation.status === "reported") {
+          // Reset back to original collection for reported reservations
+          reservation.suggestedCollection = null;
+          reservation.status = "pending";
+          historyStatus = "incoming";
+        } else {
+          reservation.status = "cancelled";
+          historyStatus = "cancelled";
 
-        historyStatus = "cancelled";
-
-        sendEmail(
-          userEmail,
-          "Reservation Refusée",
-          `Mr/Mme ${
-            reservation.user.name || ""
-          }, votre résérvation pour la collecte "${
-            reservation.collection.title
-          }" a été refusé`
-        );
-        break;
-
-      case "suggest":
-        const newCollection = await Collection.findById(suggestedCollectionId);
-        if (!newCollection) {
-          return res
-            .status(404)
-            .json({ msg: "Suggested collection not found" });
+          // Increment maxCollection if refusing a pending reservation
+          if (reservation.collection) {
+            reservation.collection.maxCollection += 1;
+            await reservation.collection.save();
+          }
         }
 
-        reservation.status = "reported";
-        reservation.suggestedCollection = newCollection._id;
-        await reservation.save();
-
-        historyStatus = "reported";
-
-        sendEmail(
+        await sendEmail(
           userEmail,
-          "Une nouvelle collecte vous est proposée",
-          `Mr/Mme ${reservation.user.name || ""}, votre résérvation pour "${
-            reservation.collection.title
-          }" est saturée.\n` +
-            `Une alternative vous est proposée: "${
-              newCollection.title
-            }" on ${moment(newCollection.date).format("DD/MM/YYYY")} at ${
-              newCollection.time[0]
-            }.\n` +
-            `Veuillez confirmer ou refuser cette nouvelle collecte.`
+          "Réservation refusée",
+          `Votre réservation pour ${reservation.collection.title} le ${moment(
+            reservation.collection.date
+          ).format("DD/MM/YYYY")} a été refusée.`
         );
         break;
 
@@ -447,19 +471,342 @@ exports.handleReservationDecision = async (req, res) => {
         return res.status(400).json({ msg: "Invalid action" });
     }
 
-    const history = new History({
-      user: reservation.user._id,
-      reservation: reservation._id,
-      status: historyStatus,
+    await reservation.save();
+
+    // Update history
+    const history = await History.findOne({ reservation: reservationId });
+    if (history) {
+      history.status = historyStatus;
+      await history.save();
+    }
+
+    return res.status(200).json({
+      msg: `Reservation ${action}ed successfully`,
+      reservation,
     });
-    await history.save();
+  } catch (err) {
+    console.error("Admin reservation decision error:", err);
+    res.status(500).json({ msg: "Server error", error: err.message });
+  }
+};
+
+// adminController.js
+exports.handleReportedReservation = async (req, res) => {
+  const { id: reservationId } = req.params;
+  const { decision } = req.body; // 'accept' or 'refuse'
+
+  try {
+    // Validate decision
+    if (!["accept", "refuse"].includes(decision)) {
+      console.log(`Invalid decision: ${decision}`);
+      return res
+        .status(400)
+        .json({ msg: "Invalid decision. Must be 'accept' or 'refuse'." });
+    }
+
+    // Find the reservation with populated user and collection data
+    const reservation = await Reservation.findById(reservationId)
+      .populate("user", "name email")
+      .populate("collection", "title date time")
+      .populate("suggestedCollection", "title date time");
+
+    if (!reservation) {
+      console.log(`Reservation ${reservationId} not found`);
+      return res.status(404).json({ msg: "Reservation not found" });
+    }
+
+    if (reservation.status !== "reported") {
+      console.log(
+        `Reservation ${reservationId} is not in reported status: ${reservation.status}`
+      );
+      return res
+        .status(400)
+        .json({ msg: "Reservation is not in reported status" });
+    }
+
+    if (!reservation.suggestedCollection) {
+      console.log(`No suggested collection for reservation ${reservationId}`);
+      return res.status(400).json({ msg: "No suggested collection found" });
+    }
+
+    // Handle the decision
+    if (decision === "accept") {
+      // Update collection to suggested collection
+      reservation.collection = reservation.suggestedCollection;
+      reservation.suggestedCollection = null;
+      reservation.status = "confirmed";
+      reservation.selectedTime =
+        reservation.selectedTime || reservation.collection.time[0];
+
+      // Update maxCollection for the new collection
+      const collection = await Collection.findById(reservation.collection);
+      if (collection) {
+        if (collection.maxCollection <= 0) {
+          console.log(`Collection ${collection._id} is full`);
+          return res.status(400).json({ msg: "Selected collection is full" });
+        }
+        collection.maxCollection -= 1;
+        await collection.save();
+        console.log(`Collection ${collection._id} maxCollection decremented`);
+      }
+
+      // If the original collection was confirmed, increment its maxCollection
+      const originalCollection = await Collection.findById(
+        reservation.collection
+      );
+      if (originalCollection && reservation.status === "confirmed") {
+        originalCollection.maxCollection += 1;
+        await originalCollection.save();
+        console.log(
+          `Original collection ${originalCollection._id} maxCollection incremented`
+        );
+      }
+    } else {
+      // Refuse: clear suggested collection and revert to confirmed
+      reservation.suggestedCollection = null;
+      reservation.status = "confirmed";
+    }
+
+    await reservation.save();
+    console.log(
+      `Reservation ${reservationId} updated to status: ${reservation.status}`
+    );
+
+    // Update history status
+    const history = await History.findOne({ reservation: reservationId });
+    if (history) {
+      history.status = decision === "accept" ? "confirmed" : "confirmed";
+      await history.save();
+      console.log(
+        `History for reservation ${reservationId} updated to status: ${history.status}`
+      );
+    }
+
+    // Send email notification
+    const emailSubject =
+      decision === "accept"
+        ? "Report de réservation accepté"
+        : "Report de réservation refusé";
+    const emailMessage =
+      decision === "accept"
+        ? `Votre demande de report pour la réservation "${
+            reservation.collection.title
+          }" a été acceptée. Nouvelle date: ${moment(
+            reservation.collection.date
+          ).format("DD/MM/YYYY")} à ${
+            reservation.selectedTime
+          }. Type de collecte: ${reservation.collectionType}${
+            reservation.collectionTypeOther
+              ? `: ${reservation.collectionTypeOther}`
+              : ""
+          }. Volume estimé: ${reservation.estimatedVolume}${
+            reservation.estimatedVolumeOther
+              ? `: ${reservation.estimatedVolumeOther}`
+              : ""
+          }.`
+        : `Votre demande de report pour la réservation "${
+            reservation.collection.title
+          }" a été refusée. La réservation reste planifiée pour le ${moment(
+            reservation.collection.date
+          ).format("DD/MM/YYYY")} à ${
+            reservation.selectedTime
+          }. Type de collecte: ${reservation.collectionType}${
+            reservation.collectionTypeOther
+              ? `: ${reservation.collectionTypeOther}`
+              : ""
+          }. Volume estimé: ${reservation.estimatedVolume}${
+            reservation.estimatedVolumeOther
+              ? `: ${reservation.estimatedVolumeOther}`
+              : ""
+          }.`;
+
+    await sendEmail(reservation.user.email, emailSubject, emailMessage);
+    console.log(`Email sent to ${reservation.user.email}: ${emailSubject}`);
+
+    res
+      .status(200)
+      .json({ msg: `Reservation ${decision}ed successfully`, reservation });
+  } catch (err) {
+    console.error(`Error handling reported reservation ${reservationId}:`, err);
+    res.status(500).json({ msg: "Server error", error: err.message });
+  }
+};
+
+exports.adminRespondToSuggestedCollection = async (req, res) => {
+  const { id: reservationId } = req.params;
+  const { decision, selectedTime } = req.body;
+  const userId = req.user.id;
+
+  try {
+    // Check if the user is an admin
+    const admin = await JWTUser.findById(userId);
+    if (!admin || admin.role !== "admin") {
+      console.log(
+        `Unauthorized attempt by user ${userId} to respond to suggestion`
+      );
+      return res
+        .status(403)
+        .json({ msg: "Unauthorized: Admin access required" });
+    }
+
+    // Find the reservation and populate related data
+    const reservation = await Reservation.findById(reservationId).populate(
+      "collection suggestedCollection user"
+    );
+
+    if (!reservation) {
+      console.log(`Reservation ${reservationId} not found`);
+      return res.status(404).json({ msg: "Reservation not found" });
+    }
+
+    if (reservation.status !== "reported") {
+      console.log(
+        `Reservation ${reservationId} has no suggestion to respond to`
+      );
+      return res.status(400).json({ msg: "No suggestion to respond to" });
+    }
+
+    if (decision === "accept") {
+      const newCollection = await Collection.findById(
+        reservation.suggestedCollection
+      );
+      if (!newCollection) {
+        console.log(
+          `Suggested collection ${reservation.suggestedCollection} not found`
+        );
+        return res.status(404).json({ msg: "Suggested collection not found" });
+      }
+
+      // Validate required fields for the new collection
+      const missingFields = [];
+      if (!newCollection.title) missingFields.push("title");
+      if (!newCollection.date) missingFields.push("date");
+      if (
+        !newCollection.time ||
+        !Array.isArray(newCollection.time) ||
+        newCollection.time.length !== 2
+      ) {
+        missingFields.push("time");
+      }
+      if (newCollection.maxCollection == null)
+        missingFields.push("maxCollection");
+      if (newCollection.prix == null) missingFields.push("prix");
+
+      if (missingFields.length > 0) {
+        console.log(
+          `Suggested collection ${
+            reservation.suggestedCollection
+          } is missing required fields: ${missingFields.join(", ")}`
+        );
+        return res.status(400).json({
+          msg: `Suggested collection is missing required fields: ${missingFields.join(
+            ", "
+          )}`,
+        });
+      }
+
+      if (newCollection.maxCollection <= 0) {
+        console.log(
+          `No slots available in suggested collection ${reservation.suggestedCollection}`
+        );
+        return res
+          .status(400)
+          .json({ msg: "No slots available in the suggested collection" });
+      }
+
+      // Update reservation
+      reservation.collection = reservation.suggestedCollection;
+      reservation.status = "confirmed";
+      reservation.suggestedCollection = null;
+
+      // Update collection slot
+      newCollection.maxCollection -= 1;
+      await newCollection.save();
+
+      // Update history
+      const now = new Date();
+      const history = await History.findOne({ reservation: reservation._id });
+      if (history) {
+        history.status = newCollection.date > now ? "incoming" : "done";
+        await history.save();
+        console.log(
+          `History for reservation ${reservationId} updated to ${
+            newCollection.date > now ? "incoming" : "done"
+          }`
+        );
+      }
+
+      // Notify user
+      await sendEmail(
+        reservation.user.email,
+        "Réservation confirmée",
+        `Votre réservation pour ${newCollection.title} le ${moment(
+          newCollection.date
+        ).format(
+          "DD/MM/YYYY"
+        )} à ${selectedTime} a été confirmée par l'administrateur. Type de collecte: ${
+          reservation.collectionType
+        }${
+          reservation.collectionTypeOther
+            ? `: ${reservation.collectionTypeOther}`
+            : ""
+        }. Volume estimé: ${reservation.estimatedVolume}${
+          reservation.estimatedVolumeOther
+            ? `: ${reservation.estimatedVolumeOther}`
+            : ""
+        }.`
+      );
+      console.log(`Confirmation email sent to ${reservation.user.email}`);
+    } else if (decision === "refuse") {
+      // Update reservation
+      reservation.status = "pending";
+      reservation.suggestedCollection = null;
+
+      // Update history
+      const history = await History.findOne({ reservation: reservation._id });
+      if (history) {
+        history.status = "incoming";
+        await history.save();
+        console.log(
+          `History for reservation ${reservationId} updated to incoming`
+        );
+      }
+
+      // Notify user
+      await sendEmail(
+        reservation.user.email,
+        "Suggestion de date refusée",
+        `L'administrateur a refusé votre suggestion de date pour la réservation. Type de collecte: ${
+          reservation.collectionType
+        }${
+          reservation.collectionTypeOther
+            ? `: ${reservation.collectionTypeOther}`
+            : ""
+        }. Volume estimé: ${reservation.estimatedVolume}${
+          reservation.estimatedVolumeOther
+            ? `: ${reservation.estimatedVolumeOther}`
+            : ""
+        }. Veuillez suggérer une autre date ou contacter l'administrateur.`
+      );
+      console.log(`Refusal email sent to ${reservation.user.email}`);
+    } else {
+      console.log(
+        `Invalid decision ${decision} for reservation ${reservationId}`
+      );
+      return res.status(400).json({ msg: "Invalid decision" });
+    }
+
+    await reservation.save();
+    console.log(
+      `Reservation ${reservationId} updated: suggestion ${decision}ed`
+    );
 
     return res
       .status(200)
-      .json({ msg: `Reservation ${action}ed successfully`, reservation });
+      .json({ msg: `Suggestion ${decision}ed`, reservation });
   } catch (err) {
-    console.error("Admin reservation decision error:", err);
-    res.status(500).send("Server error");
+    console.error("Error responding to suggestion:", err.message);
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 
@@ -469,7 +816,41 @@ exports.getReservations = async (req, res) => {
       .populate("user")
       .populate("collection")
       .populate("suggestedCollection");
-    res.json({ reservations });
+
+    const formattedReservations = reservations.map((res) => {
+      let displayDate, displayTime;
+
+      if (res.status === "reported" && res.suggestedCollection) {
+        displayDate = moment(res.suggestedCollection.date).format("DD/MM/YYYY");
+        displayTime = res.selectedTime || res.suggestedCollection.time[0];
+      } else {
+        displayDate = moment(res.collection.date).format("DD/MM/YYYY");
+        displayTime = res.selectedTime || res.collection.time[0];
+      }
+
+      return {
+        _id: res._id,
+        user: res.user,
+        collection: res.collection,
+        suggestedCollection: res.suggestedCollection,
+        status: res.status,
+        isPaid: res.isPaid,
+        tempLocation: res.tempLocation,
+        usedFreeCollecte: res.usedFreeCollecte,
+        lat: res.lat,
+        lng: res.lng,
+        tempPhone: res.tempPhone,
+        collectionType: res.collectionType,
+        collectionTypeOther: res.collectionTypeOther,
+        estimatedVolume: res.estimatedVolume,
+        estimatedVolumeOther: res.estimatedVolumeOther,
+        date: displayDate,
+        time: displayTime,
+        reservationDate: res.reservationDate,
+      };
+    });
+
+    res.json({ reservations: formattedReservations });
   } catch (err) {
     console.error("Error fetching reservations:", err);
     res.status(500).json({ msg: "Server error", error: err.message });
@@ -481,6 +862,7 @@ exports.getAllReservations = async (req, res) => {
     const reservations = await Reservation.find()
       .populate("user")
       .populate("collection")
+      .populate("suggestedCollection")
       .exec();
 
     res.status(200).json({ reservations });

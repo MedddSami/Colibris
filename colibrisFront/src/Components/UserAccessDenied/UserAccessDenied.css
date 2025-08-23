@@ -1,0 +1,145 @@
+.access-denied-container {
+  max-width: 800px;
+  margin: 5vh auto;
+  padding: 60px 40px;
+  text-align: center;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: #39a84813;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(46, 139, 58, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  transform: translateY(0);
+  animation: float 6s ease-in-out infinite;
+  overflow: hidden;
+  position: relative;
+}
+
+.access-denied-container::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle,
+    rgba(46, 139, 58, 0.08) 0%,
+    transparent 70%
+  );
+  z-index: -1;
+}
+
+.access-denied-hero {
+  margin-bottom: 48px;
+}
+
+.access-denied-title {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(45deg, #2e8b3a, #39a848);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 16px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.access-denied-subtitle {
+  font-size: 1.25rem;
+  color: #4a5568;
+  margin-bottom: 40px;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  font-weight: 450;
+}
+
+.access-denied-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.access-denied-btn {
+  background: linear-gradient(135deg, #2e8b3a 0%, #39a848 100%);
+  color: white;
+  padding: 16px 36px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4px 6px rgba(46, 139, 58, 0.15), 0 1px 3px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.access-denied-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(rgba(255, 255, 255, 0.2), transparent);
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+.access-denied-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(46, 139, 58, 0.2), 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.access-denied-btn:hover::after {
+  transform: translateY(0);
+}
+
+.access-denied-btn:active {
+  transform: translateY(0);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Version mobile responsive */
+@media (max-width: 768px) {
+  .access-denied-container {
+    padding: 40px 24px;
+    margin: 20px;
+    border-radius: 20px;
+    animation: none;
+  }
+
+  .access-denied-title {
+    font-size: 2.2rem;
+  }
+
+  .access-denied-subtitle {
+    font-size: 1.1rem;
+  }
+
+  .access-denied-actions {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .access-denied-btn {
+    width: 100%;
+    padding: 14px 24px;
+  }
+}

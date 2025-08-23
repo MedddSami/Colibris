@@ -427,7 +427,7 @@ const RdvManagement = () => {
   const handleRespondToSuggestion = async (reservationId, decision) => {
     try {
       await axios.post(
-        `http://localhost:5001/admin/respond-to-suggested-collection/${reservationId}`,
+        `http://localhost:5001/admin/reservations/${reservationId}/respond`,
         { decision, selectedTime: reservations.find(r => r._id === reservationId)?.suggestedCollectionTime || '' },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -802,7 +802,8 @@ const RdvManagement = () => {
                 {getCurrentReservations().map((reservation, index) => (
                   <tr key={reservation._id}>
                     <td>{(currentPage - 1) * reservationsPerPage + index + 1}</td>
-                    <td>{reservation.collecteTitle}</td>
+                    <td>{reservation.status === "reported" ? reservation.suggestedCollectionTitle :
+                      reservation.collecteTitle}</td>
                     <td>
                       {reservation.status === "reported"
                         ? `${reservation.suggestedCollectionDate} ${reservation.suggestedCollectionTime}`

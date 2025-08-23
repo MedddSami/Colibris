@@ -24,8 +24,8 @@ function Particulier() {
   const [newReportDate, setNewReportDate] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tempLocation, setTempLocation] = useState("");
-  const [tempLat, setTempLat] = useState(null); // New state for latitude
-  const [tempLng, setTempLng] = useState(null); // New state for longitude
+  const [tempLat, setTempLat] = useState(null);
+  const [tempLng, setTempLng] = useState(null);
   const [tempPhone, setTempPhone] = useState("");
   const [collectionType, setCollectionType] = useState("");
   const [collectionTypeOther, setCollectionTypeOther] = useState("");
@@ -208,12 +208,24 @@ function Particulier() {
 
   const handleDateClick = (arg) => {
     const clickedDate = arg.date;
-    setSelectedDate(clickedDate);
 
+    // Prevent clicking on past dates
+    if (moment(clickedDate).isBefore(moment(), "day")) {
+      return;
+    }
+
+    // Check if the date is full before doing anything else
     const collectesForDate = availableCollectes.filter((collecte) => {
       const collecteDate = moment(collecte.date, "DD/MM/YYYY");
       return collecteDate.isSame(clickedDate, "day");
     });
+
+    // If all collectes for this date are full, just return
+    if (collectesForDate.every((c) => c.maxCollection <= 0)) {
+      return;
+    }
+
+    setSelectedDate(clickedDate);
 
     if (collectesForDate.length === 0) {
       toast.info("Aucune collecte disponible pour cette date");
@@ -227,14 +239,6 @@ function Particulier() {
     );
     if (userBooked) {
       toast.info("Vous avez déjà réservé une collecte pour cette date");
-      return;
-    }
-
-    const fullCollecte = collectesForDate.find((c) => c.maxCollection <= 0);
-    if (fullCollecte) {
-      setSelectedCollecte(fullCollecte);
-      setSelectedTimeInterval(fullCollecte.time[0] || "");
-      setShowFullModal(true);
       return;
     }
 
@@ -412,77 +416,6 @@ function Particulier() {
     }
   };
 
-  const handleCancelClick = async (reservationId) => {
-    try {
-      await axios.patch(
-        `http://localhost:5001/cancel-reservation/${reservationId}`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      toast.success("Réservation annulée avec succès !");
-      await fetchReservations();
-    } catch (error) {
-      console.error("Erreur lors de l'annulation de la réservation:", error);
-      toast.error(
-        error.response?.data?.msg ||
-          "Erreur lors de l'annulation de la réservation"
-      );
-    }
-  };
-
-  const handleReportClick = (reservation) => {
-    if (!["pending", "confirmed"].includes(reservation.status)) {
-      toast.info(
-        "Seules les réservations en attente ou confirmées peuvent être reportées"
-      );
-      return;
-    }
-    setSelectedReservation(reservation);
-    setNewReportDate("");
-    setShowReportModal(true);
-  };
-
-  const handleReportSubmit = async () => {
-    if (!newReportDate || !selectedReservation) return;
-
-    try {
-      const response = await axios.get(
-        "http://localhost:5001/available-collections",
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      const matchingCollection = response.data.find((col) =>
-        moment(col.date, "DD/MM/YYYY").isSame(
-          moment(newReportDate, "YYYY-MM-DD"),
-          "day"
-        )
-      );
-
-      if (!matchingCollection) {
-        toast.error("Aucune collecte disponible pour la date sélectionnée");
-        return;
-      }
-
-      await axios.post(
-        `http://localhost:5001/report-reservation/${selectedReservation.reservationId}/${matchingCollection._id}`,
-        { selectedTime: matchingCollection.time[0] },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      toast.success("Nouvelle date suggérée avec succès");
-      await fetchReservations();
-      setShowReportModal(false);
-      setSelectedReservation(null);
-      setNewReportDate("");
-    } catch (error) {
-      console.error("Erreur lors de la suggestion de date:", error);
-      toast.error(error.response?.data);
-    }
-  };
-
   const handleRespondToSuggestion = async (decision) => {
     if (!selectedReservation) return;
 
@@ -610,24 +543,6 @@ function Particulier() {
                           : "Inconnu"}
                       </span>
                     </div>
-                    {["pending", "confirmed"].includes(reservation.status) && (
-                      <div className="particulier-reservation-actions">
-                        <button
-                          className="particulier-cancel-button"
-                          onClick={() =>
-                            handleCancelClick(reservation.reservationId)
-                          }
-                        >
-                          Annuler
-                        </button>
-                        <button
-                          className="particulier-report-button"
-                          onClick={() => handleReportClick(reservation)}
-                        >
-                          Reporter
-                        </button>
-                      </div>
-                    )}
                     {reservation.status === "reported" &&
                       reservation.suggestedCollection && (
                         <div className="particulier-reservation-actions">
@@ -1101,12 +1016,6 @@ function Particulier() {
               >
                 Annuler
               </button>
-              <button
-                className="particulier-confirm-button"
-                onClick={handleReportSubmit}
-              >
-                Suggérer
-              </button>
             </div>
           </div>
         </div>
@@ -1171,20 +1080,17 @@ function ModalMapInitializer({
           return;
         }
 
-        // Initialize the map
         mapInstanceRef.current = L.map(mapRef.current, {
-          center: [36.8065, 10.1815], // Default to Tunis, Tunisia
+          center: [36.8065, 10.1815],
           zoom: 8,
           zoomControl: true,
         });
 
-        // Add the tile layer
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution:
             '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(mapInstanceRef.current);
 
-        // Create custom marker icon
         const markerIcon = L.icon({
           iconUrl:
             "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
@@ -1198,21 +1104,17 @@ function ModalMapInitializer({
           shadowSize: [41, 41],
         });
 
-        // Handle map click events
         mapInstanceRef.current.on("click", async (e) => {
           const { lat, lng } = e.latlng;
 
-          // Remove existing marker if any
           if (markerRef.current) {
             markerRef.current.remove();
           }
 
-          // Add new marker at clicked location
           markerRef.current = L.marker([lat, lng], {
             icon: markerIcon,
           }).addTo(mapInstanceRef.current);
 
-          // Update location states
           setTempLat(lat);
           setTempLng(lng);
 
@@ -1230,7 +1132,6 @@ function ModalMapInitializer({
               data.display_name || `${lat.toFixed(6)},${lng.toFixed(6)}`;
             setTempLocation(location);
 
-            // Optional: Add popup to marker with location name
             markerRef.current.bindPopup(location).openPopup();
           } catch (error) {
             console.error(
@@ -1242,14 +1143,12 @@ function ModalMapInitializer({
           }
         });
 
-        // Invalidate map size after initialization
         setTimeout(() => {
           if (mapInstanceRef.current) {
             mapInstanceRef.current.invalidateSize();
           }
         }, 0);
 
-        // Cleanup function
         return () => {
           if (mapInstanceRef.current) {
             mapInstanceRef.current.remove();

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Upload, X, Tag } from "lucide-react";
-import "../stockManagement/stockManagement.css";
+import "./RefillStockManagement.css";
 import { getRefillArticles, createRefillArticle, deleteRefillArticle, updateRefillArticle } from "../../../Api/api";
 import { getCategories } from "../../../Api/categories";
 import { ToastContainer, toast } from "react-toastify";
@@ -36,6 +36,14 @@ const RefillStockManagement = () => {
     const [editingCategory, setEditingCategory] = useState(null);
     const token = localStorage.getItem("authToken");
     const BACKEND_URL = "http://localhost:5001";
+
+    // Pagination state for articles
+    const [currentArticlePage, setCurrentArticlePage] = useState(1);
+    const [articlesPerPage] = useState(5);
+
+    // Pagination state for categories
+    const [currentCategoryPage, setCurrentCategoryPage] = useState(1);
+    const [categoriesPerPage] = useState(5);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -76,14 +84,12 @@ const RefillStockManagement = () => {
             formData.append("prix", article.prix);
             formData.append("points", article.points);
             formData.append("CO2_refill", article.CO2_refill);
-            formData.append("category", article.category); // Make sure category._id is passed if article.category is an object
+            formData.append("category", article.category);
             if (article.photo instanceof File) {
                 formData.append("photo", article.photo);
             }
 
-            // Debug log
             console.log("Category being sent:", article.category);
-
             console.log("FormData entries:");
             for (let pair of formData.entries()) {
                 console.log(pair[0] + ': ' + pair[1]);
@@ -95,6 +101,7 @@ const RefillStockManagement = () => {
             setShowForm(false);
             setError(null);
             toast.success("Article ajouté avec succès !");
+            setCurrentArticlePage(1); // Reset to first page after adding
         } catch (error) {
             setError("Error creating refill article: " + error.message);
             setSuccess(null);
@@ -119,14 +126,12 @@ const RefillStockManagement = () => {
             formData.append("prix", article.prix);
             formData.append("points", article.points);
             formData.append("CO2_refill", article.CO2_refill);
-            formData.append("category", article.category); // Make sure category._id is passed if article.category is an object
+            formData.append("category", article.category);
             if (article.photo instanceof File) {
                 formData.append("photo", article.photo);
             }
 
-            // Debug log
             console.log("Category being sent:", article.category);
-
             console.log("FormData entries:");
             for (let pair of formData.entries()) {
                 console.log(pair[0] + ': ' + pair[1]);
@@ -171,6 +176,10 @@ const RefillStockManagement = () => {
             setArticles((prevArticles) => prevArticles.filter((a) => a._id !== id));
             setError(null);
             toast.success("Article supprimé avec succès !");
+            const totalPages = Math.ceil((articles.length - 1) / articlesPerPage);
+            if (currentArticlePage > totalPages && totalPages > 0) {
+                setCurrentArticlePage(totalPages);
+            }
         } catch (error) {
             setError("Error deleting refill article: " + error.message);
             setSuccess(null);
@@ -205,6 +214,7 @@ const RefillStockManagement = () => {
             setShowCategoryForm(false);
             setError(null);
             toast.success("Catégorie ajoutée avec succès !");
+            setCurrentCategoryPage(1); // Reset to first page after adding
         } catch (error) {
             setError(error.message || "Error creating category.");
             toast.error(error.message || "Erreur lors de l'ajout de la catégorie.");
@@ -256,6 +266,10 @@ const RefillStockManagement = () => {
             setCategories(categories.filter((c) => c._id !== id));
             setError(null);
             toast.success("Catégorie supprimée avec succès !");
+            const totalPages = Math.ceil((categories.length - 1) / categoriesPerPage);
+            if (currentCategoryPage > totalPages && totalPages > 0) {
+                setCurrentCategoryPage(totalPages);
+            }
         } catch (error) {
             setError(error.message || "Error deleting category.");
             toast.error(error.message || "Erreur lors de la suppression de la catégorie.");
@@ -273,6 +287,7 @@ const RefillStockManagement = () => {
                 CO2_refill: 0,
                 photo: null,
                 preview: null,
+                category: "",
             }
         );
 
@@ -284,6 +299,7 @@ const RefillStockManagement = () => {
                     stock: article.stock !== undefined ? article.stock : 0,
                     CO2_refill: article.CO2_refill !== undefined ? article.CO2_refill : 0,
                     preview: article.photo ? `${BACKEND_URL}${article.photo}` : null,
+                    category: article.category?._id || "",
                 });
             }
         }, [article]);
@@ -328,14 +344,11 @@ const RefillStockManagement = () => {
                                     Catégorie <span className="sm-required">*</span>
                                 </label>
                                 <select
-                                    value={formData.category || ""}
+                                    value={formData.category}
                                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                                     required
-                                    className="sm-category-select"
                                 >
-                                    <option value="" disabled>
-                                        Sélectionnez une catégorie
-                                    </option>
+                                    <option value="">Sélectionner une catégorie</option>
                                     {categories.map((category) => (
                                         <option key={category._id} value={category._id}>
                                             {category.name}
@@ -358,46 +371,44 @@ const RefillStockManagement = () => {
                                         />
                                         <div className="sm-image-upload-content">
                                             {formData.preview ? (
-                                                <img src={formData.preview} alt="Preview" className="sm-preview-image" />
+                                                <>
+                                                    <img
+                                                        src={formData.preview}
+                                                        alt="Preview"
+                                                        className="sm-preview-image"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        className="sm-remove-image-btn"
+                                                        onClick={() =>
+                                                            setFormData({ ...formData, photo: null, preview: null })
+                                                        }
+                                                    >
+                                                        <X size={14} />
+                                                    </button>
+                                                </>
                                             ) : (
                                                 <div className="sm-upload-placeholder">
                                                     <Upload size={24} />
-                                                    <span>Cliquez pour télécharger</span>
+                                                    <span>Upload an image</span>
                                                 </div>
                                             )}
                                         </div>
                                     </label>
-                                    {formData.preview && (
-                                        <button
-                                            type="button"
-                                            className="sm-remove-image-btn"
-                                            onClick={() => setFormData({ ...formData, photo: null, preview: null })}
-                                        >
-                                            <X size={14} />
-                                        </button>
-                                    )}
                                 </div>
                             </div>
-                            <div className="sm-form-group">
-                                <label>
-                                    Nom <span className="sm-required">*</span>
-                                </label>
-                                <input
-                                    placeholder="Nom"
-                                    value={formData.nom}
-                                    onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-                                    required
-                                />
-                            </div>
-                            <div className="sm-form-group">
-                                <label>Description</label>
-                                <input
-                                    placeholder="Description"
-                                    value={formData.description}
-                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                />
-                            </div>
                             <div className="sm-form-row">
+                                <div className="sm-form-group">
+                                    <label>
+                                        Nom <span className="sm-required">*</span>
+                                    </label>
+                                    <input
+                                        placeholder="Nom de l'article"
+                                        value={formData.nom}
+                                        onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                                        required
+                                    />
+                                </div>
                                 <div className="sm-form-group">
                                     <label>
                                         Stock (L) <span className="sm-required">*</span>
@@ -409,11 +420,14 @@ const RefillStockManagement = () => {
                                         onChange={(e) => setFormData({ ...formData, stock: Number(e.target.value) })}
                                         required
                                         min="0"
+                                        step="0.01"
                                     />
                                 </div>
+                            </div>
+                            <div className="sm-form-row">
                                 <div className="sm-form-group">
                                     <label>
-                                        Prix (TND) <span className="sm-required">*</span>
+                                        Prix <span className="sm-required">*</span>
                                     </label>
                                     <input
                                         type="number"
@@ -425,8 +439,6 @@ const RefillStockManagement = () => {
                                         step="0.01"
                                     />
                                 </div>
-                            </div>
-                            <div className="sm-form-row">
                                 <div className="sm-form-group">
                                     <label>
                                         Points <span className="sm-required">*</span>
@@ -440,20 +452,28 @@ const RefillStockManagement = () => {
                                         min="0"
                                     />
                                 </div>
-                                <div className="sm-form-group">
-                                    <label>
-                                        CO2 Refill (kg) <span className="sm-required">*</span>
-                                    </label>
-                                    <input
-                                        type="number"
-                                        placeholder="CO2 Refill (kg)"
-                                        value={formData.CO2_refill}
-                                        onChange={(e) => setFormData({ ...formData, CO2_refill: Number(e.target.value) })}
-                                        required
-                                        min="0"
-                                        step="0.01"
-                                    />
-                                </div>
+                            </div>
+                            <div className="sm-form-group">
+                                <label>Description</label>
+                                <input
+                                    placeholder="Description"
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                />
+                            </div>
+                            <div className="sm-form-group">
+                                <label>
+                                    CO2 Refill (kg) <span className="sm-required">*</span>
+                                </label>
+                                <input
+                                    type="number"
+                                    placeholder="CO2 Refill (kg)"
+                                    value={formData.CO2_refill}
+                                    onChange={(e) => setFormData({ ...formData, CO2_refill: Number(e.target.value) })}
+                                    required
+                                    min="0"
+                                    step="0.01"
+                                />
                             </div>
                             <div className="sm-action-buttons">
                                 <button type="submit" className="sm-submit-btn">
@@ -540,6 +560,30 @@ const RefillStockManagement = () => {
         );
     };
 
+    // Pagination logic for articles
+    const indexOfLastArticle = currentArticlePage * articlesPerPage;
+    const indexOfFirstArticle = indexOfLastArticle - articlesPerPage;
+    const currentArticles = articles.slice(indexOfFirstArticle, indexOfLastArticle);
+    const totalArticlePages = Math.ceil(articles.length / articlesPerPage);
+
+    const paginateArticles = (pageNumber) => {
+        if (pageNumber >= 1 && pageNumber <= totalArticlePages) {
+            setCurrentArticlePage(pageNumber);
+        }
+    };
+
+    // Pagination logic for categories
+    const indexOfLastCategory = currentCategoryPage * categoriesPerPage;
+    const indexOfFirstCategory = indexOfLastCategory - categoriesPerPage;
+    const currentCategories = categories.slice(indexOfFirstCategory, indexOfLastCategory);
+    const totalCategoryPages = Math.ceil(categories.length / categoriesPerPage);
+
+    const paginateCategories = (pageNumber) => {
+        if (pageNumber >= 1 && pageNumber <= totalCategoryPages) {
+            setCurrentCategoryPage(pageNumber);
+        }
+    };
+
     return (
         <div className="sm-container">
             <div className="sm-header">
@@ -559,8 +603,8 @@ const RefillStockManagement = () => {
                 </button>
             </div>
 
-            {error && !showForm && <div className="sm-error-message">{error}</div>}
-            {success && !showForm && <div className="sm-error-message">{success}</div>}
+            {error && !showForm && !showCategoryForm && <div className="sm-error-message">{error}</div>}
+            {success && !showForm && !showCategoryForm && <div className="sm-error-message">{success}</div>}
 
             {showForm && <ArticleForm article={editingArticle} onSubmit={editingArticle ? modifierArticle : ajouterArticle} />}
             {showCategoryForm && <CategoryForm category={editingCategory} onSubmit={editingCategory ? modifierCategory : ajouterCategory} />}
@@ -580,7 +624,7 @@ const RefillStockManagement = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {articles.map((article) => (
+                    {currentArticles.map((article) => (
                         <tr key={article._id}>
                             <td>{article.nom}</td>
                             <td>{article.description || "N/A"}</td>
@@ -626,6 +670,52 @@ const RefillStockManagement = () => {
                 </tbody>
             </table>
 
+            {/* Article Pagination */}
+            {articles.length > articlesPerPage && (
+                <div className="sm-pagination">
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateArticles(1)}
+                        disabled={currentArticlePage === 1}
+                    >
+                        Premier
+                    </button>
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateArticles(currentArticlePage - 1)}
+                        disabled={currentArticlePage === 1}
+                    >
+                        Précédent
+                    </button>
+                    {Array.from({ length: totalArticlePages }, (_, index) => (
+                        <button
+                            key={index + 1}
+                            className={`sm-pagination-btn ${currentArticlePage === index + 1 ? "active" : ""}`}
+                            onClick={() => paginateArticles(index + 1)}
+                        >
+                            {index + 1}
+                        </button>
+                    ))}
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateArticles(currentArticlePage + 1)}
+                        disabled={currentArticlePage === totalArticlePages}
+                    >
+                        Suivant
+                    </button>
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateArticles(totalArticlePages)}
+                        disabled={currentArticlePage === totalArticlePages}
+                    >
+                        Dernier
+                    </button>
+                    <span className="sm-pagination-info">
+                        Page {currentArticlePage} sur {totalArticlePages}
+                    </span>
+                </div>
+            )}
+
             <div className="sm-header" style={{ marginTop: "2rem" }}>
                 <h2>
                     <Tag className="sm-header-icon" /> Gestion des Catégories
@@ -658,7 +748,7 @@ const RefillStockManagement = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {categories.map((category) => (
+                    {currentCategories.map((category) => (
                         <tr key={category._id}>
                             <td>{category.name}</td>
                             <td>{category.description || "-"}</td>
@@ -695,6 +785,52 @@ const RefillStockManagement = () => {
                     ))}
                 </tbody>
             </table>
+
+            {/* Category Pagination */}
+            {categories.length > categoriesPerPage && (
+                <div className="sm-pagination">
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateCategories(1)}
+                        disabled={currentCategoryPage === 1}
+                    >
+                        Premier
+                    </button>
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateCategories(currentCategoryPage - 1)}
+                        disabled={currentCategoryPage === 1}
+                    >
+                        Précédent
+                    </button>
+                    {Array.from({ length: totalCategoryPages }, (_, index) => (
+                        <button
+                            key={index + 1}
+                            className={`sm-pagination-btn ${currentCategoryPage === index + 1 ? "active" : ""}`}
+                            onClick={() => paginateCategories(index + 1)}
+                        >
+                            {index + 1}
+                        </button>
+                    ))}
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateCategories(currentCategoryPage + 1)}
+                        disabled={currentCategoryPage === totalCategoryPages}
+                    >
+                        Suivant
+                    </button>
+                    <button
+                        className="sm-pagination-btn"
+                        onClick={() => paginateCategories(totalCategoryPages)}
+                        disabled={currentCategoryPage === totalCategoryPages}
+                    >
+                        Dernier
+                    </button>
+                    <span className="sm-pagination-info">
+                        Page {currentCategoryPage} sur {totalCategoryPages}
+                    </span>
+                </div>
+            )}
 
             <ConfirmationPopup
                 isOpen={showConfirm}

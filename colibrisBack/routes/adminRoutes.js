@@ -18,11 +18,15 @@ router.put("/badge-criteria", adminController.updateBadgeCriteria);
 router.get("/chiffres", adminController.getChiffres);
 router.put("/chiffres/:id", authMiddleware, adminController.updateChiffre);
 router.post(
-  "/respond-to-suggested-collection/:id",
+  "/reservations/:id/respond",
   authMiddleware,
-  userController.respondToSuggestedCollection
+  adminController.adminRespondToSuggestedCollection
 );
-
+router.post(
+  "/reservations/:id/handle-reported",
+  authMiddleware,
+  adminController.handleReportedReservation
+);
 // Route to get users by reservation date
 router.get(
   "/reservations-by-date",

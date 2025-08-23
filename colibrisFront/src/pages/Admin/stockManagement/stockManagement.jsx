@@ -2,16 +2,24 @@ import React, { useState, useEffect } from "react";
 import { Package, Edit, Trash2, Plus, Tag, X, Upload } from "lucide-react";
 import "./stockManagement.css";
 import { getArticles, createArticle, deleteArticle, updateArticle } from "../../../Api/articles";
-import { getCategories } from "../../../Api/categories"; // New API call
+import { getCategories } from "../../../Api/categories";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const StockManagement = () => {
   const [articles, setArticles] = useState([]);
-  const [categories, setCategories] = useState([]); // State for categories
+  const [categories, setCategories] = useState([]);
   const [error, setError] = useState(null);
   const token = localStorage.getItem("authToken");
   const BACKEND_URL = "http://localhost:5001";
+
+  // Pagination state for articles
+  const [currentArticlePage, setCurrentArticlePage] = useState(1);
+  const [articlesPerPage] = useState(5);
+
+  // Pagination state for categories
+  const [currentCategoryPage, setCurrentCategoryPage] = useState(1);
+  const [categoriesPerPage] = useState(5);
 
   useEffect(() => {
     const fetchArticles = async () => {
@@ -68,6 +76,7 @@ const StockManagement = () => {
         setShowForm(false);
         setError(null);
         toast.success("Article ajouté avec succès !");
+        setCurrentArticlePage(1); // Reset to first page after adding
       }
     } catch (error) {
       console.error("Error creating article:", error);
@@ -404,6 +413,11 @@ const StockManagement = () => {
       setArticles(data);
       setError(null);
       toast.success("Article supprimé avec succès !");
+      // Adjust current page if necessary
+      const totalPages = Math.ceil(data.length / articlesPerPage);
+      if (currentArticlePage > totalPages && totalPages > 0) {
+        setCurrentArticlePage(totalPages);
+      }
     } catch (error) {
       console.error("Error deleting article:", error);
       setError(error.response?.data?.message || "Error deleting article.");
@@ -438,6 +452,7 @@ const StockManagement = () => {
       setShowCategoryForm(false);
       setError(null);
       toast.success("Catégorie ajoutée avec succès !");
+      setCurrentCategoryPage(1); // Reset to first page after adding
     } catch (error) {
       console.error("Error creating category:", error);
       setError(error.message || "Error creating category.");
@@ -491,6 +506,11 @@ const StockManagement = () => {
       setCategories(categories.filter((c) => c._id !== id));
       setError(null);
       toast.success("Catégorie supprimée avec succès !");
+      // Adjust current page if necessary
+      const totalPages = Math.ceil(categories.length / categoriesPerPage);
+      if (currentCategoryPage > totalPages && totalPages > 0) {
+        setCurrentCategoryPage(totalPages);
+      }
     } catch (error) {
       console.error("Error deleting category:", error);
       setError(error.message || "Error deleting category.");
@@ -568,6 +588,30 @@ const StockManagement = () => {
     );
   };
 
+  // Pagination logic for articles
+  const indexOfLastArticle = currentArticlePage * articlesPerPage;
+  const indexOfFirstArticle = indexOfLastArticle - articlesPerPage;
+  const currentArticles = articles.slice(indexOfFirstArticle, indexOfLastArticle);
+  const totalArticlePages = Math.ceil(articles.length / articlesPerPage);
+
+  const paginateArticles = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalArticlePages) {
+      setCurrentArticlePage(pageNumber);
+    }
+  };
+
+  // Pagination logic for categories
+  const indexOfLastCategory = currentCategoryPage * categoriesPerPage;
+  const indexOfFirstCategory = indexOfLastCategory - categoriesPerPage;
+  const currentCategories = categories.slice(indexOfFirstCategory, indexOfLastCategory);
+  const totalCategoryPages = Math.ceil(categories.length / categoriesPerPage);
+
+  const paginateCategories = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalCategoryPages) {
+      setCurrentCategoryPage(pageNumber);
+    }
+  };
+
   return (
     <div className="sm-container">
       <div className="sm-header">
@@ -608,7 +652,7 @@ const StockManagement = () => {
           </tr>
         </thead>
         <tbody>
-          {articles.map((article) => (
+          {currentArticles.map((article) => (
             <tr key={article._id}>
               <td>{article.type === "code" ? <Tag className="sm-icon-code" /> : <Package className="sm-icon-product" />}</td>
               <td>{article.nom}</td>
@@ -657,6 +701,52 @@ const StockManagement = () => {
         </tbody>
       </table>
 
+      {/* Article Pagination */}
+      {articles.length > articlesPerPage && (
+        <div className="sm-pagination">
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateArticles(1)}
+            disabled={currentArticlePage === 1}
+          >
+            Premier
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateArticles(currentArticlePage - 1)}
+            disabled={currentArticlePage === 1}
+          >
+            Précédent
+          </button>
+          {Array.from({ length: totalArticlePages }, (_, index) => (
+            <button
+              key={index + 1}
+              className={`sm-pagination-btn ${currentArticlePage === index + 1 ? "active" : ""}`}
+              onClick={() => paginateArticles(index + 1)}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateArticles(currentArticlePage + 1)}
+            disabled={currentArticlePage === totalArticlePages}
+          >
+            Suivant
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateArticles(totalArticlePages)}
+            disabled={currentArticlePage === totalArticlePages}
+          >
+            Dernier
+          </button>
+          <span className="sm-pagination-info">
+            Page {currentArticlePage} sur {totalArticlePages}
+          </span>
+        </div>
+      )}
+
       <div className="sm-header" style={{ marginTop: "2rem" }}>
         <h2>
           <Tag className="sm-header-icon" /> Gestion des Catégories
@@ -689,7 +779,7 @@ const StockManagement = () => {
           </tr>
         </thead>
         <tbody>
-          {categories.map((category) => (
+          {currentCategories.map((category) => (
             <tr key={category._id}>
               <td>{category.name}</td>
               <td>{category.description || "-"}</td>
@@ -726,6 +816,52 @@ const StockManagement = () => {
           ))}
         </tbody>
       </table>
+
+      {/* Category Pagination */}
+      {categories.length > categoriesPerPage && (
+        <div className="sm-pagination">
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateCategories(1)}
+            disabled={currentCategoryPage === 1}
+          >
+            Premier
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateCategories(currentCategoryPage - 1)}
+            disabled={currentCategoryPage === 1}
+          >
+            Précédent
+          </button>
+          {Array.from({ length: totalCategoryPages }, (_, index) => (
+            <button
+              key={index + 1}
+              className={`sm-pagination-btn ${currentCategoryPage === index + 1 ? "active" : ""}`}
+              onClick={() => paginateCategories(index + 1)}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateCategories(currentCategoryPage + 1)}
+            disabled={currentCategoryPage === totalCategoryPages}
+          >
+            Suivant
+          </button>
+          <button
+            className="sm-pagination-btn"
+            onClick={() => paginateCategories(totalCategoryPages)}
+            disabled={currentCategoryPage === totalCategoryPages}
+          >
+            Dernier
+          </button>
+          <span className="sm-pagination-info">
+            Page {currentCategoryPage} sur {totalCategoryPages}
+          </span>
+        </div>
+      )}
 
       <ConfirmationPopup
         isOpen={showConfirm}

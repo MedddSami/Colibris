@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import Card from "../Components/Card/Card";
-import Filter from "../Components/Filter/Filter";
-import { getArticles, checkShopAccess } from "../Api/api1";
-import { getCategories } from "../Api/categories"; // New API call
+import Card from "../../Components/Card/Card";
+import Filter from "../../Components/Filter/Filter";
+import { getArticles } from "../../Api/api";
+import { getCategories } from "../../Api/categories";
+import { checkShopAccess } from "../../Api/api1";
 import { toast } from "react-toastify";
-import AccessDenied from "../Components/AccessDenied/AccessDenied";
+import AccessDenied from "../../Components/AccessDenied/AccessDenied";
 import "./Shop.css";
 
 const BACKEND_URL = "http://localhost:5001";

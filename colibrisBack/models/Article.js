@@ -10,7 +10,6 @@ const articleSchema = new mongoose.Schema({
   stock: { type: Number, required: false, default: 0 },
   CO2: { type: Number, required: false, default: 0 },
   category: {
-    default: "autre",
     type: mongoose.Schema.Types.ObjectId,
     ref: "Category",
     required: [true, "Category is required"],

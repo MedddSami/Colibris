@@ -1,3 +1,4 @@
+/* userList.css */
 .users-list-container {
   background-color: white;
   border-radius: 8px;
@@ -32,59 +33,71 @@
   box-sizing: border-box;
 }
 
-.users-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: auto;
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 10px;
 }
 
-.users-table th,
-.users-table td {
-  border: 1px solid #ddd;
-  padding: 12px 16px;
-  text-align: left;
-  box-sizing: border-box;
-  vertical-align: middle;
-}
-
-.users-table th {
-  background-color: #f4f4f4;
-  font-weight: bold;
-}
-
-.users-table td:last-child {
-  text-align: center;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-}
-
-.edit-btn,
-.delete-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: black;
-  padding: 5px;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.edit-btn:hover {
-  background-color: hsl(211, 100%, 85%);
-}
-
-.delete-btn:hover {
-  background-color: hsl(0, 100%, 87%);
-}
-
-.no-results {
-  text-align: center;
-  color: #888;
+.user-card {
+  background-color: #f9f9f9;
+  border-radius: 8px;
   padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.user-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  align-self: center;
+  background-color: #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #888;
+  border: 2px solid #90caf9;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-info p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.user-info strong {
+  color: #1e88e5;
+}
+
+.user-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background-color: #e6f4ff;
+  color: #1e88e5;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  border: 1px solid #90caf9;
+  align-self: flex-start;
 }
 
 .maps-button {
@@ -105,4 +118,60 @@
 .maps-icon {
   width: 16px;
   height: 16px;
+}
+
+.no-results {
+  text-align: center;
+  color: #888;
+  padding: 20px;
+  font-size: 1rem;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .users-list-container {
+    padding: 15px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .users-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+  }
+
+  .user-card {
+    padding: 15px;
+  }
+
+  .user-image {
+    width: 60px;
+    height: 60px;
+  }
+
+  .user-info p {
+    font-size: 0.9rem;
+  }
+
+  .user-badge {
+    font-size: 0.8rem;
+    padding: 3px 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .users-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-card {
+    padding: 12px;
+  }
+
+  .user-image {
+    width: 50px;
+    height: 50px;
+  }
 }
