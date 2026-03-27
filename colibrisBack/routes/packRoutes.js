@@ -31,7 +31,7 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     const filetypes = /jpeg|jpg|png/;
     const extname = filetypes.test(
-      path.extname(file.originalname).toLowerCase()
+      path.extname(file.originalname).toLowerCase(),
     );
     const mimetype = filetypes.test(file.mimetype);
     if (extname && mimetype) {
@@ -104,7 +104,7 @@ router.post("/", auth, isAdmin, upload.single("photo"), async (req, res) => {
       const displayedPacks = await Pack.find({ isDisplayed: true });
       if (displayedPacks.length > 3) {
         const oldestPack = displayedPacks.sort(
-          (a, b) => a.createdAt - b.createdAt
+          (a, b) => a.createdAt - b.createdAt,
         )[0];
         await Pack.findByIdAndUpdate(oldestPack._id, { isDisplayed: false });
       }
@@ -151,7 +151,7 @@ router.put("/:id", auth, isAdmin, upload.single("photo"), async (req, res) => {
       const displayedPacks = await Pack.find({ isDisplayed: true });
       if (displayedPacks.length > 3) {
         const oldestPack = displayedPacks.sort(
-          (a, b) => a.createdAt - b.createdAt
+          (a, b) => a.createdAt - b.createdAt,
         )[0];
         await Pack.findByIdAndUpdate(oldestPack._id, { isDisplayed: false });
       }
@@ -181,7 +181,7 @@ router.delete("/:id", auth, isAdmin, async (req, res) => {
 router.post("/purchase/:packId", auth, async (req, res) => {
   try {
     console.log(
-      "Using updated packRoutes.js with deliveryOption handling - Version 2025-07-29"
+      "Using updated packRoutes.js with deliveryOption handling - Version 2025-07-29",
     );
     const packId = req.params.packId;
     const { deliveryOption, deliveryDate, location } = req.body;
@@ -240,7 +240,7 @@ router.post("/purchase/:packId", auth, async (req, res) => {
         "Parsed deliveryDate:",
         parsedDate.format("DD/MM/YYYY"),
         "Today:",
-        today.format("DD/MM/YYYY")
+        today.format("DD/MM/YYYY"),
       );
       if (parsedDate.isBefore(today)) {
         return res
@@ -249,36 +249,8 @@ router.post("/purchase/:packId", auth, async (req, res) => {
       }
     }
 
-    // Validate collection date only for custom delivery
-    if (deliveryOption === "custom") {
-      try {
-        const response = await axios.get(
-          "http://localhost:5001/available-collections",
-          {
-            headers: {
-              Authorization: `Bearer ${
-                req.headers.authorization.split(" ")[1]
-              }`,
-            },
-          }
-        );
-        const collectionDates = response.data.map((col) =>
-          moment(col.date, "DD/MM/YYYY").toDate()
-        );
-        const validCollectionDate = collectionDates.find((date) =>
-          moment(date).isSame(moment(deliveryDate, "DD/MM/YYYY"), "day")
-        );
-        if (!validCollectionDate) {
-          return res.status(400).json({ message: "Invalid collection date" });
-        }
-      } catch (error) {
-        console.error("Error fetching available collections:", error.message);
-        return res
-          .status(500)
-          .json({ message: "Error validating collection date" });
-      }
-    }
-    // Skip collection validation for deliveryOption: "collection" as it's a confirmed reservation
+    // For custom delivery: any date is allowed (already validated above for past dates)
+    // For collection delivery: using confirmed reservation date (no validation needed)
 
     // Log the data being pushed
     const purchaseData = {
@@ -296,7 +268,7 @@ router.post("/purchase/:packId", auth, async (req, res) => {
 
     await user.save();
     console.log(
-      `Purchase request submitted for pack ${packId} by user ${userId}`
+      `Purchase request submitted for pack ${packId} by user ${userId}`,
     );
 
     const admin = await JWTUser.findOne({ role: "admin" });
@@ -310,7 +282,7 @@ router.post("/purchase/:packId", auth, async (req, res) => {
           pack.name
         }" avec livraison ${
           deliveryOption === "custom" ? "personnalisée" : "le ujour de collecte"
-        }${deliveryDate ? ` le ${deliveryDate}` : "."}`
+        }${deliveryDate ? ` le ${deliveryDate}` : "."}`,
       );
     }
 
@@ -340,7 +312,7 @@ router.post(
         return res.status(404).json({ message: "Pack not found" });
       }
       const packIndex = user.purchasedPacks.findIndex(
-        (p) => p.packId.toString() === packId && p.status === "pending"
+        (p) => p.packId.toString() === packId && p.status === "pending",
       );
       if (packIndex === -1) {
         return res.status(404).json({ message: "Pending purchase not found" });
@@ -367,8 +339,8 @@ router.post(
         } points and ${
           pack.collecteNumber
         } free collections, valid until ${moment(
-          user.purchasedPacks[packIndex].accessUntil
-        ).format("DD/MM/YYYY")}.`
+          user.purchasedPacks[packIndex].accessUntil,
+        ).format("DD/MM/YYYY")}.`,
       );
 
       res.json({ message: "Access granted" });
@@ -378,7 +350,7 @@ router.post(
         .status(500)
         .json({ message: "Error granting access", error: error.message });
     }
-  }
+  },
 );
 
 // Reject a pack purchase (admin only)
@@ -394,7 +366,7 @@ router.delete("/purchase/:userId/:packId", auth, isAdmin, async (req, res) => {
       return res.status(404).json({ message: "Pack not found" });
     }
     const packIndex = user.purchasedPacks.findIndex(
-      (p) => p.packId.toString() === packId && p.status === "pending"
+      (p) => p.packId.toString() === packId && p.status === "pending",
     );
     if (packIndex === -1) {
       return res.status(404).json({ message: "Pending purchase not found" });
@@ -408,7 +380,7 @@ router.delete("/purchase/:userId/:packId", auth, isAdmin, async (req, res) => {
       "Pack Purchase Refused",
       `Hello ${user.name || ""}, your purchase request for the "${
         pack.name
-      }" pack has been refused. Please contact support for further details.`
+      }" pack has been refused. Please contact support for further details.`,
     );
 
     res.json({ message: "Purchase request rejected" });
@@ -433,7 +405,7 @@ router.get("/check-access", auth, async (req, res) => {
 
     // Check purchased packs
     const hasValidPack = user.purchasedPacks.some(
-      (p) => p.status === "granted" && p.accessUntil && p.accessUntil > now
+      (p) => p.status === "granted" && p.accessUntil && p.accessUntil > now,
     );
 
     if (hasValidPack) {

@@ -31,20 +31,35 @@
   flex-direction: column;
   gap: 20px;
 }
-
 .cart-product-row-refill {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-  align-items: center;
+
   padding: 15px;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   background-color: #fff;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 500px) {
+  .cart-product-row-refill {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+    text-align: left;
+
+    justify-items: left;
+  }
+
+  .cart-product-row-refill > * {
+    min-width: 0;
+  }
 }
 
 .cart-product-refill {
   display: flex;
-  align-items: center;
+
   gap: 15px;
 }
 
@@ -85,12 +100,11 @@
 
 .cart-product-quantity-refill {
   display: flex;
-  justify-content: center;
+  align-items: left;
 }
 
 .quantity-control-refill {
   display: flex;
-  align-items: center;
   gap: 10px;
 }
 

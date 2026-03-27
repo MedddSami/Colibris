@@ -61,3 +61,20 @@
   color: #888;
   padding: 20px;
 }
+@media (max-width: 500px) {
+  .company-container {
+    padding: 10px;
+  }
+
+  .company-table th,
+  .company-table td {
+    font-size: 0.8rem;
+    padding: 8px;
+  }
+
+  /* Make table scrollable horizontally */
+  .company-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+}

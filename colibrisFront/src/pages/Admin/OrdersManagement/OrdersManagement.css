@@ -242,7 +242,6 @@
   background: #e5e7eb;
 }
 
-/* Responsive Styles */
 @media (max-width: 768px) {
   .om-container {
     padding: 16px;

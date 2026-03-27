@@ -10,42 +10,60 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
+  console.log("Header component rendered"); // Debug
+
   useEffect(() => {
-    const checkAuth = () => {
-      const authToken = localStorage.getItem("authToken");
-      setIsAuthenticated(!!authToken);
-      setIsAdmin(localStorage.getItem("isAdmin") === "true");
+    setIsAuthenticated(!!localStorage.getItem("authToken"));
+  }, []);
+
+  useEffect(() => {
+    const handleLinkClick = (event) => {
+      if (event.target.tagName === "A" || event.target.closest(".cart-link")) {
+        setIsMenuOpen(false); // Close menu when clicking cart or refill cart links
+      }
     };
-
-    checkAuth(); // Initial check on component mount
-
-    window.addEventListener("storage", checkAuth); // Listen for changes in other tabs
-
+    const navElement = menuRef.current;
+    navElement.addEventListener("click", handleLinkClick);
     return () => {
-      window.removeEventListener("storage", checkAuth);
+      navElement.removeEventListener("click", handleLinkClick);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target) &&
+        !event.target.closest(".menu-toggle") &&
+        !event.target.closest(".user-menu")
+      ) {
+        setIsSubMenuOpen(false); // Close submenu only if click is outside menu and user-menu
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   const toggleMenu = () => {
+    console.log("Menu toggled:", !isMenuOpen); // Debug
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
-
-  const toggleSubMenu = () => {
+  const toggleSubMenu = (event) => {
+    event.stopPropagation(); // Prevent click from bubbling to nav or document
+    console.log("Submenu toggled:", !isSubMenuOpen); // Debug
     setIsSubMenuOpen(!isSubMenuOpen);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("authToken"); // Remove token
-    setIsAuthenticated(false); // Update state
-    navigate("/"); // Redirect to home
+    localStorage.removeItem("authToken");
+    setIsAuthenticated(false);
+    navigate("/");
   };
 
   return (
@@ -53,71 +71,47 @@ const Header = () => {
       <div className="logo">
         <img src={logo} alt="Logo" />
       </div>
-      <button className="menu-toggle" onClick={toggleMenu}>
+      <button
+        className="menu-toggle"
+        onClick={toggleMenu}
+        aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+        aria-expanded={isMenuOpen}
+      >
         {isMenuOpen ? "✕" : "☰"}
       </button>
       <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`} ref={menuRef}>
-        <button className="close-menu" onClick={closeMenu}>
-          ✕
-        </button>
         <ul>
           <li>
-            <Link to="/" onClick={closeMenu}>
-              Accueil
-            </Link>
+            <Link to="/">Accueil</Link>
           </li>
           <li>
-            <Link to="/Apropos" onClick={closeMenu}>
-              A Propos
-            </Link>
+            <Link to="/Apropos">A Propos</Link>
           </li>
           <li>
-            <Link to="/particulier" onClick={closeMenu}>
-              Réservez
-            </Link>
+            <Link to="/particulier">Réservez</Link>
           </li>
           <li>
-            <Link to="/blogs" onClick={closeMenu}>
-              Blog
-            </Link>
+            <Link to="/blogs">Blog</Link>
           </li>
           <li>
-            <Link to="/shop" onClick={closeMenu}>
-              Shop
-            </Link>
+            <Link to="/shop">Shop</Link>
           </li>
           <li>
-            <Link to="/refill-shop" onClick={closeMenu}>
-              Refill
-            </Link>
+            <Link to="/refill-shop">Refill</Link>
           </li>
           <li>
-            <Link to="/packs" onClick={closeMenu}>
-              Packs
-            </Link>
+            <Link to="/packs">Packs</Link>
           </li>
           <li>
-            <Link to="/contact" onClick={closeMenu}>
-              Contact
-            </Link>
-          </li>
-          <li>
-            <Link to="/faq" onClick={closeMenu}>
-              FAQs
-            </Link>
-          </li>
-          <li>
-            <Link to="/actions" onClick={closeMenu}>
-              Actions
-            </Link>
+            <Link to="/contact">Contact</Link>
           </li>
           <li className="cart-menu">
             <div className="cart-links">
-              <Link to="/cart" className="cart-link" onClick={closeMenu}>
+              <Link to="/cart" className="cart-link">
                 <BsCartFill size={26} />
                 <div className="cart-badge">2</div>
               </Link>
-              <Link to="/refill-cart" className="cart-link" onClick={closeMenu}>
+              <Link to="/refill-cart" className="cart-link">
                 <BsBoxFill size={26} />
                 <div className="cart-badge">1</div>
               </Link>
@@ -129,26 +123,16 @@ const Header = () => {
               <div className="submenu">
                 {isAuthenticated ? (
                   <>
-                    <Link to="/dashboard-Utilisateur" onClick={closeMenu}>
-                      Profile
-                    </Link>
-                    {isAdmin && (
-                      <Link to="/admin" onClick={closeMenu}>
-                        Admin
-                      </Link>
-                    )}
+                    <Link to="/profile">Profile</Link>
+                    <Link to="/admin">Admin</Link>
                     <button onClick={handleLogout} className="logout-btn">
                       <FaSignOutAlt size={20} />
                     </button>
                   </>
                 ) : (
                   <>
-                    <Link to="/login" onClick={closeMenu}>
-                      Login
-                    </Link>
-                    <Link to="/signup" onClick={closeMenu}>
-                      SignUp
-                    </Link>
+                    <Link to="/login">Login</Link>
+                    <Link to="/signup">SignUp</Link>
                   </>
                 )}
               </div>

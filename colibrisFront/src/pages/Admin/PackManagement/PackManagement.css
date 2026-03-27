@@ -507,75 +507,73 @@
   background-color: #cbd5e0;
 }
 
-/* Responsive styles */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .sm-container {
     padding: 15px;
   }
-
   .sm-table {
-    font-size: 0.9rem;
-    width: 100%;
-    margin-bottom: 20px; /* Reduced for smaller screens */
+    font-size: 0.85rem;
   }
-
+  .sm-table th,
+  .sm-table td {
+    padding: 8px;
+  }
   .sm-add-btn,
   .sm-edit-btn,
   .sm-delete-btn,
   .sm-submit-btn,
-  .sm-cancel-btn,
-  .sm-pagination-btn,
-  .sm-location-btn {
+  .sm-cancel-btn {
     padding: 6px 12px;
-    font-size: 0.9rem;
-    width: 90px; /* Adjusted for smaller screens */
+    font-size: 0.85rem;
   }
-
   .sm-container .sm-header .sm-add-btn {
-    width: 140px; /* Slightly smaller for responsive */
-    padding: 6px 16px;
+    min-width: 150px;
+    font-size: 0.9rem;
   }
+}
 
+/* Mobile: up to 768px */
+@media (max-width: 768px) {
+  .sm-container {
+    padding: 12px;
+  }
+  .sm-table {
+    font-size: 0.8rem;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .sm-table th,
+  .sm-table td {
+    padding: 6px;
+  }
+  .sm-add-btn,
+  .sm-edit-btn,
+  .sm-delete-btn,
+  .sm-submit-btn,
+  .sm-cancel-btn {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    width: auto;
+  }
   .sm-form-row {
     flex-direction: column;
     gap: 10px;
   }
-
-  .sm-pagination {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .sm-location-btn {
-    width: 100%;
-  }
 }
 
+/* Small Mobile: up to 640px */
 @media (max-width: 640px) {
   .sm-table {
     display: block;
     overflow-x: auto;
-    width: 100%;
-    box-sizing: border-box;
   }
-
-  .sm-table thead,
-  .sm-table tbody {
-    display: table;
-    width: 100%;
-  }
-
   .sm-table th,
   .sm-table td {
-    min-width: 100px;
+    min-width: 90px;
+    font-size: 0.75rem;
   }
-
   .sm-modal-content {
     width: 95%;
     max-height: 95vh;
-  }
-
-  .sm-location-content {
-    width: 100%;
   }
 }

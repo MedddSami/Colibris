@@ -345,9 +345,14 @@
     padding: 15px;
   }
 
+  .am-table-wrapper {
+    overflow-x: auto;
+  }
+
   .am-table {
     font-size: 0.9rem;
-    width: 100%;
+    min-width: 700px; /* pour forcer scroll sur petits écrans */
+    width: max-content;
   }
 
   .am-add-btn,
@@ -367,26 +372,22 @@
 }
 
 @media (max-width: 640px) {
-  .am-table {
-    display: block;
-    overflow-x: auto;
+  .am-table-wrapper {
     width: 100%;
-    box-sizing: border-box;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* scroll fluide sur iOS */
   }
 
-  .am-table thead,
-  .am-table tbody {
+  .am-table {
     display: table;
-    width: 100%;
+    width: max-content; /* largeur auto en fonction du contenu */
+    min-width: 500px; /* largeur minimale pour forcer le scroll */
+    border-collapse: collapse;
   }
 
   .am-table th,
   .am-table td {
-    min-width: 100px;
-  }
-
-  .am-modal-content {
-    width: 95%;
-    max-height: 95vh;
+    white-space: nowrap; /* empêche la casse du texte */
+    min-width: 100px; /* largeur mini pour chaque cellule */
   }
 }
