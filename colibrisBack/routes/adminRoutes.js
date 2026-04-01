@@ -49,6 +49,7 @@ router.put(
   adminController.acceptOrRefuseEntreprise
 );
 
+// check git 
 router.put("/collection/:id", authMiddleware, adminController.updateCollection);
 
 router.patch(
