@@ -13,6 +13,7 @@ router.post(
   authMiddleware,
   adminController.setCollectionDates
 );
+// First changes
 router.get("/badge-criteria", adminController.getBadgeCriteria);
 router.put("/badge-criteria", adminController.updateBadgeCriteria);
 router.get("/chiffres", adminController.getChiffres);
